@@ -8,10 +8,10 @@ Flash, **mit einem USB-Kabel, ohne Debug-Probe, ohne OpenOCD und ohne ESP-IDF**.
 > ist die Konsole von Asmonite auf dem Board, und F9 startet deine Programme dort. Alles über den Board Manager:
 > [board-manager.md](board-manager.md).
 
-> **Die Beispiele dieser Seite:** Die Beispiele in Assembler (`examples/<board>/…`) und einige in aBelle, die diese
-> Seite nennt, werden gerade noch einmal durchgesehen und kommen nach und nach in den Ordner `examples/`; bis dahin
-> fehlen sie in der ZIP-Datei und im öffentlichen Repository. Was schon freigegeben ist, steht in
-> [examples/README.de.md](../../examples/README.de.md).
+> **Die Beispiele dieser Seite:** Die Beispiele in C sind freigegeben
+> ([examples/README.de.md](../../examples/README.de.md)). Die in Assembler (`examples/<board>/…`) werden gerade noch
+> einmal durchgesehen und kommen nach und nach in den Ordner `examples/`; bis dahin fehlen sie in der ZIP-Datei und im
+> öffentlichen Repository.
 
 Getestet mit dem LuatOS ESP32C3-CORE (die einfache Version mit einem USB-C-Anschluss direkt am Chip; 4 MB Flash im
 DIO-Modus; LEDs an GPIO 12 und 13) und mit einem Board mit zwei USB-C-Anschlüssen und einer RGB-LED WS2812 an GPIO 8
@@ -140,12 +140,22 @@ braucht, ruft den Dienst selbst auf (siehe `wlan/wlansvc_c3.asm`; `wifi_get_ip` 
 Router und den Nameserver). Auf dem ESP32 und dem ESP32-S3 liegt DHCP dagegen in der Konsole, nur weil ihr Dienst
 dafür keinen Platz hat; dort wird die Adresse nur erneuert, während die Konsole läuft.
 
-aBelle: Ein Programm mit `target "esp32c3"` (`include "console.abel"` aus `abelle/lib/esp32c3/`: die Funktionen
-der Konsole) übersetzt `abelle_riscv.exe`; F9, F7 und F8 laden es über den USB-JTAG, die Konsole startet es (der Stack
-der Programme, Ctrl+C, `exit`; seine Ausgabe und „Program ended“ im Reiter Serial) und ist danach wieder am Prompt, die
-Variablen zeigt die Maus. Compile and Upload legt es als Datei auf das Board. Die Beispiele in `examples/common/`
-laufen auch hier; die mit WLAN (`scan`, `arpscan`, `ping`, `wol`, `httpget` ...) nutzen `net.abel` und `tcp.abel`
-wie auf dem ESP32, die Adresse kommt vom WLAN-Dienst. `httpsget` ist für den C3 noch zu groß.
+## C auf dem ESP32-C3
+
+Asmonite übersetzt C mit seinem eigenen Compiler cBelle (`cbelle.exe`, eine Teilmenge von C ohne Gleitkomma;
+[cBelle/README.md](../../cBelle/README.md)). Ein Programm mit `#pragma target esp32c3` (oder ohne Zeile `#pragma
+target`, wenn **Project > Target** auf dem C3 steht) wird zu Code für das RAM der Programme ab `0x40380000`; F9, F7
+und F8 laden es über den USB-JTAG und debuggen es **in seinem Quelltext**: Breakpoints, ein F8 je Zeile, die Variablen
+unter der Maus und im Fenster Watch. Die Konsole startet es (der Stack der Programme, Strg+C, `exit`; seine Ausgabe und
+„Program ended“ im Reiter Serial) und ist danach wieder am Prompt. Damit sie dabei nicht mitten in ihrem WLAN-Dienst
+unterbrochen wird, hält sie für den Debugger selbst an einer sicheren Stelle an (Konsole 7; eine ältere ersetzt
+**Prepare Board**). Compile and Upload legt das Programm als Datei auf das Board.
+
+`#include "console.c"` bringt die Funktionen der Konsole (aus `cBelle/lib/esp32c3/`), `wifi.c` das WLAN über den
+Dienst und `cpuclock.c` den Takt. Die Beispiele in `examples/common/` laufen auch hier; die mit WLAN (`scan`,
+`arpscan`, `ping`, `dns`, `ntp`, `httpget`, `webserver` …) nutzen `net.c` und `tcp.c` wie auf dem ESP32, die Adresse
+kommt vom WLAN-Dienst. `httpsget` ist für den C3 noch zu groß. Dazu kommen `examples/esp32c3/clockspeed.c` und
+`setclock.c` (der Takt, [takt.md](takt.md)).
 
 F9 führt ein Assembler-Programm weiter wie oben über den USB-JTAG aus: Ein Programm im RAM hält die Konsole bis zum nächsten
 Reset an; ein Programm für das Flash (`.target esp32c3 flash`) tritt an ihre Stelle (Prepare Board bringt sie

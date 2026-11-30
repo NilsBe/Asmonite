@@ -8,9 +8,9 @@ flash, **with one USB cable, without a debug probe, without OpenOCD and without 
 > Asmonite console is on the board, and F9 runs your programs there. All about the Board Manager:
 > [board-manager.md](board-manager.md).
 
-> **The examples of this page:** the examples in assembly (`examples/<board>/…`) and some in aBelle that this page names
-> are being gone through again and come into the folder `examples/` one by one; until then they are not in the ZIP and
-> not in the public repository. What is released already is in [examples/README.md](../../examples/README.md).
+> **The examples of this page:** the examples in C are released ([examples/README.md](../../examples/README.md)). Those
+> in assembly (`examples/<board>/…`) are being gone through again and come into the folder `examples/` one by one; until
+> then they are not in the ZIP and not in the public repository.
 
 Tested with the LuatOS ESP32C3-CORE (the simple version with one USB-C port at the chip; 4 MB flash, run in DIO mode;
 LEDs at GPIO 12 and 13) and with a board with two USB-C ports and an RGB LED WS2812 at GPIO 8 (one port goes to the
@@ -137,12 +137,22 @@ program computes, and its own task keeps the connection, answers ARP, ping and m
 the ESP32-S3 DHCP is in the console instead, only because their service has no room for it; there the address is
 renewed only while the console runs.
 
-aBelle: a program with `target "esp32c3"` (`include "console.abel"` of `abelle/lib/esp32c3/`: the functions of
-the console) is translated by `abelle_riscv.exe`; F9, F7 and F8 load it over the USB JTAG, the console starts it (the
-stack of the programs, Ctrl+C, `exit`; its output and "Program ended" in the tab Serial) and is at its prompt again
-afterwards, the variables show under the mouse. Compile and Upload puts it onto the board as a file. The examples in
-`examples/common/` run here too; those with WiFi (`scan`, `arpscan`, `ping`, `wol`, `httpget` ...) use `net.abel` and
-`tcp.abel` as on the ESP32, the address comes from the WiFi service. `httpsget` is still too large for the C3.
+## C on the ESP32-C3
+
+Asmonite compiles C with its own compiler cBelle (`cbelle.exe`, a subset of C without floating point;
+[cBelle/README.md](../../cBelle/README.md)). A program with `#pragma target esp32c3` (or without a line `#pragma target`
+when **Project > Target** is the C3) becomes code for the RAM of the programs from `0x40380000`; F9, F7 and F8 load it
+over the USB JTAG and debug it **in its source**: breakpoints, one F8 per line, the variables under the mouse and in
+the window Watch. The console starts it (the stack of the programs, Ctrl+C, `exit`; its output and "Program ended" in
+the tab Serial) and is at its prompt again afterwards. So that it is not interrupted in the middle of its WiFi service,
+it stops by itself at a safe place for the debugger (console 7; **Prepare Board** replaces an older one). Compile and
+Upload puts the program onto the board as a file.
+
+`#include "console.c"` brings the functions of the console (from `cBelle/lib/esp32c3/`), `wifi.c` the WiFi over the
+service and `cpuclock.c` the clock. The examples in `examples/common/` run here too; those with WiFi (`scan`,
+`arpscan`, `ping`, `dns`, `ntp`, `httpget`, `webserver` …) use `net.c` and `tcp.c` as on the ESP32, the address comes
+from the WiFi service. `httpsget` is still too large for the C3. Besides, `examples/esp32c3/clockspeed.c` and
+`setclock.c` (the clock, [clock.md](clock.md)).
 
 F9 still runs an assembler program over the USB JTAG as above: a program in the RAM stops the console until the next reset; a
 program for the flash (`.target esp32c3 flash`) takes its place (Prepare Board puts it back; the files stay).

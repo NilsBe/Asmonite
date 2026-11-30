@@ -49,9 +49,8 @@ The name of the board: esp32-lab (esp32-lab.local)
 No autostart.
 ```
 
-`hello`, `blink`, `ping` and `setclock` are not commands of the console: they are programs in its flash, compiled from
-aBelle (a Python-like programming language) by Asmonite. `setclock 240` starts the program `setclock` with the
-argument `240`.
+`hello`, `blink`, `ping` and `setclock` are not commands of the console: they are programs in its flash, compiled from C
+by Asmonite (cBelle, the C compiler of Asmonite). `setclock 240` starts the program `setclock` with the argument `240`.
 
 ## Console or REPL?
 
@@ -61,7 +60,7 @@ Python or JavaScript, and the board runs them at once. The console of Asmonite i
 | | A REPL (MicroPython) | The console of Asmonite |
 |---|---|---|
 | What you type | lines of a programming language | commands with arguments: `ls`, `run blink`, `wlan set` |
-| What runs | the interpreter reads your program while it runs | your program, compiled for the chip (aBelle or assembly), at the full speed of the core |
+| What runs | the interpreter reads your program while it runs | your program, compiled for the chip (C or assembly), at the full speed of the core |
 | Files | usually through a tool on the PC (mpremote, Thonny) | `ls`, `cat`, `rm`, `df` on the board; upload and download in the Board Manager |
 | Programs | scripts the interpreter runs | files that are new commands: `name arguments` |
 | Size on the board | the firmware with the interpreter (several hundred KB to more than 1 MB) | the console, about 16 KB on the ESP32; your program comes on top |
@@ -94,8 +93,8 @@ autostart; **Reset** in the Board Manager does that too.
 
 ## Programs as commands
 
-A program on the board has no extension: `blink.abel` becomes `blink`. A word the console does not know it looks for
-as a file; if there is one, it starts the program, and the rest of the line is its arguments (aBelle: `args()`). As a
+A program on the board has no extension: `blink.c` becomes `blink`. A word the console does not know it looks for
+as a file; if there is one, it starts the program, and the rest of the line is its arguments (in C: `args()`). As a
 command the console says nothing before and after it, only an error code, an exception or Ctrl+C. So the console grows
 without getting bigger: the network tools of the examples (`ping`, `dns`, `ntp` ...) and `setclock` are such
 programs. The program in the editor gets onto the board with **Project > Compile and Upload** (Ctrl+Shift+F9).
@@ -142,10 +141,10 @@ A Pico or Pico 2 without WiFi chip has no network commands. All details per boar
 
 ## For programmers: the functions of the console
 
-A program the console starts can call it: `exit`, `put_char`, `get_char`, `poll_char`, `print`, `millis`,
-`file_size`, `file_read`, `file_write`, `flash_read`, `args` (the Picos also `led` and `wl_call`). In aBelle,
-`include "console.abel"` brings them, with `println`, `print_int` and the other output functions; the example
-`examples/common/runs.abel` counts in the file `runs.txt` how often it ran. In assembly they are a table of jumps at a
+A program the console starts can call it: `exit`, `put_char`, `get_char`, `poll_char`, `print`, `millis`, `file_size`,
+`file_read`, `file_write`, `flash_read`, `args` (the Picos also `led` and `wl_call`). In C, `#include "console.c"`
+brings them (from `cBelle/lib/<board>/`), with `println`, `print_int` and the other output functions; the example
+`examples/common/runs.c` counts in the file `runs.txt` how often it ran. In assembly they are a table of jumps at a
 fixed address: [esp32.md](esp32.md) (ESP32, `0x4009C800`), [esp32c3.md](esp32c3.md), [riscv-pico2.md](riscv-pico2.md)
 (Pico and Pico 2).
 

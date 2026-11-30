@@ -136,6 +136,8 @@ dbg_end:
     j    main_loop                      ; +56  then the prompt
     ret                                 ; +60  (rgb of the S31: none here)
     j    api_wifi_up                    ; +64  wifi_up() pchar: the WiFi on (version 5, console_wifi.asm)
+    j    re_key                         ; +68  dbg_stop: Stop of the debugger puts the pc here: the program of dbg_run
+                                        ;      ends as by Ctrl+C ("Program stopped (Ctrl+C)", console_run.asm)
 .option rvc
 
 con_start:
@@ -1035,6 +1037,7 @@ packets:                                ; a packet: its command (a word), its fu
   dd 0x48, pk_board   ; H
   dd 0x41, pk_area    ; A
   dd 0x4E, pk_net     ; N
+  dd 0x54, pk_debug   ; T
   dd 0, 0
 rooms:                                  ; segment_fits: from, up to (exclusive), the kind (1 a program, 3 load only,
                                         ; 2 a segment for the flash, load leaves it out)
@@ -1083,7 +1086,7 @@ net_ip:      dd 0                       ; the address of the board (wifi_get_ip;
 line:        db 0
   align 4
              dd 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
-s_hello:   db 13, 10, 'Asmonite console 2 for the ESP32-C3, stage K5 (help shows the commands)', 13, 10, 0
+s_hello:   db 13, 10, 'Asmonite console 7 for the ESP32-C3 (help shows the commands)', 13, 10, 0
   align 4
 s_conver_v: dd CON_VERSION              ; the answer to V
 s_version: db 'Asmonite console 2', 0

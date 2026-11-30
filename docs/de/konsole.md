@@ -50,8 +50,8 @@ No autostart.
 ```
 
 `hello`, `blink`, `ping` und `setclock` sind keine Befehle der Konsole: Es sind Programme in ihrem Flash, von Asmonite
-aus aBelle (eine Python-ähnliche Programmiersprache) übersetzt. `setclock 240` startet das Programm `setclock` mit dem
-Argument `240`.
+aus C übersetzt (cBelle, der C-Compiler von Asmonite). `setclock 240` startet das Programm `setclock` mit dem Argument
+`240`.
 
 ## Konsole oder REPL?
 
@@ -61,7 +61,7 @@ Zeilen in Python oder JavaScript, und das Board führt sie sofort aus. Die Konso
 | | Ein REPL (MicroPython) | Die Konsole von Asmonite |
 |---|---|---|
 | Was du tippst | Zeilen einer Programmiersprache | Befehle mit Argumenten: `ls`, `run blink`, `wlan set` |
-| Was läuft | der Interpreter liest dein Programm, während es läuft | dein Programm, für den Chip übersetzt (aBelle oder Assembler), mit dem vollen Tempo des Kerns |
+| Was läuft | der Interpreter liest dein Programm, während es läuft | dein Programm, für den Chip übersetzt (C oder Assembler), mit dem vollen Tempo des Kerns |
 | Dateien | meist über ein Werkzeug am PC (mpremote, Thonny) | `ls`, `cat`, `rm`, `df` auf dem Board; hoch- und herunterladen im Board Manager |
 | Programme | Skripte, die der Interpreter ausführt | Dateien, die neue Befehle sind: `name argumente` |
 | Platz auf dem Board | die Firmware mit dem Interpreter (einige hundert KB bis über 1 MB) | die Konsole, beim ESP32 etwa 16 KB; dein Programm kommt dazu |
@@ -93,8 +93,8 @@ Prompt, auch wenn ein Programm im Autostart steht; **Reset** im Board Manager tu
 
 ## Programme als Befehle
 
-Ein Programm auf dem Board hat keine Endung: Aus `blink.abel` wird `blink`. Ein Wort, das die Konsole nicht kennt,
-sucht sie als Datei; gibt es sie, startet sie das Programm, und der Rest der Zeile sind seine Argumente (aBelle:
+Ein Programm auf dem Board hat keine Endung: Aus `blink.c` wird `blink`. Ein Wort, das die Konsole nicht kennt,
+sucht sie als Datei; gibt es sie, startet sie das Programm, und der Rest der Zeile sind seine Argumente (in C:
 `args()`). Als Befehl sagt die Konsole nichts davor und danach, nur einen Fehlercode, eine Ausnahme oder Strg+C. So
 wächst die Konsole, ohne größer zu werden: Die Netzwerkprogramme der Beispiele (`ping`, `dns`, `ntp` …) und `setclock`
 sind solche Programme. Das Programm im Editor kommt mit **Project > Compile and Upload** (Strg+Shift+F9) auf das Board.
@@ -142,9 +142,9 @@ Ein Pico oder Pico 2 ohne WLAN-Chip hat keine Befehle für das Netz. Alle Einzel
 ## Für Programmierer: die Funktionen der Konsole
 
 Ein Programm, das die Konsole startet, kann sie aufrufen: `exit`, `put_char`, `get_char`, `poll_char`, `print`,
-`millis`, `file_size`, `file_read`, `file_write`, `flash_read`, `args` (die Picos auch `led` und `wl_call`). In aBelle
-bringt `include "console.abel"` sie, dazu `println`, `print_int` und die anderen Ausgaben; das Beispiel
-`examples/common/runs.abel` zählt in der Datei `runs.txt`, wie oft es lief. In Assembler sind sie eine Tabelle von
+`millis`, `file_size`, `file_read`, `file_write`, `flash_read`, `args` (die Picos auch `led` und `wl_call`). In C bringt
+`#include "console.c"` sie (aus `cBelle/lib/<board>/`), dazu `println`, `print_int` und die anderen Ausgaben; das
+Beispiel `examples/common/runs.c` zählt in der Datei `runs.txt`, wie oft es lief. In Assembler sind sie eine Tabelle von
 Sprüngen an einer festen Adresse: [esp32.md](esp32.md) (ESP32, `0x4009C800`), [esp32c3.md](esp32c3.md),
 [riscv-pico2.md](riscv-pico2.md) (Pico und Pico 2).
 

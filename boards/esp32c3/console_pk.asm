@@ -17,7 +17,7 @@
 ;   M              -> k  a new, empty file system (all files are lost)
 ;   Q              -> k  back to the commands for a terminal (also after a second without a packet)
 ;   R address bytes -> k  the bytes (whole words, up to 1024) into the RAM of the programs
-;   E entry        -> k  the program R put into the RAM starts at its entry (as X)
+;   E entry [args] -> k  the program R put into the RAM starts at its entry (as X); args its arguments
 ;   Y address count -> d  the bytes of the flash there (count up to 1024, address a multiple of 4)
 ;   K address count -> k  the CRC-32 of count bytes of the flash at address (a multiple of 4; below 16 MB): Asmonite
 ;                         compares the console in the flash with its own and writes it again when they differ
@@ -26,11 +26,14 @@
 ;                         for 115200 baud, and with a divider just k (nothing changes)
 ;   H              -> k  the chip: "ESP32-C3" (the USB port of the C3 looks like the one of the S3)
 ; e and a text: what went wrong (a damaged packet: the PC sends it again). N (the network) and A (the room of the WiFi
-; package in the flash) are in console_wifi.asm; T (the debugger through the console) the C3 does not need: the
-; debugger reaches it over its USB JTAG.
+; package in the flash) are in console_wifi.asm.
+;   T              -> k  then the console stops at an ebreak (pk_debug): the debugger of Asmonite (over the USB
+;                         JTAG) asks for it before it loads a program, so the core halts here and not wherever
+;                         it is (in the WiFi service, say)
 
 PKT          equ 0x3FCD7000             ; a packet that came: +1 the command, +2 the length, +4 the data (1104 bytes)
 OUT          equ 0x3FCD7800             ; a packet that goes: the same (up to 4 + 64 * 28 bytes for L)
+ARGS         equ 0x3FCD8100             ; the arguments of a program of E (256 bytes, above KEYRING)
 PK_DIVIDER   equ 0x007002B6             ; packet S: the divider of 115200 baud on the ESP32
 
 ; packets while they come; a0 = 1: the STX of the first one came already
@@ -917,12 +920,17 @@ pr_end:
     addi sp, sp, 16
     ret
 
-; E entry: k, then the program that R put into the RAM starts at its entry (no arguments; it ends as one of X)
+; E entry [arguments]: k, then the program that R put into the RAM starts at its entry (it ends as one of X); the
+; text behind the entry (up to 255 bytes, F9 of Asmonite: Run > Parameters) are its arguments (args()), in ARGS
 pk_exec:
     addi sp, sp, -16
     sw   ra, 12(sp)
+    sw   a0, 4(sp)                      ; the length: 4, more with arguments
     li   t0, 4
-    beq  a0, t0, pe_len
+    bltu a0, t0, pe_bad
+    li   t0, 4 + 256
+    bltu a0, t0, pe_len
+pe_bad:
     la   a0, e_size
     call send_err
     j    pe_end
@@ -943,13 +951,42 @@ pe_fits:
     la   t1, prog_entry
     sw   t0, 0(t1)
     call send_ok
-    la   a0, s_empty                    ; no arguments, started by a packet
-    li   a1, 1
+    la   a0, s_empty                    ; no arguments
+    lw   t0, 4(sp)
+    addi t0, t0, -4
+    beqz t0, pe_go
+    li   t1, PKT + 8                    ; the text behind the entry
+    li   a0, ARGS
+    mv   t2, a0
+pe_copy:
+    lbu  t3, 0(t1)
+    sb   t3, 0(t2)
+    addi t1, t1, 1
+    addi t2, t2, 1
+    addi t0, t0, -1
+    bnez t0, pe_copy
+    sb   zero, 0(t2)                    ; with a 0 at its end
+pe_go:
+    li   a1, 1                          ; started by a packet
     call run_entry
 pe_end:
     lw   ra, 12(sp)
     addi sp, sp, 16
     ret
+
+; T: k, then the ebreak for the debugger of Asmonite (F9 over the USB JTAG). The debugger halted the core wherever
+; it was before and put its pc to dbg_run from there: in the WiFi service or the library of Espressif that left
+; their work half done (a program stopped at its first frame with an exception at pc 0, the WiFi dead). Here the
+; console is in its own code between two packets. The debugger loads the program and puts the pc to dbg_run
+; (a fresh stack, so the one of packet_mode is given up: pk_mode off here). Without a debugger that takes the
+; ebreak it is an exception; when one lets the core go on behind it: the prompt
+pk_debug:
+    call send_ok
+    la   t0, pk_mode
+    sw   zero, 0(t0)
+    ebreak
+    li   sp, CON_STACK
+    j    main_loop
 
 ; Y address count: the bytes of the flash (count up to 1024, address a multiple of 4). s0 the count
 pk_flash:

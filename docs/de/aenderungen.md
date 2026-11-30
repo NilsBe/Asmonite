@@ -6,6 +6,115 @@ Versionsnummern: MAJOR.MINOR.PATCH. Solange MAJOR 0 ist, darf ein MINOR-Schritt 
 vorhandene Quelltexte bedeuten; solche Änderungen stehen unter „Geändert“ und sind mit
 **(Quelltexte)** markiert.
 
+## 0.18.0 – 2026-11-30
+
+### Kurz gesagt
+- **C auf den Boards und unter Windows**: Asmonite übersetzt C mit cBelle, seinem eigenen kleinen Compiler, für ESP32,
+  ESP32-S3, ESP32-C3, ESP32-S31, Pico und Pico 2; F9 startet das Programm auf dem Board, und der Debugger hält an einer
+  Zeile C (Breakpoints, F7, F8, die Variablen in Watch), über das USB-Kabel.
+- **Die Beispiele sind C**, mit Bibliotheken für die Konsole, das WLAN und das Netz bis HTTPS mit TLS 1.3; **F1**
+  erklärt eine Zeile C.
+- **Der Board Manager** zeigt eine Konsole oder einen WLAN-Dienst, der aktualisiert werden sollte, in Orange und holt
+  einen Chip aus dem Download-Modus; alle Konsolen haben eine Version (7).
+
+### Neu
+- **C mit cBelle**: Asmonite übersetzt `.c`-Dateien mit cBelle, seinem eigenen Compiler für eine Teilmenge von C (in
+  dieser Teilmenge geschrieben, er übersetzt sich selbst; `cBelle\README.md`). Für Windows (eine x86-exe, Funktionen
+  aus DLLs mit `#pragma import`) und für alle sechs Boards mit der Konsole: ESP32, ESP32-S3, ESP32-C3, ESP32-S31,
+  Pico und Pico 2 (auch mit WLAN). Ein Programm für ein Board hat keine Nullen in seiner Datei: seine Arrays setzt es
+  beim Start auf 0 (httpsget: 65 KB statt 103 KB auf dem ESP32-S3, 46 KB statt 83 KB auf dem Pico). Das Board kommt aus `#pragma target esp32` (`esp32s3`, `pico`, `pico2`) oder aus *Project > Target*; F9
+  startet das Programm auf dem Board.
+- **Die Bibliotheken von cBelle** (`cBelle\lib`, `#include "console.c"`): die Konsole (Ausgabe, Dateien, millis,
+  args, die Pins), `cpuclock.c`, `wifi.c` und fürs Netz `net.c` (DHCP, DNS, ARP, Ping, mDNS), `tcp.c` und `tls.c`
+  (HTTPS mit TLS 1.3: SHA-256, ChaCha20-Poly1305, X25519).
+- **Die Beispiele von cBelle** (`cBelle\examples`): für Windows hello, factorials, fizzbuzz, primes, printf, strings,
+  table, wol; für jedes Board (`common\`) hello, args, bench, blink, runs und fürs Netz dhcp, dns, ntp, ping, pingled,
+  scan, arpscan, udpecho, wol, httpget, httpsget, webserver; für die Picos clockspeed, setclock, slowclock, telnetd,
+  lcd28, touch28; setclock für ESP32, ESP32-S3, ESP32-C3 und ESP32-S31. Sie liefen auf den Boards (auch auf Pico W
+  und Pico 2 W).
+- **F9 mit Argumenten auf den Boards**: Der Text aus *Run > Parameters* geht an das Programm auf dem Board, wie hinter
+  seinem Namen in der Konsole (`args()`; `ping.c` mit `1.1.1.1`, `setclock.c` mit `240`, `wol.c` mit einer MAC). Auf
+  allen sechs Boards mit der Konsole (ESP32, ESP32-S3, ESP32-C3, ESP32-S31, Pico, Pico 2); ihre Konsolen sind dafür
+  neu (Prepare Board).
+- **Stop und Ctrl+C auf ESP32-C3 und ESP32-S31** beenden ein Programm, das F9 dort gestartet hat (über das USB-JTAG):
+  Es endet wie bei Ctrl+C, die Konsole kommt an ihren Prompt zurück; Ctrl+C wirkt auch nach so einer Sitzung (vorher
+  erst nach einem Reset).
+- **Die Statuszeile zeigt „Running“**, solange ein Programm, das F9 gestartet hat, auf dem Board läuft (vorher:
+  „Idle“).
+- **Board Manager**: *Prepare Board...* im Kontextmenü der Zeile *Console* (und per Doppelklick); *WiFi On* fragt
+  vorher, wenn ein ESP-Board unter 80 MHz läuft (das WLAN braucht die PLL: der Kern geht auf 160 MHz), und zeigt den
+  neuen Takt; ein USB-Seriell-Chip ohne Treiber bekommt einen Link zur Seite seines Herstellers; die Zeile *USB JTAG*
+  für ESP32-S3 und ESP32-C3 (*Set Up USB JTAG...*).
+- **Beispiele für den Pico mit Display**: `examples/pico/lcd28.abel` und `touch28.abel` für das Waveshare
+  Pico-ResTouch-LCD-2.8.
+- **Eine Seite für die Konsole** auf dem Board (`docs/de/konsole.md`).
+- **F1 für C**: Die Befehlsinfo erklärt eine Zeile einer `.c`-Datei: ihre Wörter und Operatoren (`for`,
+  `unsigned`, `<<`, `#pragma target` …) und die Funktionen der Konsole (`println`, `millis`, `file_write` …), auf
+  Deutsch und Englisch (`help\<Sprache>\c.md` in der ZIP-Datei, `cBelle\help` in den Quellen); eine Zeile ohne
+  solches Wort zeigt C in Kürze. Texte und Kommentare, auch `/* ... */` über mehrere Zeilen, überspringt sie.
+
+### Geändert
+- **Eine Version für alle Konsolen**: Die sechs Konsolen haben jetzt dieselbe Nummer (7), den gemeinsamen Stand ihrer
+  Pakete und Funktionen; der Board Manager zeigt eine ältere als „v2 (current: v7)“, *Prepare Board...* aktualisiert
+  sie. Eine Konsole oder ein WLAN-Dienst, die ein Update brauchen, fallen in der Liste auf: fett und orange.
+- ***Project > aBelle for* heißt *Project > Target***: Es gilt auch für C.
+- **Die Dateidialoge** bieten zuerst „Asmonite files (*.asm;*.c)“ an, dann Assembler, C und alle Dateien; aBelle wird
+  dort und unter *View > Syntax* nicht mehr angeboten (eine `.abel`-Datei bekommt weiter ihre Farben). C tritt an die
+  Stelle von aBelle.
+- **Die Frage von Prepare Board** ist kurz und sagt, was passiert: „Update the console of the ESP32-S3 at COM26 from
+  v2 to v6?“, „Install the Asmonite console on ...?“, ebenso für die Picos.
+- **Der Board Manager hat einen Knopf** für Close und Cancel: Cancel, solange eine Aufgabe läuft; Esc tut dann nichts.
+- ***Set the Clock...*** übersetzt `setclock.c` aus den Beispielen von cBelle (vorher `setclock.abel`);
+  ***Examples...*** bietet zuerst die Beispiele in C an.
+- **Ein C-Programm, das das WLAN nutzt**, schaltet auf ESP32-C3 und ESP32-S31 bei einem Takt vom Quarz (setclock 10)
+  zuerst auf 160 MHz und sagt das (vorher: nach 20 s keine Verbindung).
+- **Die Meldungen zu Programmen für ein Board** sprechen von C (`#pragma target esp32`, *Project > Target*) statt von
+  aBelle; ein C-Beispiel, das *Examples...* öffnet, stellt *Project > Target* auf das Board des Reiters Serial, wie es
+  ein aBelle-Beispiel tat.
+- **Kopieren im Reiter Serial** wie in einem Terminal: Ctrl+C mit einer Markierung kopiert sie (dann kein Stop), ohne
+  Markierung ist es Stop; jedes Kopieren (auch Ctrl+Shift+C, Ctrl+Insert, Copy im Kontextmenü) hebt die Markierung
+  auf, sodass das nächste Ctrl+C wieder Stop ist.
+- **Die Begrüßung der Konsole nennt ihre Version**: „Asmonite console 7 for the ESP32 …“ (vorher immer 2, die Nummer
+  der Pakete), und der Kopf des Reiters Serial zeigt sie; ESP32-C3 und ESP32-S31 ohne „stage …“.
+- **Die Beispiele sind C** (`examples\`): Die 43 aBelle-Beispiele haben dort jetzt ihre C-Fassung (clockspeed für ESP32
+  sowie ESP32-S3, -C3, -S31, slowclock, telnetd für ESP32 und ESP32-S3, bme280, bme280_sleep, bme280_deep, tdisplay,
+  tdisplay_spi, rgbblink und rgb für den ESP32-S3 neu in C), dazu `args.c` und acht für Windows
+  (`examples\windows_intel\`: hello, printf, factorials, fizzbuzz, primes, strings, table, wol); die aBelle-Beispiele
+  sind aus dem Release heraus (nach `examples_internal\abelle\`). *Examples...* im Board Manager bietet
+  `examples\common` und den Ordner des Boards (C und Assembler), *Set the Clock...* übersetzt
+  `examples\<board>\setclock.c`. `clockspeed` sagt, wenn das WLAN die Takte vom Quarz verhindert.
+- **Das ZIP enthält C**: `cbelle.exe` neben `Asmonite.exe`, die Bibliotheken, die Beispiele und die README von cBelle
+  in `cBelle\` (dort sucht Asmonite sie: `#include`, *Set the Clock...*, *Examples...*).
+- **Schritte auf dem ESP32-C3 und dem ESP32-S31 gehen etwa doppelt so schnell**: F8 über eine Zeile C dauerte etwa
+  eine Sekunde, jetzt die Hälfte (der Debugger liest nach jedem Befehl der Zeile drei Register statt alle und lässt
+  die Watchdogs nach einem Einzelschritt in Ruhe).
+- **Der Reiter Serial sagt in klareren Worten, warum er seinen Port freigegeben hat**: „the debugger is starting the
+  program“, „the Board Manager is using the port“; in seiner Kopfzeile steht „Port released: ...“.
+- ***Project > Compile and Upload*** meldet, wenn es fertig ist: eine Meldung mit Name, Größe und Dauer und wie man
+  das Programm startet (der Reiter Serial kommt nach vorn, die Zeilen im Output sah man daher nicht).
+
+### Behoben
+- **Debuggen eines Programms, das eine Datei schreibt (ESP32, ESP32-S3)**: Nach einer Sitzung mit einem Programm in
+  C, das `file_write` aufruft (wie `examples\common\runs.c`), kam die Konsole nicht zurück: kein Prompt, der Board
+  Manager meldete ein laufendes Programm, und das nächste F9 mit Breakpoint setzte den Chip zurück und ließ das
+  Programm ohne die Konsole laufen (`file_write` gab -1). Der Host des Debuggers in der Konsole kehrt jetzt mit seiner
+  eigenen Rücksprungadresse und seinem eigenen Stack zurück.
+- **F8 an einem Breakpoint auf dem ESP32-C3 und dem ESP32-S31** brauchte zwei Tastendrücke: Der Kern nahm einen
+  fälligen Interrupt der Konsole als seinen Einzelschritt (bei offenem Reiter Serial ist immer einer fällig) und kam
+  zum Breakpoint zurück. Der Debugger macht den Schritt jetzt mit gesperrten Interrupts und wiederholt einen Schritt,
+  der seine Stelle nicht verlassen hat.
+- **F9 eines Netzwerkprogramms auf dem ESP32-C3 und dem ESP32-S31**: Ein Programm in C, das über das WLAN sendet
+  (wie `dns.c`, `ntp.c`, `ping.c`), brach beim ersten Paket mit „exception ... at pc 0x00000000“ ab, und das WLAN war
+  bis zu einem Reset tot; auf einem ESP32-C3-Board jedes Mal, auf anderen ab und zu. Der Debugger hielt die Konsole
+  an, wo sie gerade war, meist mitten in ihrem WLAN-Dienst, und startete das Programm von dort. Jetzt hält die
+  Konsole selbst an einer sicheren Stelle an, wenn der Debugger darum bittet (Konsole 7: **Prepare Board** schreibt
+  sie; bei einer älteren Konsole meldet der Debugger das im Output und geht den alten Weg).
+- **Board Manager: „die Konsole antwortet nicht“ bei einem ESP32-C3, ESP32-S3 oder ESP32-S31, der im Download-Modus
+  wartet**: Liegt der BOOT-Pin im Moment des Einsteckens auf Low (Taste gedrückt, oder ein Board, dessen Pin langsam
+  ist), wartet der Chip in seinem Boot-ROM und bleibt dort bei jedem Reset über USB; der Board Manager hielt das für
+  ein laufendes Programm und zeigte keine Details. Er fragt jetzt das Boot-ROM, startet den Chip von dort neu, sodass
+  er aus seinem Flash startet, und sagt das dazu. F9 macht das auf dem ESP32-C3 ebenso (ein Hinweis im Output).
+
 ## 0.17.0 – 2026-11-26
 
 ### Kurz gesagt

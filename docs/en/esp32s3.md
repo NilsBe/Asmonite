@@ -8,9 +8,9 @@ core 0 and writes it into the flash, **with one USB cable, without a debug probe
 > Asmonite console is on the board, and F9 runs your programs there. All about the Board Manager:
 > [board-manager.md](board-manager.md).
 
-> **The examples of this page:** the examples in assembly (`examples/<board>/…`) and some in aBelle that this page names
-> are being gone through again and come into the folder `examples/` one by one; until then they are not in the ZIP and
-> not in the public repository. What is released already is in [examples/README.md](../../examples/README.md).
+> **The examples of this page:** the examples in C are released ([examples/README.md](../../examples/README.md)). Those
+> in assembly (`examples/<board>/…`) are being gone through again and come into the folder `examples/` one by one; until
+> then they are not in the ZIP and not in the public repository.
 
 Tested with a board with two USB-C ports and an RGB LED WS2812 at GPIO 48 (one port goes to the chip, the other one to
 UART0 over a CH343). Other boards whose USB port goes straight to the chip (GPIO 19 and 20) should work the same way;
@@ -66,7 +66,7 @@ begins). If `_start` begins with `entry`, the program comes as from the console 
 points to an end mark (`0x403D8000`, a `break` in free RAM). After RST the firmware of the flash runs again.
 
 The assembler takes a program in the RAM from `0x40378000` to `0x403BFFFF` (288 KB); above it lies the console. The
-normal window, which aBelle uses and with which the WiFi runs: code `0x40378000 .. 0x4038FFFF` (96 KB), data
+normal window, which programs in C use and with which the WiFi runs: code `0x40378000 .. 0x4038FFFF` (96 KB), data
 `0x3FCA0000 .. 0x3FCAFFFF` (64 KB, the stack in its top 4 KB), see [The WiFi](#the-wifi).
 
 ## Xtensa in short
@@ -123,16 +123,17 @@ instructions and reads and writes words only: `l8ui`, `l16ui`, `s8i` there stop 
 ESP32. On the data bus the same byte is `0x6F0000` lower (`0x3FC88000` for `0x40378000`), and bytes work there:
 the example takes `0x6F0000` off the address of its text before it reads it.
 
-## aBelle on the ESP32-S3
+## C on the ESP32-S3
 
-`abelle_esp32.exe` (the same compiler as for the ESP32) compiles a program in aBelle with `target "esp32s3"` into the
-code for the RAM from `0x40378000` on (up to 96 KB) and the data from `0x3FCA0000` on (up to 60 KB, the same RAM over
-the data bus, behind the code; bytes work there; above it the stack and the WiFi). F9 loads it over the USB JTAG and debugs it **in its source**: breakpoints, F7/F8 line by
-line, variables under the mouse and in the window Watch. Functions of the boot ROM are made known with `at` and their
-address as on the ESP32; on the S3 they are elsewhere (`ets_delay_us` at `0x40000600`, on the ESP32 at
-`0x40008534`; `esp32s3.rom.ld` of ESP-IDF). `include "console.abel"` and `wifi.abel` come from `abelle/lib/esp32s3/`,
-the text goes over the USB port of the chip. The examples in `examples/common/` run here too, for example `hello.abel`
-and `scan.abel` (the WiFi networks nearby, see [The WiFi](#the-wifi)).
+cBelle (the same compiler as for the ESP32) compiles a program in C with `#pragma target esp32s3` into the code for the
+RAM from `0x40378000` on (up to 96 KB) and the data from `0x3FCA0000` on (up to 60 KB, the same RAM over the data bus,
+behind the code; bytes work there; above it the stack and the WiFi). F9 loads it over the USB JTAG and debugs it **in
+its source**: breakpoints, F7/F8 line by line, variables under the mouse and in the window Watch. Functions of the boot
+ROM are made known with `#pragma at` and their address as on the ESP32; on the S3 they are elsewhere (`ets_delay_us` at
+`0x40000600`, on the ESP32 at `0x40008534`; `esp32s3.rom.ld` of ESP-IDF). `#include "console.c"` and `wifi.c` come from
+`cBelle/lib/esp32s3/`, the text goes over the USB port of the chip. The examples in `examples/common/` run here too, for
+example `hello.c` and `scan.c` (the WiFi networks nearby, see [The WiFi](#the-wifi)); `examples/esp32s3/` has
+clockspeed, setclock and telnetd.
 
 ## The console and its files
 
@@ -161,7 +162,7 @@ plugged in, you choose it in the list on the left:
 - **Functions of the console for programs** as on the ESP32, from `0x403C0800` on (`exit`, `version`, `put_char`,
   `get_char`, `poll_char`, `print`, `millis`, `file_size`, `file_read`, `file_write`, `flash_read`, `args`, 4 bytes
   each; the table is on the page of the ESP32). Programs as commands too, as there: `name args` starts `name` or
-  `name.bin` of the files. In aBelle: `include "console.abel"`, example `examples/common/runs.abel`.
+  `name.bin` of the files. In C: `#include "console.c"`, example `examples/common/runs.c`.
 - After a reset the console waits **3 seconds** before an autostart (on the ESP32 one): with the reset the USB port
   goes away for a moment and comes back, only then can a terminal send a key.
 
@@ -176,21 +177,20 @@ service (`wlan/wlansvc_s3.asm`) runs on **core 1** while a program or the consol
 core 0 only, the WiFi goes on.
 
 1. The **WiFi package** lies in the flash from `0x100000` to `0x1FFFFF`, as on the ESP32: the library, a head at
-   `0x1F0000`, behind it the parts of `wlan.rom` for the RAM and `wlansvc`. When you start a program with
-   `wifi.abel` with F9, Asmonite writes the package over the console if it is missing or does not match (about
-   300 KB, about 8 seconds). Prepare Board puts it there as well, **Install WiFi** in the Board Manager does it
-   by hand.
-2. A program in aBelle with `include "wifi.abel"` (from `abelle/lib/esp32s3/`) loads the service itself
-   from the package, by `run` in the console as under the debugger. `examples/common/scan.abel` shows the
-   networks nearby. While the console uses the flash, it parks core 1 as on the ESP32 ([esp32.md](esp32.md)): files
-   can be written while the WiFi runs, a connection stays up.
+   `0x1F0000`, behind it the parts of `wlan.rom` for the RAM and `wlansvc`. When you start a program with `wifi.c` (also
+   through `net.c`) with F9, Asmonite writes the package over the console if it is missing or does not match (about 300
+   KB, about 8 seconds). Prepare Board puts it there as well, **Install WiFi** in the Board Manager does it by hand.
+2. A program in C with `#include "wifi.c"` (from `cBelle/lib/esp32s3/`) loads the service itself from the package, by
+   `run` in the console as under the debugger. `examples/common/scan.c` shows the networks nearby. While the console
+   uses the flash, it parks core 1 as on the ESP32 ([esp32.md](esp32.md)): files can be written while the WiFi runs, a
+   connection stays up.
 3. To connect to a network (open or WPA2): `wlan set` once in the tab Serial, then its name and password, as on the
    ESP32 ([esp32.md](esp32.md)). The console keeps the name and the key, not the password (about 2.3 seconds), in the
-   sectors `0xFE000` and `0xFF000`. The examples are the same as on the ESP32, those in `examples/common/`
-   (`arpscan.abel`, `ping.abel`, `wol.abel`, `httpget.abel`, `httpsget.abel` ...); they connect to the network of the
-   board with `wifi_connect_saved()`; they write their text over the USB port of the chip, the tab Serial shows it.
-   `net.abel` and `tcp.abel` (`abelle/lib/common/`) are the same as on the ESP32. For WPA2 the service unwraps the group key itself (AES key unwrap of RFC 3394): the ROM
-   of the S3 has no function for it, unlike the one of the ESP32.
+   sectors `0xFE000` and `0xFF000`. The examples are the same as on the ESP32, those in `examples/common/` (`arpscan.c`,
+   `ping.c`, `wol.c`, `httpget.c`, `httpsget.c` ...); they connect to the network of the board with
+   `wifi_connect_saved()`; they write their text over the USB port of the chip, the tab Serial shows it. `net.c` and
+   `tcp.c` (`cBelle/lib/`) are the same as on the ESP32. For WPA2 the service unwraps the group key itself (AES key
+   unwrap of RFC 3394): the ROM of the S3 has no function for it, unlike the one of the ESP32.
 4. As on the ESP32, the console gets an address by DHCP once connected ("WiFi: connected, address ..."), and the
    service answers ARP and ping for it itself: the board answers ping also without a program ([esp32.md](esp32.md)).
 
@@ -205,13 +205,11 @@ The RAM with the WiFi (the code bus and the data bus are the same RAM, `0x6F0000
 | heap of the WiFi | `0x3FCC1000 .. 0x3FCCFFFF` |
 | buffers of the WiFi, stack of core 1 | `0x3FCDF000 .. 0x3FCE7FFF`, above the data of the console |
 
-**A large program without the WiFi:** when an aBelle program needs more than 96 KB of code or 60 KB of data,
-`abelle_esp32` takes the **large window** and says so when it translates ("Note: … it runs without the WiFi"): the
-code may then reach up to `0x4039EFFF` (156 KB, over the window of the data up to the stack), the data lie from
-`0x3FCB0000` (up to 128 KB, the room of the service, of `wlan.rom` and of the heap). The console sees from the
-addresses that the program reaches into the room of the WiFi, stops the WiFi first and starts it again in the
-background when the program has ended; with F9, `run` and the debugger. A program with `wifi.abel` is refused in
-the large window.
+**A large program without the WiFi:** cBelle keeps to the 96 KB of code and 60 KB of data. A program in assembly may
+take the **large window**: the code may reach up to `0x4039EFFF` (156 KB, over the window of the data up to the stack),
+the data lie from `0x3FCB0000` (up to 128 KB, the room of the service, of `wlan.rom` and of the heap). The console sees
+from the addresses that the program reaches into the room of the WiFi, stops the WiFi first and starts it again in the
+background when the program has ended; with F9, `run` and the debugger.
 
 ## The examples
 
@@ -220,6 +218,8 @@ the large window.
 | `examples/esp32s3/rgb_ws2812_ram.asm` | The RGB LED WS2812 at GPIO 48: red, green and blue in turn, half a second each. The 24 bits of colour are timed with the cycle counter `ccount`; windowed calls with `call8`, `entry`, `retw` |
 | `examples/esp32s3/rgb_ws2812_flash.asm` | The same in the flash, with the watchdogs switched off and the clock set at the start |
 | `examples/esp32s3/hello_usb_ram.asm` | "Hello, world!" once a second over the USB port of the chip: the tab Serial shows it |
+| `examples/common/` | C, for every board: hello, blink, runs, args, bench; with WiFi scan, arpscan, ping, pingled, wol, dhcp, dns, ntp, udpecho, webserver, httpget, httpsget ([examples/README.md](../../examples/README.md)) |
+| `examples/esp32s3/` | C, for the ESP32-S3 only: clockspeed, setclock, telnetd (`telnet name.local`) |
 
 The registers they use are written in their comments, with the source: the headers of ESP-IDF and the ESP32-S3
 Technical Reference Manual.

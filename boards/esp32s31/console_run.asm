@@ -362,8 +362,9 @@ api_exit:
     j    re_after
 
 ; version(): which functions the table has (5: exit .. args, dbg_run, rgb and wifi_up; 4: without wifi_up; 3:
-; without rgb; 2: without dbg_run); the packet V gives it too (the Board Manager shows it)
-CON_VERSION equ 5
+; without rgb; 2: without dbg_run); the packet V gives it too (the Board Manager shows it); from 6 on
+; the number of all consoles (6: E with the arguments)
+.include "../common/console_version.asm"   ; CON_VERSION: the same on all boards
 api_version:
     li   a0, CON_VERSION
     ret
@@ -474,16 +475,29 @@ rgb_wait_latch:
 rgb_done:
     ret
 
-; dbg_run(entry): the debugger of Asmonite (F9, F7, F8 of an aBelle program over the USB JTAG) puts the pc here and the
-; start of the program into a0, wherever the console was: the program runs as run starts one (run_entry: on PSTACK,
-; Ctrl+C, exit, an exception, "Program ended (code n)"), from a fresh stack of the console; then the ebreak at dbg_end
-; (CON_API + 52: the debugger sees the end there and lets the core go on behind it) and the prompt. Not for programs:
-; without the debugger the ebreak is an exception
+; dbg_run(entry, args): the debugger of Asmonite (F9, F7, F8 of a program over the USB JTAG) puts the pc here, the
+; start of the program into a0 and its arguments into a1 (Run > Parameters, a text in ARGS; 0: none), wherever the
+; console was: the program runs as run starts one (run_entry: on PSTACK, Ctrl+C, exit, an exception, "Program ended
+; (code n)"), from a fresh stack of the console; then the ebreak at dbg_end (CON_API + 52: the debugger sees the end
+; there and lets the core go on behind it) and the prompt. Not for programs: without the debugger the ebreak is an
+; exception
 api_dbg_run:
     li   sp, CON_STACK
+    la   t0, flash_busy                 ; what the console did when the debugger halted it is over: a function of the
+    sw   zero, 0(t0)                    ; flash it was in no longer runs (else each Ctrl+C would wait for its end)
+    la   t0, svc_loaded                 ; the same for a round of the WiFi service (SVC_BUSY, only when the service
+    lw   t0, 0(t0)                      ; is there: else its room may hold the program)
+    li   t1, 1
+    bne  t0, t1, adr_svc
+    li   t0, SVC_BUSY
+    sw   zero, 0(t0)
+adr_svc:
     la   t0, prog_entry
     sw   a0, 0(t0)
+    mv   a0, a1
+    bnez a0, adr_args
     la   a0, s_empty
+adr_args:
     li   a1, 1
     call run_entry
     j    dbg_end

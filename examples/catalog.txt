@@ -20,7 +20,7 @@ section first
   en: First steps
 
 example hello
-  files: common/hello.abel
+  files: common/hello.c
   boards: all
   title.de: Hello, world
   title.en: Hello, world
@@ -28,7 +28,7 @@ example hello
   en: writes "Hello, world!" over the serial output of the board.
 
 example blink
-  files: common/blink.abel
+  files: common/blink.c
   boards: all
   title.de: Blinken
   title.en: Blink
@@ -36,7 +36,7 @@ example blink
   en: blinks the LED of the board; set `LED_PIN` for your board at its top first.
 
 example runs
-  files: common/runs.abel
+  files: common/runs.c
   boards: all
   title.de: Eine Zahl, die bleibt
   title.en: A number that stays
@@ -46,6 +46,16 @@ example runs
   en: counts how often it has run, in the file `runs.txt` on the board (`file_size`, `file_read`, `file_write`); the
     number stays when the power is off. `cat runs.txt` in the console shows it, `rm runs.txt` starts again.
 
+example args
+  files: common/args.c
+  boards: all
+  title.de: Die Argumente eines Programms
+  title.en: The arguments of a program
+  de: zeigt die Argumente, die das Programm bekommt: den Text hinter seinem Namen in der Konsole (`args eins zwei`)
+    oder bei F9 den Text aus *Run > Parameters*, ganz und Wort für Wort.
+  en: shows the arguments the program gets: the text behind its name in the console (`args one two`) or, with F9,
+    the text of *Run > Parameters*, whole and word by word.
+
 section net
   de: Das Netz, von unten nach oben
   en: The network, from the bottom up
@@ -53,7 +63,7 @@ section net
   en.intro: For the boards with WiFi. Except for `scan`, they need a network: `wlan set` in the console once.
 
 example scan
-  files: common/scan.abel
+  files: common/scan.c
   boards: wifi
   title.de: WLAN-Netze in der Nähe
   title.en: WiFi networks nearby
@@ -63,7 +73,7 @@ example scan
     no network.
 
 example arpscan
-  files: common/arpscan.abel
+  files: common/arpscan.c
   boards: wifi
   title.de: Wer ist im Netz?
   title.en: Who is in the network?
@@ -71,7 +81,7 @@ example arpscan
   en: asks every address of its /24 network by ARP and lists the devices that answer with their MAC.
 
 example ping
-  files: common/ping.abel
+  files: common/ping.c
   boards: wifi
   title.de: Ping
   title.en: Ping
@@ -81,7 +91,7 @@ example ping
     a PC does; with an argument (`ping 192.168.1.20` or `ping example.com`) that host.
 
 example pingled
-  files: common/pingled.abel
+  files: common/pingled.c
   boards: wifi
   title.de: Die LED blitzt bei jedem Ping
   title.en: The LED flashes at each ping
@@ -91,7 +101,7 @@ example pingled
     Set `LED_PIN` for your board at its top first.
 
 example wol
-  files: common/wol.abel
+  files: common/wol.c
   boards: wifi
   title.de: Wake-on-LAN
   title.en: Wake-on-LAN
@@ -103,7 +113,7 @@ example wol
     the PC answers a ping. The board and the PC have to be in the same network.
 
 example udpecho
-  files: common/udpecho.abel
+  files: common/udpecho.c
   boards: wifi
   title.de: UDP-Echo
   title.en: UDP echo
@@ -113,7 +123,7 @@ example udpecho
     or PowerShell (at the top of the file). The board and the PC have to be in the same network.
 
 example dhcp
-  files: common/dhcp.abel
+  files: common/dhcp.c
   boards: wifi
   title.de: Die Adresse vom Router (DHCP)
   title.en: The address from the router (DHCP)
@@ -124,7 +134,7 @@ example dhcp
     of the board.
 
 example dns
-  files: common/dns.abel
+  files: common/dns.c
   boards: wifi
   title.de: Namen in Adressen (DNS)
   title.en: Names into addresses (DNS)
@@ -134,7 +144,7 @@ example dns
     then once more (from its cache, faster); `dns asmonite.com` in the console asks for that name only.
 
 example ntp
-  files: common/ntp.abel
+  files: common/ntp.c
   boards: wifi
   title.de: Die Uhrzeit aus dem Netz (NTP)
   title.en: The time from the internet (NTP)
@@ -144,7 +154,7 @@ example ntp
     CET or CEST (summer time by the rule of the EU) and how long the answer took.
 
 example webserver
-  files: common/webserver.abel common/index.html
+  files: common/webserver.c common/index.html
   boards: wifi
   title.de: Ein Webserver für die Dateien des Boards
   title.en: A web server for the files of the board
@@ -156,7 +166,7 @@ example webserver
     unknown name gives 404. Also at `http://<name>.local/` (mDNS). Large files come slowly (about 14 KB/s).
 
 example telnetd
-  files: esp32/telnetd.abel esp32s3/telnetd.abel pico/telnetd.abel pico2/telnetd.abel
+  files: esp32/telnetd.c esp32s3/telnetd.c pico/telnetd.c pico2/telnetd.c
   boards: esp32 esp32s3 picow pico2w
   title.de: Eine kleine Shell über das Netz (telnet)
   title.en: A small shell over the network (telnet)
@@ -170,7 +180,7 @@ example telnetd
     telnetd` it starts after every reset.
 
 example httpget
-  files: common/httpget.abel
+  files: common/httpget.c
   boards: wifi
   title.de: Eine Webseite holen
   title.en: Fetch a web page
@@ -182,15 +192,15 @@ example httpget
     `httpget http://192.168.1.20:8080/status` another address); only http.
 
 example httpsget
-  files: common/httpsget.abel
+  files: common/httpsget.c
   boards: esp32 esp32s3 esp32s31 picow pico2w
   title.de: Eine Webseite über HTTPS
   title.en: A web page over HTTPS
-  de: wie `httpget`, aber verschlüsselt, mit dem TLS 1.3 von aBelle (ChaCha20-Poly1305, X25519; der Handshake dauert auf einem ESP32
+  de: wie `httpget`, aber verschlüsselt, mit dem TLS 1.3 der C-Bibliothek (`tls.c`) (ChaCha20-Poly1305, X25519; der Handshake dauert auf einem ESP32
     etwa 2 s): `httpsget` fragt example.com, `httpsget www.wikipedia.org/` einen anderen Server. Das Zertifikat des
     Servers wird noch nicht geprüft: verschlüsselt, aber nicht sicher gegen jemanden, der sich als der Server ausgibt.
     Noch nicht auf dem ESP32-C3 (zu groß für seinen RAM).
-  en: as `httpget`, but encrypted, with the TLS 1.3 of aBelle (ChaCha20-Poly1305, X25519; the handshake takes about 2 s on an
+  en: as `httpget`, but encrypted, with the TLS 1.3 of the C library (`tls.c`) (ChaCha20-Poly1305, X25519; the handshake takes about 2 s on an
     ESP32): `httpsget` asks example.com, `httpsget www.wikipedia.org/` another server. The certificate of the server
     is not checked yet: encrypted, but not safe against someone posing as the server. Not on the ESP32-C3 yet (too
     large for its RAM).
@@ -204,7 +214,7 @@ section clock
     [Changing the clock of the core](../docs/en/clock.md).
 
 example bench
-  files: common/bench.abel
+  files: common/bench.c
   boards: all windows
   title.de: Wie schnell ist das Board?
   title.en: How fast is the board?
@@ -214,18 +224,18 @@ example bench
     board, with the time of each and the sum; it runs on Windows too, as a yardstick.
 
 example clockspeed
-  files: esp32/clockspeed.abel esp32s3/clockspeed.abel esp32c3/clockspeed.abel esp32s31/clockspeed.abel pico/clockspeed.abel pico2/clockspeed.abel
+  files: esp32/clockspeed.c esp32s3/clockspeed.c esp32c3/clockspeed.c esp32s31/clockspeed.c pico/clockspeed.c pico2/clockspeed.c
   boards: esp32 esp32s3 esp32c3 esp32s31 pico picow pico2 pico2w
   title.de: Dieselbe Arbeit bei jedem Takt
   title.en: The same work at each clock
-  de: misst die Zeit einer Schleife bei jedem Takt des Kerns; `cpu_clock` aus `cpuclock.abel` setzt den Takt
+  de: misst die Zeit einer Schleife bei jedem Takt des Kerns; `cpu_clock` aus `cpuclock.c` setzt den Takt
     (ESP32 1 bis 240 MHz, ESP32-S3 10 bis 240 MHz, ESP32-C3 10 bis 160 MHz, ESP32-S31 1 bis 320 MHz, Pico 48 bis 133 MHz, Pico 2 48 bis 150 MHz). Am Ende stellt es den Takt wieder ein, den es
     vorgefunden hat.
-  en: measures the time of a loop at each clock of the core; `cpu_clock` of `cpuclock.abel` sets the clock
+  en: measures the time of a loop at each clock of the core; `cpu_clock` of `cpuclock.c` sets the clock
     (ESP32 1 to 240 MHz, ESP32-S3 10 to 240 MHz, ESP32-C3 10 to 160 MHz, ESP32-S31 1 to 320 MHz, Pico 48 to 133 MHz, Pico 2 48 to 150 MHz). At the end it sets the clock it found again.
 
 example slowclock
-  files: esp32/slowclock.abel pico/slowclock.abel pico2/slowclock.abel
+  files: esp32/slowclock.c pico/slowclock.c pico2/slowclock.c
   boards: esp32 pico picow pico2 pico2w
   title.de: Blinken bei wenigen kHz
   title.en: Blinking at a few kHz
@@ -235,7 +245,7 @@ example slowclock
     (Pico, Pico 2); for that the program counts cycles instead of milliseconds. On the ESP32 `wlan off` first.
 
 example setclock
-  files: esp32/setclock.abel esp32s3/setclock.abel esp32c3/setclock.abel esp32s31/setclock.abel pico/setclock.abel pico2/setclock.abel
+  files: esp32/setclock.c esp32s3/setclock.c esp32c3/setclock.c esp32s31/setclock.c pico/setclock.c pico2/setclock.c
   boards: esp32 esp32s3 esp32c3 esp32s31 pico picow pico2 pico2w
   title.de: Den Takt der Konsole setzen
   title.en: Set the clock of the console
@@ -253,7 +263,7 @@ section board
   en.intro: Programs for one board, because they use its hardware: pins, sensors, its display.
 
 example bme280
-  files: esp32/bme280.abel
+  files: esp32/bme280.c
   boards: esp32
   title.de: Der Sensor BME280
   title.en: The BME280 sensor
@@ -264,7 +274,7 @@ example bme280
     reads five times.
 
 example bme280_sleep
-  files: esp32/bme280_sleep.abel
+  files: esp32/bme280_sleep.c
   boards: esp32
   title.de: Messen im Light Sleep
   title.en: Readings in light sleep
@@ -274,7 +284,7 @@ example bme280_sleep
     seconds; the RTC timer wakes it, a key ends it). It switches the WiFi off first: it does not survive the sleep.
 
 example bme280_deep
-  files: esp32/bme280_deep.abel
+  files: esp32/bme280_deep.c
   boards: esp32
   title.de: Messen im Deep Sleep
   title.en: Readings in deep sleep
@@ -288,7 +298,7 @@ example bme280_deep
     and then a key), then `noboot`.
 
 example tdisplay
-  files: esp32/tdisplay.abel
+  files: esp32/tdisplay.c
   boards: esp32
   title.de: Das Display des T-Display
   title.en: The display of the T-Display
@@ -299,7 +309,7 @@ example tdisplay
     font (1 to 3 times bigger), the two buttons (GPIO 0 and 35) with their counts; SPI by hand over the pins.
 
 example tdisplay_spi
-  files: esp32/tdisplay_spi.abel
+  files: esp32/tdisplay_spi.c
   boards: esp32
   title.de: Das Display über SPI
   title.en: The display over SPI
@@ -308,7 +318,7 @@ example tdisplay_spi
     by hand.
 
 example lcd28
-  files: pico/lcd28.abel
+  files: pico/lcd28.c
   boards: picow
   title.de: Das Display Pico-ResTouch-LCD-2.8
   title.en: The Pico-ResTouch-LCD-2.8 display
@@ -320,7 +330,7 @@ example lcd28
     133 MHz, at 48 MHz 127 ms).
 
 example touch28
-  files: pico/touch28.abel
+  files: pico/touch28.c
   boards: picow
   title.de: Malen auf dem Touch-Display
   title.en: Painting on the touch display
@@ -332,7 +342,7 @@ example touch28
     not count, so no stray points appear.
 
 example rgbblink
-  files: esp32s31/rgbblink.abel
+  files: esp32s31/rgbblink.c
   boards: esp32s31
   title.de: Die RGB-LED
   title.en: The RGB LED
@@ -340,6 +350,92 @@ example rgbblink
     `COLOUR` für die Farbe setzen.
   en: blinks the RGB LED of the ESP32-S31 board (a WS2812 at GPIO 60) by `rgb()` of its console; set `COLOUR` at its
     top.
+
+example rgb
+  files: esp32s3/rgb.c
+  boards: esp32s3
+  title.de: Die RGB-LED über den RMT
+  title.en: The RGB LED over the RMT
+  de: lässt die RGB-LED des ESP32-S3-Boards (eine WS2812 an GPIO 48, wie beim DevKitC) rot, grün und blau leuchten und
+    durch den Farbkreis laufen, drei Runden; die kurzen Impulse der WS2812 sendet der RMT des Chips, gezählt im Takt
+    des Quarzes. Ein Board mit seiner WS2812 an einem anderen Pin: oben `RGB_PIN` setzen.
+  en: lights the RGB LED of the ESP32-S3 board (a WS2812 at GPIO 48, as on the DevKitC) red, green and blue and runs
+    it around the colour wheel, three rounds; the short pulses of the WS2812 are sent by the RMT of the chip, counted
+    at the clock of the crystal. A board with its WS2812 at another pin: set `RGB_PIN` at its top.
+
+section windows
+  de: Für Windows in C
+  en: For Windows in C
+  de.intro: F9 übersetzt die Datei mit cBelle zu einem Programm für Windows (x86) und startet es im Debugger; F8 geht
+    von Zeile zu Zeile.
+  en.intro: F9 translates the file with cBelle into a program for Windows (x86) and runs it in the debugger; F8 goes
+    from line to line.
+
+example hello_windows
+  files: windows_intel/hello.c
+  boards: windows
+  title.de: Hello, world für Windows
+  title.en: Hello, world for Windows
+  de: schreibt „Hello, world!“ in das Konsolenfenster.
+  en: writes "Hello, world!" into the console window.
+
+example printf
+  files: windows_intel/printf.c
+  boards: windows
+  title.de: printf aus der C-Laufzeit
+  title.en: printf of the C runtime
+  de: `printf` aus `msvcrt.dll`, der C-Laufzeit von Windows: Zahlen, Hex, Zeichen und Texte im Format.
+  en: `printf` of `msvcrt.dll`, the C runtime of Windows: numbers, hex, characters and texts in a format.
+
+example factorials
+  files: windows_intel/factorials.c
+  boards: windows
+  title.de: Fakultäten
+  title.en: Factorials
+  de: 1! bis 10! mit einer Funktion, die sich selbst aufruft, und wie man eine Zahl Ziffer für Ziffer ausgibt.
+  en: 1! to 10! with a function that calls itself, and how to print a number digit by digit.
+
+example fizzbuzz
+  files: windows_intel/fizzbuzz.c
+  boards: windows
+  title.de: FizzBuzz
+  title.en: FizzBuzz
+  de: 1 bis 20, Fizz bei Vielfachen von 3, Buzz bei Vielfachen von 5, FizzBuzz bei beiden: `if`, `else if`, `else`.
+  en: 1 to 20, Fizz for multiples of 3, Buzz for multiples of 5, FizzBuzz for both: `if`, `else if`, `else`.
+
+example primes
+  files: windows_intel/primes.c
+  boards: windows
+  title.de: Primzahlen
+  title.en: Primes
+  de: die Primzahlen unter 100 mit dem Sieb des Eratosthenes, in einem Array.
+  en: the primes below 100 by the sieve of Eratosthenes, in an array.
+
+example strings
+  files: windows_intel/strings.c
+  boards: windows
+  title.de: Mit Text arbeiten
+  title.en: Working with text
+  de: ein `char *` läuft durch einen Text, ein Array nimmt einen neuen auf (rückwärts, in Großbuchstaben).
+  en: a `char *` walks through a text, an array holds a new one (backwards, in capitals).
+
+example table
+  files: windows_intel/table.c
+  boards: windows
+  title.de: Das Einmaleins
+  title.en: The multiplication table
+  de: zwei `for`-Schleifen ineinander, die Zahlen rechtsbündig.
+  en: two `for` loops inside each other, the numbers right-aligned.
+
+example wol_windows
+  files: windows_intel/wol.c
+  boards: windows
+  title.de: Wake-on-LAN vom PC
+  title.en: Wake-on-LAN from the PC
+  de: weckt einen anderen PC mit dem „Magic Packet“ (UDP-Broadcast an Port 9) über jedes Netz des PCs; die MAC aus
+    *Run > Parameters* oder oben in `pc_mac()`, mit einer Adresse dahinter pingt es den PC, bis er antwortet.
+  en: wakes another PC with the "magic packet" (a UDP broadcast to port 9) over each network of the PC; the MAC from
+    *Run > Parameters* or in `pc_mac()` at its top, with an address behind it it pings the PC until it answers.
 
 section asm
   de: In Assembler

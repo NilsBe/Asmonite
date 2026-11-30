@@ -1,8 +1,8 @@
-# Den Takt des Kerns ändern (aBelle)
+# Den Takt des Kerns ändern
 
-Ein aBelle-Programm kann den Takt des Prozessorkerns seines Boards selbst umstellen: schneller, wenn es viel zu
+Ein Programm in C kann den Takt des Prozessorkerns seines Boards selbst umstellen: schneller, wenn es viel zu
 rechnen hat, langsamer, wenn es wenig zu tun hat und weniger Strom ziehen soll. Dafür gibt es zwei Funktionen in der
-Datei `cpuclock.abel`:
+Datei `cpuclock.c`:
 
 - `cpu_clock(mhz)` stellt den Takt in ganzen MHz ein, im Bereich, in dem das Board normal arbeitet. `millis()`, das
   Terminal und das WLAN laufen dabei richtig weiter.
@@ -22,33 +22,34 @@ Das geht auf dem **ESP32**, dem **ESP32-S3**, dem **ESP32-C3**, dem **ESP32-S31*
 
 ## Ein erstes Beispiel
 
+```c
+#pragma target esp32
+#include "console.c"
+#include "cpuclock.c"
+
+void main() {
+    print("der Takt jetzt: ");
+    print_int(cpu_clock(0));
+    println(" MHz");
+    cpu_clock(240);
+    // ... rechnen, so schnell es geht ...
+    cpu_clock(10);
+    // ... warten, sparsam ...
+}
 ```
-target "esp32"
 
-include "console.abel"
-include "cpuclock.abel"
+`#include "cpuclock.c"` steht nach `#include "console.c"`. Asmonite nimmt die Datei des Boards aus
+`cBelle/lib/<board>/`. Sie ist eine eigene Datei und nicht Teil von `console.c`, weil cBelle jede Funktion einer
+eingebundenen Datei übersetzt: Jedes Programm wäre sonst um mehrere KB größer (beim ESP32 rund 6 KB), auch wenn es den
+Takt nie ändert.
 
-def main():
-    print("der Takt jetzt: ")
-    print_int(cpu_clock(0))
-    println(" MHz")
-    cpu_clock(240)
-    # ... rechnen, so schnell es geht ...
-    cpu_clock(10)
-    # ... warten, sparsam ...
-```
-
-`include "cpuclock.abel"` steht nach `include "console.abel"`. Asmonite nimmt die Datei des Boards aus
-`abelle/lib/<board>/`. Sie ist eine eigene Datei und nicht Teil von `console.abel`, weil aBelle jede Funktion einer
-eingebundenen Datei übersetzt: Jedes Programm wäre sonst um mehrere KB größer, auch wenn es den Takt nie ändert.
-
-Fertige Beispiele: `examples/esp32/clockspeed.abel`, `examples/esp32s3/clockspeed.abel`,
-`examples/esp32c3/clockspeed.abel`, `examples/esp32s31/clockspeed.abel`, `examples/pico/clockspeed.abel` und
-`examples/pico2/clockspeed.abel` lassen dieselbe Arbeit bei jedem Takt laufen und zeigen, wie lange sie dauert.
-`slowclock.abel` in den Ordnern des ESP32 und der Picos lässt die LED bei jedem Takt einmal pro Sekunde blinken, bis
+Fertige Beispiele: `examples/esp32/clockspeed.c`, `examples/esp32s3/clockspeed.c`,
+`examples/esp32c3/clockspeed.c`, `examples/esp32s31/clockspeed.c`, `examples/pico/clockspeed.c` und
+`examples/pico2/clockspeed.c` lassen dieselbe Arbeit bei jedem Takt laufen und zeigen, wie lange sie dauert.
+`slowclock.c` in den Ordnern des ESP32 und der Picos lässt die LED bei jedem Takt einmal pro Sekunde blinken, bis
 hinunter zu 5 kHz (ESP32) bzw. 1 kHz (Pico, Pico 2), und misst die Zeit dabei mit gezählten Takten (siehe
 [Zeit ohne `millis()`](#zeit-ohne-millis)); für den ESP32-S3 und den ESP32-C3 gibt es dieses Beispiel nicht, ihr Takt
-geht nur bis 10 MHz hinunter, und beim ESP32-S31 nicht, seine RGB-LED braucht einen hohen Takt. `setclock.abel` stellt
+geht nur bis 10 MHz hinunter, und beim ESP32-S31 nicht, seine RGB-LED braucht einen hohen Takt. `setclock.c` stellt
 den Takt der Konsole ein: hochladen, dann in der Konsole `setclock 240` (ESP32, ESP32-S3), `setclock 160` (ESP32-C3),
 `setclock 320` (ESP32-S31), `setclock 133` (Pico) oder `setclock 150` (Pico 2); `setclock` ohne Zahl zeigt den Takt.
 
@@ -279,8 +280,8 @@ WLAN, bei jedem Wechsel zwischen 320, 160, 80 und 53 MHz: jeweils 4 von 4 Pings 
   wartet dann. Zurück bei 48 MHz oder mehr geht es weiter: Pings und DNS funktionierten nach 500, 10 und 1 kHz wie
   vorher. Die LED eines W hängt am WLAN-Chip, jedes Schalten ist ein Gespräch mit ihm von etwa 75 000 Takten: bei
   100 kHz fast eine Sekunde, bei 1 kHz über eine Minute.
-- **Keine Division im tiefen Takt:** Der Cortex-M0+ des Pico hat keinen Divisionsbefehl, aBelle ruft dafür eine
-  Funktion auf, die hunderte Takte braucht (auf dem Pico 2 ebenso: aBelle erzeugt für beide denselben Thumb-1-Code). Die
+- **Keine Division im tiefen Takt:** Der Cortex-M0+ des Pico hat keinen Divisionsbefehl, cBelle ruft dafür eine
+  Funktion auf, die hunderte Takte braucht (auf dem Pico 2 ebenso: cBelle erzeugt für beide denselben Thumb-1-Code). Die
   Bibliothek rechnet deshalb alles, bevor sie heruntertaktet. Ein Programm, das bei 1 kHz eine Division macht, wartet
   darauf einige Zehntelsekunden.
 - **Die Konsole nach dem Programm:** Sie behält jeden Takt vom PLL (48 MHz und mehr), auch nach Ctrl+C. Endet ein
@@ -329,12 +330,12 @@ Beim Pico passt `khz * 50000` ab etwa 43 MHz nicht mehr in 32 Bit; dort rechnet 
 ## Was man bedenken sollte
 
 - **Strom:** Weniger Takt heißt weniger Strom, wie viel genau, ist noch nicht gemessen. Für lange Pausen ist ein
-  Schlafmodus (beim ESP32 Light Sleep oder Deep Sleep, siehe `examples/esp32/bme280_sleep.abel`) oft sparsamer als ein
+  Schlafmodus (beim ESP32 Light Sleep oder Deep Sleep, siehe `examples/esp32/bme280_sleep.c`) oft sparsamer als ein
   tiefer Takt.
 - **Ein eigener Teiler:** Die Takte unter 1 MHz kommen aus einem Teiler von höchstens 1024 (ESP32) bzw. aus einem
   ganzzahligen Teiler von 12 MHz (Pico). Wer einen bestimmten Wert braucht, nimmt den Rückgabewert, nicht den
   gewünschten Wert.
-- **Ein Programm `cpuclock.abel` im eigenen Ordner** verdeckt die Bibliothek: `include` sucht zuerst im Ordner des
+- **Ein Programm `cpuclock.c` im eigenen Ordner** verdeckt die Bibliothek: `#include` sucht zuerst im Ordner des
   Programms.
 - **Debugger:** Den Takt unter dem Debugger zu ändern, ist nicht getestet. Beim ESP32 spricht der Debug-Monitor über
   den UART: Unter 1 MHz kann er an einem Breakpoint nicht antworten.
@@ -434,8 +435,8 @@ USB-PLL statt von clk_sys. Am Programmende schaltet die Konsole nur zurück, wen
 
 ## Mehr
 
-- Die Bibliotheken: `abelle/lib/esp32/cpuclock.abel`, `abelle/lib/esp32s3/cpuclock.abel`,
-  `abelle/lib/esp32c3/cpuclock.abel`, `abelle/lib/esp32s31/cpuclock.abel`, `abelle/lib/pico/cpuclock.abel`,
-  `abelle/lib/pico2/cpuclock.abel` (der Kopf jeder Datei beschreibt sie genau).
-- Die Sprache aBelle: [abelle/README.md](../../abelle/README.md).
+- Die Bibliotheken: `cBelle/lib/esp32/cpuclock.c`, `cBelle/lib/esp32s3/cpuclock.c`,
+  `cBelle/lib/esp32c3/cpuclock.c`, `cBelle/lib/esp32s31/cpuclock.c`, `cBelle/lib/pico/cpuclock.c`,
+  `cBelle/lib/pico2/cpuclock.c` (der Kopf jeder Datei beschreibt sie genau).
+- Der Compiler cBelle und sein C: [cBelle/README.md](../../cBelle/README.md).
 - Die Boards und ihre Konsolen: [boards.md](boards.md).

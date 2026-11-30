@@ -43,7 +43,7 @@ Ein Rechtsklick auf eine Zeile zeigt, was mit ihr geht; ein Doppelklick wählt d
 
 | Zeile | Was sie sagt | Rechtsklick |
 |---|---|---|
-| *Console* | die Version der Konsole auf dem Board und die dieses Asmonite („v5 (current: v5)“) | bei einer älteren: **Prepare Board...** schreibt die aktuelle |
+| *Console* | die Version der Konsole auf dem Board und die dieses Asmonite („v7 (current: v7)“) | **Prepare Board...** (wie sein Knopf) schreibt die aktuelle: bei einer älteren oder wenn keine da ist |
 | *CPU clock* | der Takt des Kerns | **Set the Clock...**: ein Takt aus der Liste des Boards, bis zum nächsten Reset (siehe [takt.md](takt.md)) |
 | *WiFi* | aus, verbindet sich oder verbunden; Adresse und Name im Netz | **Set Network...**, **WiFi On**, **WiFi Off**, **Forget Network...**, **Set mDNS Name...** |
 | *WiFi service* | die Version des WLAN-Pakets (ESP-Boards) | **Install WiFi...** schreibt das aktuelle |
@@ -53,7 +53,7 @@ Ein Rechtsklick auf eine Zeile zeigt, was mit ihr geht; ein Doppelklick wählt d
 sieht; **From Windows** trägt das Passwort ein, das Windows für dieses Netz gespeichert hat.
 
 **Set the Clock...** nutzt das Programm `setclock` auf dem Board. Fehlt es, kompiliert Asmonite
-`examples/<board>/setclock.abel` und lädt es vorher hoch (nach Rückfrage). Ein Takt, bei dem das WLAN nicht läuft,
+`examples/<board>/setclock.c` und lädt es vorher hoch (nach Rückfrage). Ein Takt, bei dem das WLAN nicht läuft,
 schaltet vorher das WLAN aus (auch nach Rückfrage).
 
 ## Dateien und Programme
@@ -72,7 +72,7 @@ Ein Rechtsklick auf eine Datei zeigt, was mit ihr geht:
 
 Dateien aus dem Explorer, auf das Fenster gezogen, lädt der Board Manager auf das Board. **Examples...** öffnet ein
 Beispiel für das gewählte Board: aus `examples\common` (für jedes Board), aus dem Ordner des Boards oder die Übersicht
-der Beispiele. Asmonite öffnet es im Editor und stellt bei aBelle **Project > Target** auf das Board des Reiters Serial: F9
+der Beispiele. Asmonite öffnet es im Editor und stellt bei C **Project > Target** auf das Board des Reiters Serial: F9
 startet es dann dort.
 
 Aus dem Editor kommen Programme so auf das Board:

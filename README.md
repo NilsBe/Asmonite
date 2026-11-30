@@ -5,11 +5,11 @@
 **Asmonite** is an assembler with an editor and a debugger for Windows. **Dismonite** is a disassembler
 and debugger that reads existing programs. Both are free, run on Windows without an installer, and
 work with 32-bit and 64-bit Intel code, with ARM, with Xtensa on the ESP32 and the ESP32-S3, and with RISC-V (32 and 64 bits) on the
-ESP32-C3, the ESP32-S31, the Raspberry Pi Pico 2 and the MangoPi MQ-Pro (Allwinner D1). With them comes **aBelle** (a
-Python-like programming language), for Windows and the boards (ESP32, ESP32-S3, ESP32-C3, ESP32-S31, Raspberry
-Pi Pico and Pico 2), debugged in Asmonite line by line in its source.
+ESP32-C3, the ESP32-S31, the Raspberry Pi Pico 2 and the MangoPi MQ-Pro (Allwinner D1). With them comes **C**,
+compiled by cBelle, the own small C compiler of Asmonite, for Windows and the boards (ESP32, ESP32-S3, ESP32-C3,
+ESP32-S31, Raspberry Pi Pico and Pico 2), debugged in Asmonite line by line in its source.
 
-Current version: **0.17.0** | Website: [asmonite.com](https://asmonite.com) and
+Current version: **0.18.0** | Website: [asmonite.com](https://asmonite.com) and
 [dismonite.com](https://dismonite.com) | Chat: [Discord](https://discord.gg/vVf7yqpyR)
 
 ![The Asmonite editor](assets/editor.png)
@@ -40,7 +40,7 @@ Current version: **0.17.0** | Website: [asmonite.com](https://asmonite.com) and
   arguments, autostart, WiFi, ping and `name.local`; about 16 KB on the ESP32: [docs/en/console.md](docs/en/console.md).
 - **Which board is debugged how** (all but the Blue Pill with the USB cable alone) and how its serial output
   reaches the PC (the tab Serial): [docs/en/boards.md](docs/en/boards.md).
-- **ESP32 and ESP32-S3:** Xtensa (`.arch xtensa`, `.target esp32` / `.target esp32s3`), also in aBelle. A small
+- **ESP32 and ESP32-S3:** Xtensa (`.arch xtensa`, `.target esp32` / `.target esp32s3`), also in C. A small
   **console** of Asmonite lives in the flash of the board, with files: F9 runs a program over it and debugs it,
   **without a JTAG probe, without the BOOT button, without a reset**; output and Stop in the tab Serial. The Board
   Manager prepares a new board (Prepare Board), F9 keeps the console up to date by itself. The **WiFi** (open
@@ -48,15 +48,15 @@ Current version: **0.17.0** | Website: [asmonite.com](https://asmonite.com) and
   core, also while the debugger holds the program at a breakpoint; `wlan set` stores the network on the board, which
   then answers ping and `name.local` also without a program (`name set`, a password for telnet with `passwd set`).
   Guides: [docs/en/esp32.md](docs/en/esp32.md), [docs/en/esp32s3.md](docs/en/esp32s3.md).
-- **aBelle:** a small language with the look of Python; compilers for Windows (x86, x64) and the boards in the ZIP,
+- **C:** cBelle (`cbelle.exe` in the ZIP), a subset of C without floating point, for Windows (x86) and the boards;
   F9 compiles and debugs in the source, with the variables under the mouse. One program for every board: without a
-  line `target` Asmonite compiles for the board of the tab Serial. Language description (provisional):
-  [asmonite.com/en/abelle-lang.html](https://asmonite.com/en/abelle-lang.html); examples in
-  [examples/common](examples/common).
+  line `#pragma target` Asmonite compiles for the board of the tab Serial. The language:
+  [asmonite.com/en/c.html](https://asmonite.com/en/c.html) and [cBelle/README.md](cBelle/README.md) (in German);
+  examples in [examples/common](examples/common). Before it came aBelle, a small language with the look of Python.
 - **ESP32-C3:** RISC-V with `.target esp32c3`; F7 loads the program into the RAM or writes it into the flash over the
   USB port of the chip and debugs it, **with one cable, without a debug probe**. The console of Asmonite with the
   WiFi as on the ESP32. Guide: [docs/en/esp32c3.md](docs/en/esp32c3.md).
-- **ESP32-S31:** the new RISC-V chip of Espressif with `.target esp32s31`: the console of the C3 with the WiFi, aBelle,
+- **ESP32-S31:** the new RISC-V chip of Espressif with `.target esp32s31`: the console of the C3 with the WiFi, C,
   the debugger over its USB JTAG. [docs/en/boards.md](docs/en/boards.md).
   The **LilyGO T-PicoC3** (an RP2040 and an ESP32-C3 on one board, its display): [docs/en/t-picoc3.md](docs/en/t-picoc3.md).
 - **STM32F103 (Blue Pill):** Arm Cortex-M3 with `.target stm32f103`; F7 loads the program into the RAM or writes it into
@@ -64,7 +64,7 @@ Current version: **0.17.0** | Website: [asmonite.com](https://asmonite.com) and
 - **MangoPi MQ-Pro (Allwinner D1):** RISC-V with 64 bits (`.arch riscv64`, `.target d1`); F9 loads the program over USB
   (the FEL mode of the boot ROM) and debugs it, **with one cable, without JTAG**. Guide: [docs/en/d1.md](docs/en/d1.md).
 
-![ping.abel on the ESP32 at a breakpoint while the WiFi runs](assets/esp32-wifi-debug.png)
+![A program on the ESP32 at a breakpoint while the WiFi runs](assets/esp32-wifi-debug.png)
 
 **Dismonite** (disassembler, debugger)
 - Opens Windows (PE: x86, x64, ARM, ARM64), DOS (MZ) and ARM Linux (ELF) programs.
@@ -89,8 +89,8 @@ The sums let you check that the file is the one that was published.
 |--------|---------|
 | [`docs/`](docs) | Guides and the differences to NASM, in English and German |
 | [`reference/`](reference) | The instruction help of the programs (F1) as text: x86, x64, ARM, ARM64, RISC-V, Windows API, DOS |
-| [`examples/`](examples) | The example programs, each one gone through again and tested on its boards: in `examples/common` aBelle programs for every board (hello, blink, runs, scan, arpscan, ping, pingled), in `examples/<board>` the ones for one board; more follow one by one |
-| [`abelle/lib/`](abelle/lib) | The library of aBelle that the examples take in with `include`: `common/` (`net.abel`: the small IP stack, `tcp.abel`, `console_text.abel`) and for each board `console.abel` and `wifi.abel`; the same files as in the ZIP next to the compilers |
+| [`examples/`](examples) | The example programs, each one gone through again and tested on its boards: in `examples/common` programs in C for every board (hello, blink, runs, args, scan, dns, ntp, ping, httpget, webserver …), in `examples/<board>` the ones for one board; more follow one by one |
+| [`cBelle/`](cBelle) | The library of cBelle that the examples take in with `#include`: `lib/` (`net.c`: the small IP stack, `tcp.c`, `tls.c`, `console_text.c`) and for each board `console.c`, `wifi.c` and `cpuclock.c`; with the description of the language (`README.md`, in German); the same files as in the ZIP |
 | [`CHANGELOG.md`](CHANGELOG.md) | What changed in each version |
 
 The programs themselves are in the release ZIP, not in this repository.

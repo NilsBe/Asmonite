@@ -1,20 +1,20 @@
 # The ESP32 with Asmonite
 
 The original ESP32 from Espressif has two Xtensa LX6 cores (240 MHz). Asmonite assembles its code (`.arch xtensa`,
-`.target esp32`) and compiles programs in the language aBelle for it, loads a program into its RAM or writes it into
+`.target esp32`) and compiles programs in C for it (with cBelle), loads a program into its RAM or writes it into
 its flash, and debugs it, **over the USB cable of the board, without a JTAG probe, without esptool and without
 ESP-IDF**: breakpoints, steps, the registers, the memory. A small debug monitor of Asmonite runs next to the program
-and speaks with Asmonite over the serial port. On top come a console with files in the flash and the **WiFi**: an
-aBelle program connects to a network, gets an address by DHCP and speaks UDP and TCP, also while the debugger holds it
+and speaks with Asmonite over the serial port. On top come a console with files in the flash and the **WiFi**: a
+program in C connects to a network, gets an address by DHCP and speaks UDP and TCP, also while the debugger holds it
 at a breakpoint.
 
 > **New here?** Plug the board in, open **Board > Board Manager** and click **Prepare Board...**: then the
 > Asmonite console is on the board, and F9 runs your programs there. All about the Board Manager:
 > [board-manager.md](board-manager.md).
 
-> **The examples of this page:** the examples in assembly (`examples/<board>/…`) and some in aBelle that this page names
-> are being gone through again and come into the folder `examples/` one by one; until then they are not in the ZIP and
-> not in the public repository. What is released already is in [examples/README.md](../../examples/README.md).
+> **The examples of this page:** the examples in C are released ([examples/README.md](../../examples/README.md)). Those
+> in assembly (`examples/<board>/…`) are being gone through again and come into the folder `examples/` one by one; until
+> then they are not in the ZIP and not in the public repository.
 
 Tested with an ESP32 DevKit V1 (ESP32-D0WD, a CP2102 as USB serial chip, 4 MB of flash, the blue LED at GPIO 2) and
 a board with an ESP32-WROVER (CH9102, 8 MB of flash).
@@ -83,7 +83,7 @@ output window shows its value. There are two ways:
 
 - **If `_start` begins with `entry`**, the program comes as the console calls it (`callx8`, with register windows).
   `retw` ends it, its value is `a2`. This is the way for programs that run over the console too and go back to it,
-  aBelle as well.
+  those in C as well.
 - **Without `entry`** it comes as with call0: `a0` points to the end of the monitor, `ret` ends it, the output window
   shows `a2` and `a3`.
 
@@ -107,11 +107,11 @@ through the interrupt matrix to the CPU interrupt 14, the NMI (level 7, above th
 only while the program runs.
 
 The debugger takes a program in the RAM from `0x40080000` to `0x4009BFFF` (112 KB); above it lies the console, the
-monitor is not in the IRAM. The normal window, which aBelle uses and with which the WiFi runs, ends at `0x40092FFF`
-(76 KB); from `0x40093000` lie the service of the WiFi and `wlan.rom`. A larger program runs in the **large window**
-up to `0x4009BFFF`, then without the WiFi (see "The WiFi"). It is
-**instruction RAM**: the core reads and writes it in words of 32 bits only. `l32i` and `s32i` work, `l8ui`, `l16ui`,
-`s8i` stop with an exception (LoadStoreError). A big program (63 KB) loads in a little under 6 seconds.
+monitor is not in the IRAM. The normal window, which programs in C use and with which the WiFi runs, ends at
+`0x40092FFF` (76 KB); from `0x40093000` lie the service of the WiFi and `wlan.rom`. A larger program runs in the **large
+window** up to `0x4009BFFF`, then without the WiFi (see "The WiFi"). It is **instruction RAM**: the core reads and
+writes it in words of 32 bits only. `l32i` and `s32i` work, `l8ui`, `l16ui`, `s8i` stop with an exception
+(LoadStoreError). A big program (63 KB) loads in a little under 6 seconds.
 
 ### Data in the DRAM: `.data`
 
@@ -204,7 +204,7 @@ with it:
   (`name.local`). Right after a reset the address is missing for a few seconds: **Refresh** reads it again.
 - **Upload File** and **Download** move files of any kind between the PC and the board (100 KB up in a little under
   4 seconds, down in 2), each checked by its CRC-32; **Delete** removes one.
-- The program in the editor (assembler with `.target esp32`, or aBelle) goes to the board from the menus: **Project >
+- The program in the editor (assembler with `.target esp32`, or C) goes to the board from the menus: **Project >
   Compile and Upload** (Ctrl+Shift+F9) uploads it as the image that the boot ROM would start from the flash, **Debug >
   Upload and Run** (Shift+F9) starts it then. In the Board Manager **Run** starts a file (the window closes, the tab
   Serial shows what it writes), **Autostart** starts it after every reset. After a reset the console waits a short moment
@@ -225,7 +225,7 @@ with it:
 the program's own stack (`sp` = `0x3FFC0000`, as under the debugger). A program that begins with `entry` ends in one
 of three ways:
 
-- with `retw`: the console says `Program ended (code n)`, n is its `a2`. aBelle programs end like this with the code
+- with `retw`: the console says `Program ended (code n)`, n is its `a2`. Programs in C end like this with the code
   0 when `main` returns.
 - with `exit(code)` from any depth of calls: `callx8` to `0x4009C800` (the first of the functions below).
 - by an exception or a `break`: `Program stopped: exception c at pc p, address v` (c is `EXCCAUSE`; `0x106` a
@@ -262,7 +262,7 @@ program calls them with `callx8`, as a function of the ROM: the arguments in `a1
 | `0x4009C828` | `flash_read(address, buffer, count)`: 0, -1 if the flash cannot be read there |
 | `0x4009C82C` | `args()`: the text of the arguments (see below), empty for `run` |
 
-**Programs as commands.** A program has no extension: `blink.abel` becomes `blink`, on the PC and on the board (Compile
+**Programs as commands.** A program has no extension: `blink.c` becomes `blink`, on the PC and on the board (Compile
 and Upload; one with the same name and `.bin` from an older Asmonite is removed then, and an autostart that named
 it names the new one). A word the console does not know it looks for as a file: first `name`, then `name.bin` (the
 programs of older versions). If there is one, the console starts the program; the rest of the line is its arguments,
@@ -274,8 +274,8 @@ A program writes into the flash only through files, so it cannot damage the cons
 `file_write` puts the new content into a free place first and only then into the directory, as an upload does.
 `millis()` counts the cycles of the core: a program has to call it at least every 100 seconds (at 40 MHz).
 
-In aBelle, `include "console.abel"` (`abelle/lib/esp32/`) brings these functions, with `println`, `print_int` and
-the other output functions of `console_text.abel` (`abelle/lib/common/`). The example `examples/common/runs.abel`
+In C, `#include "console.c"` (`cBelle/lib/esp32/`) brings these functions, with `println`, `print_int` and
+the other output functions of `console_text.c` (`cBelle/lib/`). The example `examples/common/runs.c`
 counts in the file `runs.txt` how often it ran. The functions exist when the console starts the program: F9 without a
 breakpoint, `run` or a command. With a breakpoint it runs under the debugger; only `exit` is tried there so far. A
 program that starts from the flash by itself has no console; it has to write its text over UART0 itself.
@@ -284,37 +284,40 @@ The window has the serial port while it is open (the tab Serial lets it go). The
 debugger: the debug monitor takes every byte on UART0 as its pause. A board formatted before 0.12.0 keeps its file
 system of 2 MB until the next Format.
 
-## aBelle on the ESP32
+## C on the ESP32
 
-aBelle is a small language with the look of Python (page: asmonite.com/en/abelle.html). `abelle_esp32.exe` compiles a
-program with `target "esp32"` into the code for the IRAM and the data for the DRAM, as an assembler program with
+Asmonite compiles C with its own compiler cBelle (`cbelle.exe`, a subset of C without floating point). A program with
+`#pragma target esp32` becomes code for the IRAM and data for the DRAM, as an assembler program with
 `.target esp32`; F9 loads it and debugs it **in its source** (breakpoints, F7/F8 line by line, variables under the
 mouse and in the window Watch), Project > Write to Flash and Run (ESP32) writes it into the flash.
 
-```python
-target "esp32"
+```c
+#pragma target esp32
 
-gpio:  u32[0x140] at 0x3FF44000     # the registers as an array at their address
-iomux: u32[64]    at 0x3FF49000
-def ets_delay_us(us: u32) at 0x40008534     # a function of the ROM
+unsigned *gpio = (unsigned *)0x3FF44000;     // the registers as an array at their address
+unsigned *iomux = (unsigned *)0x3FF49000;
+#pragma at 0x40008534
+void ets_delay_us(int us);                   // a function of the ROM
 
-def main():
-    iomux[0x40 / 4] = 0x2800        # the pin of GPIO 2 as a GPIO
-    gpio[0x538 / 4] = 0x100         # a simple output
-    gpio[0x24 / 4] = 1 << 2         # GPIO 2 is an output
-    while True:
-        gpio[0x08 / 4] = 1 << 2     # on
-        ets_delay_us(500000)
-        gpio[0x0C / 4] = 1 << 2     # off
-        ets_delay_us(500000)
+void main() {
+    iomux[0x40 / 4] = 0x2800;                // the pin of GPIO 2 as a GPIO
+    gpio[0x538 / 4] = 0x100;                 // a simple output
+    gpio[0x24 / 4] = 1 << 2;                 // GPIO 2 is an output
+    while (1) {
+        gpio[0x08 / 4] = 1 << 2;             // on
+        ets_delay_us(500000);
+        gpio[0x0C / 4] = 1 << 2;             // off
+        ets_delay_us(500000);
+    }
+}
 ```
 
-What a program includes is the library of aBelle in `abelle/lib`: `lib/esp32/` has `console.abel` (the functions of
-the console) and `wifi.abel` (the WiFi), `lib/common/` the parts for every board, `net.abel` and `tcp.abel` (the
-network) and `tls.abel` (TLS 1.3). A program without a line `target` is translated for the board of **Project >
-Target**: so the examples in `examples/common/` run on the ESP32 as on the other boards, those in
-`examples/esp32/` (the sensor BME280, the display of the T-Display) on the ESP32 only. The programs take the network
-of the board (`wlan set`).
+What a program includes is the library of cBelle in `cBelle/lib`: `lib/esp32/` has `console.c` (the functions of
+the console), `wifi.c` (the WiFi) and `cpuclock.c` (the clock), `lib/` the parts for every board, `net.c` and `tcp.c`
+(the network) and `tls.c` (TLS 1.3). A program without a line `#pragma target` is translated for the board of
+**Project > Target**: so the examples in `examples/common/` run on the ESP32 as on the other boards, those in
+`examples/esp32/` (the sensor BME280, the display of the T-Display, the clock, telnetd) on the ESP32 only. The
+programs take the network of the board (`wlan set`).
 
 ## The WiFi
 
@@ -322,14 +325,14 @@ The WiFi of the ESP32 is in libraries of Espressif (without source). Asmonite li
 a fixed file, `wlan.rom`, and brings a small service, `wlansvc`, which starts them and offers simple functions to
 programs. **No ESP-IDF is needed for it.**
 
-**The WiFi package:** the library, the parts of `wlan.rom` for the RAM and `wlansvc` lie together in a fixed room of
-the flash, `0x100000` to `0x1FFFFF`, below the file system. At `0x1F0000` there is a head with a mark and, for each
-part, its place, length and CRC-32. **You do not have to do anything for it:** when you start a program that uses
-`wifi.abel` with F9, Asmonite checks the head on the board and writes the package over the console when it is
+**The WiFi package:** the library, the parts of `wlan.rom` for the RAM and `wlansvc` lie together in a fixed room of the
+flash, `0x100000` to `0x1FFFFF`, below the file system. At `0x1F0000` there is a head with a mark and, for each part,
+its place, length and CRC-32. **You do not have to do anything for it:** when you start a program that uses `wifi.c`
+(also through `net.c`) with F9, Asmonite checks the head on the board and writes the package over the console when it is
 missing or another one than the one of this version of Asmonite (about 370 KB, about 13 seconds); F9 replaces another
-package also for programs without the WiFi. Prepare Board puts it there as well, **Install WiFi** in the Board
-Manager does the same by hand. When the WiFi runs on the second core,
-the console switches it off first itself; it starts again at the next start of the console or with `wlan on`.
+package also for programs without the WiFi. Prepare Board puts it there as well, **Install WiFi** in the Board Manager
+does the same by hand. When the WiFi runs on the second core, the console switches it off first itself; it starts again
+at the next start of the console or with `wlan on`.
 
 **The network of the board:** type `wlan set` once in the tab Serial (or another terminal), then the name of your
 network and its password (empty for an open network, else WPA2, 2.4 GHz). The console does not show the password (with **Line**
@@ -362,7 +365,7 @@ its address to the service the same way. In the large window the WiFi is off, th
 (mDNS): `ping esp32-789a.local`, `telnet esp32-789a.local`. `name` in the console shows it, `name set keller` gives the
 board one of its own (letters, digits and `-`, up to 31 characters), `name clear` takes the one of the MAC again. The
 console keeps it with the WiFi network; `wlan set` and `wlan clear` leave it, Erase Flash removes it. Network programs
-such as telnetd and webserver take the same name (`net.abel` reads it itself) unless they call `net_set_name`. While
+such as telnetd and webserver take the same name (`net.c` reads it itself) unless they call `net_set_name`. While
 a program without the network runs nobody answers to the name; ping to the address works all the same.
 
 **The password for telnet:** `passwd set` in the console asks for a password (8 to 63 characters, without echo),
@@ -370,7 +373,7 @@ a program without the network runs nobody answers to the name; ping to the addre
 12 bytes of a key made of it (PBKDF2-SHA1 with the MAC of the board as its salt), with the network and the name. When
 one is set, `telnetd` asks for it after the connection; checking it takes about two seconds, and after the third wrong
 password telnetd ends the connection. Without one telnetd lets everyone in and says so in its welcome. In programs of
-your own: `wifi_login_set()` and `wifi_login_check(password)` of `wifi.abel`. telnet sends everything in clear
+your own: `wifi_login_set()` and `wifi_login_check(password)` of `wifi.c`. telnet sends everything in clear
 text, the password too: it keeps the curious out of your own network, it is not for access from the internet.
 
 **telnetd as autostart:** when telnetd does not find its network or gets no address, it says so and tries again every
@@ -378,24 +381,12 @@ text, the password too: it keeps the curious out of your own network, it is not 
 later, telnetd ends the session and gets an address again after the new connection. It ends only when the board
 keeps no network (`wlan set`).
 
-**The files in the browser (fm):** `run fm` in the console (or open `fm.abel` and press F9), then in the browser
-`http://name.local/fm`. The page shows the facts of the board (chip, name, addresses, flash, free room, autostart) and
-its files; each one can be viewed (as text, or in hex when it holds zero bytes) or downloaded. At `/` fm shows the
-page `index.html` of the board (without it the way leads on to `/fm`), and files with an ending of the web (`.html`,
-`.css`, `.js`, `.json`, `.txt`, `.png`, `.jpg`, `.gif`, `.svg`, `.ico`) are there under their names: so the board
-serves pages of your own. Programs without an ending are not shown there. When a password is set (`passwd set`, the
-same as for telnetd), the browser asks for it at `/fm`, any user name; your own pages stay open. The first check takes
-about two seconds, then fm keeps the right password. As with telnet, everything goes unencrypted (HTTP). A file
-`fm.html` on the board takes the place of the page built in, `/fm?builtin` always shows the one built in. The page
-gets its data as JSON from `/api/info` and `/api/files`, a file from `/file/name` (`?dl` to download it). This first
-version only reads; uploading and editing come later.
-
-**A program with WiFi:** open for example `ntp.abel` and press F9. The examples connect to the network of the board
-with `wifi_connect_saved()`, end with `wifi_done()` and return to the console: the connection of the console stays,
-the next example is in the network at once. The servers (`udpecho`, `webserver`, `telnetd`, `fm`) run until you press Stop
-in the tab Serial (Ctrl+C). The program loads the service from the WiFi package itself at its first WiFi call
-(`wifi.abel`), with F9 as with `run ntp` in the console or as the autostart. A program that wants to name its
-network itself calls `wifi_connect(name, password)`.
+**A program with WiFi:** open for example `examples/common/ntp.c` and press F9. The examples connect to the network of
+the board with `wifi_connect_saved()`, end with `wifi_done()` and return to the console: the connection of the console
+stays, the next example is in the network at once. The servers (`udpecho`, `webserver`, `telnetd`) run until you press
+Stop in the tab Serial (Ctrl+C). The program loads the service from the WiFi package itself at its first WiFi call
+(`wifi.c`), with F9 as with `run ntp` in the console or as the autostart. A program that wants to name its network
+itself calls `wifi_connect(name, password)`.
 
 **Writing files while the WiFi runs:** the code of the library and its interrupts run on the second core from the
 flash, through the cache. While the console erases, writes or reads the flash, the cache must not fetch from it. So
@@ -404,18 +395,16 @@ waits with its interrupts off in a loop in the IRAM until the console is done. T
 and for `file_write` of a program; a connection stays up. If the second core does not answer within
 200 ms, the console does not write and reports an error of the flash.
 
-**A large program without the WiFi:** beside the WiFi a program has 76 KB for its code. When it needs more,
-`abelle_esp32` takes the **large window** up to `0x4009BFFF` (112 KB) and says so when it translates ("Note: … it runs
-without the WiFi"). The console sees from the addresses of the program that it reaches into the room of the WiFi,
-stops the WiFi first and starts it again in the background when the program has ended. This holds for F9, `run` and
-the debugger. A program that includes `wifi.abel` is refused in the large window, as it would need the very room
-it takes.
+**A large program without the WiFi:** beside the WiFi a program has 76 KB for its code; cBelle stays in this
+window. A program in assembly may take the **large window** up to `0x4009BFFF` (112 KB). The console sees from the
+addresses of the program that it reaches into the room of the WiFi, stops the WiFi first and starts it again in the
+background when the program has ended. This holds for F9, `run` and the debugger.
 
 **Debugging while the WiFi runs:** the service and the WiFi run on the **second core** of the ESP32, the program on the
 first. The debugger stops the first one only: while the program stands at a breakpoint, the station stays connected,
 and what comes in waits in a buffer of the service (6 frames).
 
-**What a program can do with it** (`wifi.abel`, `net.abel`, `tcp.abel`):
+**What a program can do with it** (`wifi.c`, `net.c`, `tcp.c`):
 
 | Function | What it does |
 |---|---|
@@ -428,7 +417,7 @@ and what comes in waits in a buffer of the service (6 frames).
 | `dns_lookup` | turn a name into an address |
 | `ping_send` | send a ping (the WiFi service answers pings to the board) |
 | `wifi_set_ip`, `wifi_get_ip` | the address for which the service answers ARP and ping (`dhcp_run` sets it) |
-| `wifi_pings` | how many pings the service answered (version 11 of the service; `examples/common/pingled.abel` flashes the LED at each one) |
+| `wifi_pings` | how many pings the service answered (version 11 of the service; `examples/common/pingled.c` flashes the LED at each one) |
 | `udp_send`, `net_recv` | UDP |
 | `tcp_connect`, `tcp_listen`, `tcp_accept`, `tcp_send`, `tcp_recv`, `tcp_close` | TCP, one connection at a time, as a client or a server |
 | `net_set_name`, `mdns_start` | the name of the board: the router learns it by DHCP, mDNS answers `name.local`; without `net_set_name` the name of the board (`name set` in the console) |
@@ -444,9 +433,8 @@ and what comes in waits in a buffer of the service (6 frames).
 | `examples/esp32/hello_uart_flash.asm` | The same in the flash, at every start of the board (the tab Serial shows it) |
 | `examples/esp32/clock_ram.asm` | The core from the crystal and from the PLL at 80, 160 and 240 MHz, and how fast a loop goes at each clock |
 | `boards/esp32/console.asm` | The console with the file system in the flash (see above) |
-| `examples/common/` | aBelle, for every board: hello, blink, runs; with WiFi scan, arpscan, ping, pingled, wol, httpget, httpsget ([examples/README.md](../../examples/README.md)) |
-| `examples/esp32/` | aBelle, for the ESP32 only: bme280 (also with light and deep sleep), tdisplay, tdisplay_spi |
-| to follow | aBelle: chipinfo, clock, timer, dice, reaction, sieve, temperature, pins; with WiFi dhcp, dns, ntp, udpecho, webserver (`http://name.local/`), telnetd (`telnet name.local`), fm (`http://name.local/fm`: the files in the browser) |
+| `examples/common/` | C, for every board: hello, blink, runs, args, bench; with WiFi scan, arpscan, ping, pingled, wol, dhcp, dns, ntp, udpecho, webserver (`http://name.local/`), httpget, httpsget ([examples/README.md](../../examples/README.md)) |
+| `examples/esp32/` | C, for the ESP32 only: bme280 (also with light and deep sleep), tdisplay, tdisplay_spi, clockspeed, slowclock, setclock, telnetd (`telnet name.local`) |
 
 The registers they use are in their comments, with the source: the headers of ESP-IDF and the ESP32 Technical
 Reference Manual. A page with all examples: asmonite.com/en/examples.html.
@@ -491,7 +479,7 @@ the console (16 KB). It is tight here; in the DRAM there is room.
 **The other memories:**
 
 - **ROM** (448 KB): fixed in the chip, with the boot ROM and many functions, such as `ets_delay_us` or the AES that
-  WPA2 uses. Programs call them (`def … at 0x…` in aBelle).
+  WPA2 uses. Programs call them (in C: `#pragma at 0x…` above the declaration).
 - **RTC RAM** (2 × 8 KB): kept in deep sleep. RTC FAST (`0x400C0000`) belongs to core 0, the debug monitor lies
   there; RTC SLOW (`0x50000000`) is the memory of the ULP coprocessor.
 - **Flash** (4 MB, a chip of its own): no RAM, slow to write, erased in sectors only. The **cache** maps parts of it

@@ -1,6 +1,6 @@
 # The Raspberry Pi Pico and Pico 2 with Asmonite
 
-How to write a program in Arm assembler or in aBelle, run it on a Raspberry Pi Pico or Pico 2 and look at it while
+How to write a program in Arm assembler or in C, run it on a Raspberry Pi Pico or Pico 2 and look at it while
 it runs. All you need is the USB cable of the board: Asmonite puts its console onto the board once, then it loads
 your programs over that cable, runs them and lets you step through them. The instruction reference is the F1 help
 of Asmonite.
@@ -9,9 +9,9 @@ of Asmonite.
 > Asmonite console is on the board, and F9 runs your programs there. All about the Board Manager:
 > [board-manager.md](board-manager.md).
 
-> **The examples of this page:** the examples in assembly (`examples/<board>/…`) and some in aBelle that this page names
-> are being gone through again and come into the folder `examples/` one by one; until then they are not in the ZIP and
-> not in the public repository. What is released already is in [examples/README.md](../../examples/README.md).
+> **The examples of this page:** the examples in C are released ([examples/README.md](../../examples/README.md)). Those
+> in assembly (`examples/<board>/…`) are being gone through again and come into the folder `examples/` one by one; until
+> then they are not in the ZIP and not in the public repository.
 
 ## What you need
 
@@ -126,15 +126,15 @@ The console calls `_start` with the text of the arguments in `r0`; `bx lr` ends 
 and so does `exit` from any depth. Its functions are a table of addresses at `0x20078140` (the Pico: `0x20038140`),
 in the order of the ESP32: +0 `exit`, +4 `version`, +8 `put_char`, +12 `get_char`, +16 `poll_char`, +20 `print`,
 +24 `millis`, +28 `file_size`, +32 `file_read`, +44 `args`, +48 `led` (the LED of the board), +52 `wl_call` (the WiFi
-of a W, for `wifi.abel`). A call loads the address from the table and jumps there with `blx`; `r0` to `r3` are the
+of a W, for `wifi.c`). A call loads the address from the table and jumps there with `blx`; `r0` to `r3` are the
 arguments, `r0` the result, `r0` to `r3` and `r12` may change. `examples/pico2/hello_console.asm` shows it. The same
 functions are also code to call at `0x20079E00` (16 bytes each, in the same order; the Pico: `0x20039E00`).
 
-**Programs in aBelle:** `target "pico2"` (the Pico: `target "pico"`) and `include "console.abel"`; F9 runs them over
-the console, with a breakpoint F9, F7 and F8 debug them, with the variables. A program without a line `target` is
-translated by Asmonite for the board of **Project > Target**; so the examples in `examples/common/` run here too,
-for example `hello.abel` and `blink.abel`. The Pico W and the Pico 2 W have their LED at the WiFi chip: `led()`
-switches it there (its first call starts the chip, as `wlan on`).
+**Programs in C:** `#pragma target pico2` (the Pico: `#pragma target pico`) and `#include "console.c"`; F9 runs them
+over the console, with a breakpoint F9, F7 and F8 debug them, with the variables. A program without a line
+`#pragma target` is translated by Asmonite for the board of **Project > Target**; so the examples in `examples/common/`
+run here too, for example `hello.c` and `blink.c`. The Pico W and the Pico 2 W have their LED at the WiFi chip: `led()` switches
+it there (its first call starts the chip, as `wlan on`).
 
 ## The WiFi of the Pico W and the Pico 2 W
 
@@ -160,11 +160,10 @@ it has waited 3 quiet seconds at the prompt. It answers ARP, ping and mDNS for t
 prompt, while a program runs and while it stands at a breakpoint. `name set <name>` gives the board a name for the
 router and for mDNS (else `picow-` or `pico2w-` and the end of the MAC), `passwd set` the password for telnet.
 
-**aBelle programs on the network:** `include "net.abel"` (after `console.abel`) gives them ARP, IPv4, ping, UDP, DHCP,
-DNS and mDNS, `tcp.abel` adds TCP, with the same functions as on the ESP32; `wifi_connect_saved()` starts the chip and
-joins the network of `wlan set`. The examples in `examples/common/` (`scan`, `ping`, `dns`, `ntp`, `webserver`,
-`httpget`, `httpsget` ...) show it, `examples/pico/telnetd.abel` and `examples/pico2/telnetd.abel` are a small shell
-over telnet.
+**C programs on the network:** `#include "net.c"` (after `console.c`) gives them ARP, IPv4, ping, UDP, DHCP, DNS and
+mDNS, `tcp.c` adds TCP, with the same functions as on the ESP32; `wifi_connect_saved()` starts the chip and joins the
+network of `wlan set`. The examples in `examples/common/` (`scan`, `ping`, `dns`, `ntp`, `webserver`, `httpget`,
+`httpsget` ...) show it, `examples/pico/telnetd.c` and `examples/pico2/telnetd.c` are a small shell over telnet.
 
 ## A program in the flash, and the RISC-V cores
 
@@ -232,8 +231,8 @@ C).
 
 - *No Pico 2 with the Asmonite console is connected over USB* (or Pico): the board is not plugged in, or it has no
   console yet: hold BOOTSEL while you plug it in, then **Prepare Board...** in the Board Manager.
-- *This program is for the Pico, but the board ... is a Pico 2* (or the other way round): change `.target` (aBelle:
-  the line `target`, or remove it and choose the board under Project > Target).
+- *This program is for the Pico, but the board ... is a Pico 2* (or the other way round): change `.target` (C:
+  the line `#pragma target`, or remove it and choose the board under Project > Target).
 - *This program is for the flash*: over USB Asmonite debugs programs in the RAM; give it `.imagebase 0x20000000`, or
   run it as a UF2 file (see above).
 - Windows shows no new COM port and no drive: the cable may be a charging cable only; try another one.
@@ -245,8 +244,9 @@ C).
 - Debugging over USB: programs in the RAM only, on core 0 of the Arm cores. Programs in the flash and on the RISC-V
   cores of the Pico 2 run as UF2 files.
 - The examples in assembly that drive the LED (`blink`) use GPIO 25: the Pico W and the Pico 2 W have their LED at the
-  WiFi chip, which only the console drives (`led()` in aBelle).
-- Variables of a C or Pascal program are not shown: the debugger works with assembler and aBelle source.
+  WiFi chip, which only the console drives (`led()` in C).
+- Variables of a Pascal program are not shown: the debugger works with assembler and with C of cBelle (`cbelle.exe`
+  writes the variables into its map file).
 
 ## Further reading
 

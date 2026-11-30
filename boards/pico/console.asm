@@ -114,7 +114,7 @@
 ;   B name         -> k  the program for boot (a field of zeros: none)
 ;   X name         -> k  the program starts (it says when it ends, as run)
 ;   R address bytes -> k the bytes (whole words, up to 1024) into the RAM of the programs (F9 of Asmonite)
-;   E entry        -> k  the program R put into the RAM starts at its entry (as X)
+;   E entry [args] -> k  the program R put into the RAM starts at its entry (as X)
 ;   T entry        -> k  the same under the debug monitor (console_mon.asm: the packets then)
 ;   H              -> k  the board: "Raspberry Pi Pico" or "Raspberry Pi Pico W" (console_wifi.asm asks the WiFi
 ;                         chip at the start); "Raspberry Pi Pico (WiFi: ESP8285)" when the ESP8285 of the clones
@@ -325,7 +325,7 @@ main:
     bl   jt_init
     bl   wifi_detect                ; (console_wifi.asm) a Pico W?
     bl   print_inline
-    db   13, 10, 'Asmonite console 2 for the RP2040 (', 0
+    db   13, 10, 'Asmonite console 7 for the RP2040 (', 0
     align 2
     bl   put_board
     bl   print_inline
@@ -2633,7 +2633,7 @@ pki_ss_set: dd 0x4001A00C           ; ... for setting bits
 pki_ssi:    dd 0x18000000           ; XIP_SSI
 
 ; V: the version of the console (what console_version() gives a program, api_version; 4 bytes)
-CON_VERSION     equ 5
+.include "../common/console_version.asm"   ; CON_VERSION: the same on all boards
 pk_conver:
     push {lr}
     movs r0, #'k'
@@ -4231,12 +4231,18 @@ pk_ram_pkt_4:   dd PKT + 4
 pk_ram_prog_lo: dd PROG_LO
 pk_ram_prog_hi: dd PROG_HI
 
-; E entry: the program that R put into the RAM starts (k first); r0 2 (a program ran), or 0 (an error was sent)
+; E entry [arguments]: the program that R put into the RAM starts (k first); r0 2 (a program ran), or 0 (an error was
+; sent). The text behind the entry (up to 255 bytes, F9 of Asmonite: Run > Parameters) are its arguments (r0 of the
+; program, args()), in LINE
 pk_exec:
-    push {r4, lr}
+    push {r4, r5, lr}
     bl   pk_len
+    mov  r5, r0                         ; the length: 4, more with arguments
     cmp  r0, #4
-    bne  pe_bad
+    blo  pe_bad
+    ldr  r1, pk_exec_max
+    cmp  r0, r1
+    bhs  pe_bad
     ldr  r0, pk_exec_pkt_4
     ldr  r4, [r0]
     ldr  r1, pk_exec_prog_lo
@@ -4251,20 +4257,37 @@ pk_exec:
     ldr  r1, pk_exec_vars
     movs r0, #0
     str  r0, [r1, #V_QUIET]
-    adds r1, #V_EMPTY
+    adds r1, #V_EMPTY                   ; no arguments
+    subs r5, #4
+    beq  pe_go
+    ldr  r0, pk_exec_pkt_8              ; the text behind the entry
+    ldr  r1, pk_exec_line
+    movs r2, #0
+pe_copy:
+    ldrb r3, [r0, r2]
+    strb r3, [r1, r2]
+    adds r2, #1
+    cmp  r2, r5
+    blo  pe_copy
+    movs r3, #0
+    strb r3, [r1, r2]                   ; with a 0 at its end
+pe_go:
     mov  r0, r4
     bl   run_entry
     movs r0, #2
-    pop  {r4, pc}
+    pop  {r4, r5, pc}
 pe_bad:
     bl   send_err_inline
     db   'E: the entry, in the RAM of the programs', 0
     align 2
     movs r0, #0
-    pop  {r4, pc}
+    pop  {r4, r5, pc}
 
     align 4
 pk_exec_pkt_4:   dd PKT + 4
+pk_exec_pkt_8:   dd PKT + 8
+pk_exec_line:    dd LINE
+pk_exec_max:     dd 4 + 256
 pk_exec_prog_lo: dd PROG_LO
 pk_exec_prog_hi: dd PROG_HI
 pk_exec_vars:    dd VARS

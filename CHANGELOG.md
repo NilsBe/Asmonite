@@ -5,6 +5,111 @@ What changed from version to version. German: [docs/de/aenderungen.md](docs/de/a
 Version numbers: MAJOR.MINOR.PATCH. While MAJOR is 0, a MINOR step may change what
 existing sources mean; such changes are listed under "Changed" and marked **(sources)**.
 
+## 0.18.0 – 2026-11-30
+
+### In short
+- **C on the boards and on Windows**: Asmonite compiles C with cBelle, its own small compiler, for the ESP32, the
+  ESP32-S3, the ESP32-C3, the ESP32-S31, the Pico and the Pico 2; F9 runs the program on the board and the debugger
+  stops at a line of C (breakpoints, F7, F8, the variables in Watch), over the USB cable.
+- **The examples are C**, with libraries for the console, the WiFi and the network up to HTTPS with TLS 1.3; **F1**
+  explains a line of C.
+- **The Board Manager** shows a console or a WiFi service that needs an update in orange and frees a chip that waits
+  in its download mode; all consoles have one version (7).
+
+### New
+- **C with cBelle**: Asmonite compiles `.c` files with cBelle, its own compiler for a subset of C (written in that
+  subset, it compiles itself; `cBelle\README.md`). For Windows (an x86 exe, functions of DLLs with
+  `#pragma import`) and for all six boards with the console: the ESP32, the ESP32-S3, the ESP32-C3, the ESP32-S31,
+  the Pico and the Pico 2 (also with WiFi). A program for a board has no zeros in its file: its arrays are set to 0
+  when it starts (httpsget: 65 KB instead of 103 KB on the ESP32-S3, 46 KB instead of 83 KB on the Pico). The board comes from `#pragma target esp32` (`esp32s3`, `pico`, `pico2`) or from *Project > Target*; F9 runs
+  the program on the board.
+- **The libraries of cBelle** (`cBelle\lib`, `#include "console.c"`): the console (print, files, millis, args, the
+  pins), `cpuclock.c`, `wifi.c`, and for the network `net.c` (DHCP, DNS, ARP, ping, mDNS), `tcp.c` and `tls.c` (HTTPS
+  with TLS 1.3: SHA-256, ChaCha20-Poly1305, X25519).
+- **The examples of cBelle** (`cBelle\examples`): for Windows hello, factorials, fizzbuzz, primes, printf, strings,
+  table, wol; for every board (`common\`) hello, args, bench, blink, runs and the network: dhcp, dns, ntp, ping,
+  pingled, scan, arpscan, udpecho, wol, httpget, httpsget, webserver; for the Picos clockspeed, setclock, slowclock,
+  telnetd, lcd28, touch28; setclock for the ESP32, the ESP32-S3, the ESP32-C3 and the ESP32-S31. They ran on the
+  boards (the Pico W and the Pico 2 W included).
+- **F9 with arguments on the boards**: the text of *Run > Parameters* goes to the program on the board, as behind its
+  name in the console (`args()`; `ping.c` with `1.1.1.1`, `setclock.c` with `240`, `wol.c` with a MAC). On all six
+  boards with the console (ESP32, ESP32-S3, ESP32-C3, ESP32-S31, Pico, Pico 2); their consoles are new for it
+  (Prepare Board).
+- **Stop and Ctrl+C on the ESP32-C3 and the ESP32-S31** end a program that F9 started there (over the USB JTAG): it
+  ends as by Ctrl+C, the console comes back to its prompt; Ctrl+C works after such a session too (before: only after a
+  reset).
+- **The status bar says "Running"** while a program that F9 started runs on the board (before: "Idle").
+- **Board Manager**: *Prepare Board...* in the context menu of the line *Console* (and by a double-click); *WiFi On*
+  asks first when an ESP board runs below 80 MHz (the WiFi needs the PLL: the core goes to 160 MHz) and shows the new
+  clock; a USB serial chip without its driver gets a link to the page of its maker; the line *USB JTAG* for the
+  ESP32-S3 and the ESP32-C3 (*Set Up USB JTAG...*).
+- **Examples for the Pico with a display**: `examples/pico/lcd28.abel` and `touch28.abel` for the Waveshare
+  Pico-ResTouch-LCD-2.8.
+- **A page for the console** on the board (`docs/en/console.md`).
+- **F1 for C**: the instruction info explains a line of a `.c` file: its words and operators (`for`, `unsigned`,
+  `<<`, `#pragma target` ...) and the functions of the console (`println`, `millis`, `file_write` ...), in German and
+  English (`help\<lang>\c.md` in the ZIP, `cBelle\help` in the sources); a line without such a word shows C in
+  short. Strings and comments, also `/* ... */` over several lines, are passed over.
+
+### Changed
+- **One version for all consoles**: the six consoles have the same number now (7), the common level of their packets
+  and functions; the Board Manager shows an older one as "v2 (current: v7)", *Prepare Board...* updates it. A console
+  or a WiFi service that needs an update stands out in the list: bold and orange.
+- ***Project > aBelle for* is *Project > Target***: it is for C as well.
+- **The file dialogs** offer "Asmonite files (*.asm;*.c)" first, then assembler, C and all files; aBelle is no longer
+  offered there and in *View > Syntax* (a `.abel` file still gets its colours). C takes the place of aBelle.
+- **The question of Prepare Board** is short and says what happens: "Update the console of the ESP32-S3 at COM26
+  from v2 to v6?", "Install the Asmonite console on ...?", the same for the Picos.
+- **The Board Manager has one button** for Close and Cancel: Cancel while a job runs; Esc does nothing then.
+- ***Set the Clock...*** compiles `setclock.c` of the examples of cBelle (before `setclock.abel`); ***Examples...***
+  offers the examples in C first.
+- **A C program that uses the WiFi** on the ESP32-C3 or the ESP32-S31 at a clock from the crystal (setclock 10) takes
+  the core to 160 MHz first and says so (before: no connection after 20 s).
+- **The messages about programs for a board** speak of C (`#pragma target esp32`, *Project > Target*) instead of
+  aBelle; a C example opened from *Examples...* sets *Project > Target* to the board of the tab Serial, as an aBelle
+  one did.
+- **Copying in the tab Serial** as in a terminal: Ctrl+C with a selection copies it (no Stop then), without one it is
+  Stop; each copy (also Ctrl+Shift+C, Ctrl+Insert, Copy of the context menu) lets the selection go, so the next
+  Ctrl+C is Stop again.
+- **The hello of the console says its version**: "Asmonite console 7 for the ESP32 ..." (before always 2, the number
+  of the packets), and the header of the tab Serial shows it; the ESP32-C3 and the ESP32-S31 without "stage ...".
+- **The examples are C** (`examples\`): the 43 aBelle examples have their C versions there now (clockspeed for the ESP32
+  and the ESP32-S3, -C3, -S31, slowclock, telnetd for the ESP32 and the ESP32-S3, bme280, bme280_sleep, bme280_deep,
+  tdisplay, tdisplay_spi, rgbblink and rgb for the ESP32-S3 new in C), with `args.c` and eight for Windows
+  (`examples\windows_intel\`: hello, printf, factorials, fizzbuzz, primes, strings, table, wol); the aBelle ones went
+  out of the release (into `examples_internal\abelle\`). *Examples...* of the Board Manager offers `examples\common` and
+  the folder of the board (C and assembler), *Set the Clock...* compiles `examples\<board>\setclock.c`. `clockspeed`
+  says when the WiFi keeps it from the clocks of the crystal.
+- **The ZIP has C**: `cbelle.exe` next to `Asmonite.exe`, the libraries, the examples and the README of cBelle in
+  `cBelle\` (Asmonite looks for them there: `#include`, *Set the Clock...*, *Examples...*).
+- **Stepping on the ESP32-C3 and the ESP32-S31 is about twice as fast**: F8 over a line of C took about a second,
+  now half (the debugger reads three registers instead of all after each instruction of the line, and leaves the
+  watchdogs alone after a single step).
+- **The tab Serial says why it let its port go** in plainer words: "the debugger is starting the program", "the Board
+  Manager is using the port"; its header says "Port released: ...".
+- ***Project > Compile and Upload*** says when it is done: a message with the name, the size and the time, and how
+  the program is started (the tab Serial comes to the front, so the lines in Output were not seen).
+
+### Fixed
+- **Debugging a program that writes a file (ESP32, ESP32-S3)**: after a session with a program in C that calls
+  `file_write` (as `examples\common\runs.c`) the console did not come back: no prompt, the Board Manager said that a
+  program runs, and the next F9 with a breakpoint reset the chip and ran the program without the console
+  (`file_write` gave -1). The host of the debugger in the console now returns with its own return address and stack.
+- **F8 at a breakpoint on the ESP32-C3 and the ESP32-S31** needed two presses: the core took a pending interrupt of
+  the console as its single step (with the tab Serial open there is always one) and came back to the breakpoint.
+  The debugger now steps with the interrupts off, and does a step that did not leave its place once more.
+- **F9 of a network program on the ESP32-C3 and the ESP32-S31**: a program in C that sends over the WiFi (as
+  `dns.c`, `ntp.c`, `ping.c`) stopped at its first frame with "exception ... at pc 0x00000000", and the WiFi was dead
+  until a reset; on one ESP32-C3 board every time, on others now and then. The debugger halted the console wherever
+  it was, mostly inside its WiFi service, and started the program from there. Now the console stops by itself at a
+  safe place when the debugger asks for it (console 7: **Prepare Board** writes it; with an older console the
+  debugger says so in Output and goes the old way).
+- **Board Manager: "the console does not respond" on an ESP32-C3, ESP32-S3 or ESP32-S31 that waits in its download
+  mode**: when the BOOT pin is low at the moment the board is plugged in (the button held, or a board whose pin is
+  slow), the chip waits in its boot ROM and stays there through every reset over USB; the Board Manager took that for
+  a program that runs and showed no details. It now asks the boot ROM, restarts the chip from there so that it starts
+  from its flash, and says so. F9 does the same on the ESP32-C3 (a note in Output).
+
 ## 0.17.0 – 2026-11-26
 
 ### In short

@@ -21,6 +21,7 @@ same texts.
 | `int 21h`, `int 10h`, `int 13h` ... | the function (its number is in `ah`; the info looks for it in the lines before), input and output registers, error codes |
 | a directive (`.arch`, `.format`, `.import`, `section` ...) | what it does and an example |
 | an error message | what it means, what usually causes it, how to fix it |
+| a line of C (a `.c` file) | its words and operators (`for`, `unsigned`, `<<`, `#pragma target` …) and the functions of the console (`println`, `millis`, `file_write` …), from `help\<language>\c.md`; a line without such a word shows C in short |
 
 The imported functions come from `help\<language>\winapi.md` (kernel32, user32, gdi32, advapi32,
 shell32, msvcrt and the universal C runtime, over 230 functions). A function that is not described is

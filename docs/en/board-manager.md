@@ -41,7 +41,7 @@ copy one line or all of them.
 
 | Line | What it says | Right-click |
 |---|---|---|
-| *Console* | the version of the console on the board and the current one ("v5 (current: v5)") | for an older version: **Prepare Board...** writes the current one |
+| *Console* | the version of the console on the board and the current one ("v7 (current: v7)") | **Prepare Board...** (as its button) writes the current one: for an older version, or when there is none |
 | *CPU clock* | the clock of the core | **Set the Clock...**: a clock from the list of the board, until the next reset (see [clock.md](clock.md)) |
 | *WiFi* | off, connecting or connected; address and name in the network | **Set Network...**, **WiFi On**, **WiFi Off**, **Forget Network...**, **Set mDNS Name...** |
 | *WiFi service* | the version of the WiFi package (ESP boards) | **Install WiFi...** writes the current one |
@@ -51,7 +51,7 @@ copy one line or all of them.
 sees; **From Windows** fills in the password Windows has saved for that network.
 
 **Set the Clock...** uses the program `setclock` on the board. If it is missing, Asmonite compiles
-`examples/<board>/setclock.abel` and uploads it first (it asks). A clock at which the WiFi does not run switches the
+`examples/<board>/setclock.c` and uploads it first (it asks). A clock at which the WiFi does not run switches the
 WiFi off first (it asks too).
 
 ## Files and programs
@@ -70,7 +70,7 @@ Right-click a file to see what you can do with it:
 
 Files dragged from the Explorer onto the window are uploaded to the board. **Examples...** opens an example for the
 board chosen: from `examples\common` (for every board), from the folder of the board, or the overview of the
-examples. Asmonite opens it in the editor and, for aBelle, sets **Project > Target** to the board of the tab
+examples. Asmonite opens it in the editor and, for C, sets **Project > Target** to the board of the tab
 Serial: F9 then runs it there.
 
 From the editor, programs get onto the board like this:

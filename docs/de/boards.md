@@ -2,10 +2,10 @@
 
 Auf welchen Boards Asmonite Programme laufen lässt, wie es sie über ihr USB-Kabel debuggt und wie das, was ein Programm schreibt, zum PC kommt. Die Einzelheiten stehen in der Anleitung jedes Boards.
 
-> **Die Beispiele dieser Seite:** Die Beispiele in Assembler (`examples/<board>/…`) und einige in aBelle, die diese
-> Seite nennt, werden gerade noch einmal durchgesehen und kommen nach und nach in den Ordner `examples/`; bis dahin
-> fehlen sie in der ZIP-Datei und im öffentlichen Repository. Was schon freigegeben ist, steht in
-> [examples/README.de.md](../../examples/README.de.md).
+> **Die Beispiele dieser Seite:** Die Beispiele in C sind freigegeben
+> ([examples/README.de.md](../../examples/README.de.md)). Die in Assembler (`examples/<board>/…`) werden gerade noch
+> einmal durchgesehen und kommen nach und nach in den Ordner `examples/`; bis dahin fehlen sie in der ZIP-Datei und im
+> öffentlichen Repository.
 
 | Board | Chip, Kerne | Debuggen über das USB-Kabel | Serielle Ausgabe zum PC | Anleitung |
 |---|---|---|---|---|
@@ -50,7 +50,7 @@ USB-Seriell-Chip zuerst, sonst der USB-Anschluss eines ESP32-S3 oder ESP32-C3): 
 es einsteckst. Er hält den Port; der Board Manager, der Debugger und das Boot-ROM bekommen ihn, solange sie ihn brauchen,
 danach verbindet sich der Reiter wieder. **Disconnect** gibt den Port frei, etwa für ein anderes Terminal; dann bleibt
 der Reiter weg, bis du das Board abziehst oder Connect drückst. Meldet sich die Konsole von Asmonite nach einem Reset
-(„Asmonite console 2 for the ESP32 …“), zeigt der Kopf des Reiters den Chip, die Konsole und die Uhrzeit des Starts. Bis dahin zeigt er, was die
+(„Asmonite console 7 for the ESP32 …“), zeigt der Kopf des Reiters den Chip, die Konsole und die Uhrzeit des Starts. Bis dahin zeigt er, was die
 USB-Angaben sagen („ESP32 at COM14 (Silicon Labs CP210x …)“, „ESP32-S3 or ESP32-C3 at COM21“: beide haben dieselbe
 USB-Kennung); um mehr zu erfahren, sendet der Reiter nichts, ein laufendes Programm bekäme es sonst als Eingabe.
 Ging eine Debug-Sitzung auf dem ESP32 über das Boot-ROM (ohne Konsole auf dem Board), setzt der Reiter das Board
@@ -66,7 +66,7 @@ Programm für ein Board, heißt F9 im Menü Debug darum **Run in RAM / Continue*
 
 **Als Datei auf das Board (ESP32, ESP32-S3, ESP32-C3, Pico, Pico 2):** **Project > Compile and Upload**
 (Ctrl+Shift+F9; bei Assembler **Assemble and Upload**) übersetzt das Programm im Editor und legt es über die Konsole
-als Datei in den Flash des Boards im Reiter Serial, unter dem Namen der Quelle ohne Endung (`blink.abel` wird
+als Datei in den Flash des Boards im Reiter Serial, unter dem Namen der Quelle ohne Endung (`blink.c` wird
 `blink`; eine Datei dieses Namens wird ersetzt). **Debug > Upload and Run** (Shift+F9) tut dasselbe und lässt die
 Konsole das Programm danach aus der Datei starten. Es bleibt nach einem Reset auf dem Board: `run blink` in der
 Konsole startet es wieder, **Autostart** im Board Manager nach jedem Reset. Wie bei F9 beendet Asmonite ein laufendes
@@ -90,8 +90,10 @@ Die Boards mit serieller Ausgabe haben ein Beispiel, das auf diesem Weg „Hello
 
 ## Was die Konsolen können
 
-Die Konsole von Asmonite auf jedem Board, ihr WLAN (beim Pico das W) und die aBelle-Programme dafür, wie der Code sie
-jetzt hat. „–“ fehlt noch; das Ziel ist auf jedem Board dasselbe, soweit seine Hardware es hergibt.
+Die Konsole von Asmonite auf jedem Board, ihr WLAN (beim Pico das W) und die Programme in C dafür, wie der Code sie
+jetzt hat. Die Programme übersetzt cBelle, der C-Compiler von Asmonite ([cBelle/README.md](../../cBelle/README.md));
+sein Vorgänger war aBelle, eine eigene kleine Sprache mit der Schreibweise von Python. „–“ fehlt noch; das Ziel ist auf
+jedem Board dasselbe, soweit seine Hardware es hergibt.
 
 | | ESP32 | ESP32-S3 | Pico, Pico 2 (W) | ESP32-C3 | ESP32-S31 |
 |---|---|---|---|---|---|
@@ -105,12 +107,12 @@ jetzt hat. „–“ fehlt noch; das Ziel ist auf jedem Board dasselbe, soweit s
 | die Adresse per DHCP: auch während eines Programms erneuert | – (am Prompt) | – | – (am Prompt) | ✓ | ✓ |
 | `name.local` (mDNS) | ✓ (am Prompt) | ✓ (am Prompt) | ✓ (W, Klon: auch während ein Programm läuft) | ✓ (der WLAN-Dienst: auch während ein Programm läuft) | ✓ (wie beim C3) |
 | `led(an)` für Programme (die Konsole) | – (Programme schalten GPIO 2) | – (Programme: die RGB-LED an GPIO 48) | ✓ | – | – (`rgb(60, farbe)`: die RGB-LED) |
-| aBelle: F9 (über die Konsole), `gpio_output`, `gpio_write` | ✓ | ✓ | ✓ | ✓ | ✓ |
-| aBelle: F9 mit Breakpoint, F7, F8, die Variablen | ✓ | ✓ | ✓ | ✓ | ✓ |
-| aBelle: Netzwerkprogramme (`ping`, `dns`, `ntp`, `httpget` …) | ✓ | ✓ | ✓ (W, Klon) | ✓ | `scan`, `arpscan`, `ping` ✓, die anderen noch nicht ausprobiert |
-| aBelle: der Takt des Kerns (`cpu_clock`, `cpu_clock_khz`; [takt.md](takt.md)) | ✓ (5 kHz … 240 MHz) | ✓ (10 … 240 MHz) | ✓ (1 kHz … 133 bzw. 150 MHz) | ✓ (10 … 160 MHz) | ✓ (156 kHz … 320 MHz) |
-| aBelle: `telnetd` | ✓ | ✓ | ✓ (W) | – | – |
-| aBelle: `fm`, `webserver` (das Board als Webserver) | ✓ | ✓ | – | – | – |
+| C: F9 (über die Konsole), `gpio_output`, `gpio_write` | ✓ | ✓ | ✓ | ✓ | ✓ |
+| C: F9 mit Breakpoint, F7, F8, die Variablen | ✓ | ✓ | ✓ | ✓ | ✓ |
+| C: Netzwerkprogramme (`ping`, `dns`, `ntp`, `httpget` …) | ✓ | ✓ | ✓ (W) | ✓ | ✓ |
+| C: der Takt des Kerns (`cpu_clock`, `cpu_clock_khz`; [takt.md](takt.md)) | ✓ (5 kHz … 240 MHz) | ✓ (10 … 240 MHz) | ✓ (1 kHz … 133 bzw. 150 MHz) | ✓ (10 … 160 MHz) | ✓ (156 kHz … 320 MHz) |
+| C: `telnetd` | ✓ | ✓ | ✓ (W) | – | – |
+| C: `webserver` (das Board als Webserver) | ✓ | ✓ | ✓ (W) | ✓ | ✓ |
 
 Ein Pico und ein Pico 2 ohne WLAN-Chip (ohne W) haben keine Befehle für das Netz: `wlan`, `name` und `passwd` sind
 dort unbekannt wie jeder Tippfehler, `help` und `info` nennen sie nicht (Prepare Board schreibt die `help.txt` ohne
@@ -119,7 +121,7 @@ diese Zeilen).
 **Der Klon „Pico W-2023“** hat statt des CYW43439 eines Pico W einen ESP8285 an UART0 (GPIO 0 und 1). Mit der
 Firmware von Asmonite darauf (Board Manager > **Install WiFi (ESP8285)**) ist er das WLAN der Konsole wie beim Pico W:
 Die Konsole meldet das Board als „Raspberry Pi Pico (WiFi: ESP8285)“, und `wlan`, die Netzwerkprogramme und
-`wifi.abel` laufen unverändert. UART0 gehört dann dem ESP8285: Die Konsole spricht nur über das USB-Kabel. Die
+`wifi.c` laufen unverändert. UART0 gehört dann dem ESP8285: Die Konsole spricht nur über das USB-Kabel. Die
 Firmware (`wlan/esp8285_fw.asm`) bindet die Bibliotheken des ESP8266 NONOS SDK von Espressif mit `ablink`; sie reicht
 die Frames über UART0 (460800 Baud) an die Konsole weiter, ARP, Ping und DHCP macht die Konsole wie beim Pico W.
 Die Firmware, mit der der ESP8285 kam (eine AT-Firmware), wird dabei überschrieben.

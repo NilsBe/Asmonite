@@ -695,8 +695,8 @@ api_exit:
   j     rf_longjmp
 
 ; version() i32: which functions the table has (1: exit .. flash_read, 2: and args); the packet V gives it too (the
-; Board Manager shows it)
-CON_VERSION equ 2
+; Board Manager shows it); from 6 on the number of all consoles (6: E with the arguments)
+.include "../common/console_version.asm"   ; CON_VERSION: the same on all boards
   align 4
 api_version:
   entry a1, 32
@@ -1570,7 +1570,7 @@ pm_ok:
 ;   Q              -> k  back to the commands for a terminal (also after a second without a packet)
 ;   R address bytes -> k  the bytes (whole words, up to 1024) into the RAM of the programs (Run of Asmonite); into
 ;                         the room of the WiFi (the large window): the WiFi stops first, until the program ends
-;   E entry        -> k  the program R put into the RAM starts at its entry (as X: then it runs, and ends as there)
+;   E entry [args] -> k  the program R put into the RAM starts at its entry (as X: then it runs, and ends as there)
 ;   T [0 [flags]]  -> k  the debugger of Asmonite (USB JTAG, M2): the console calls its host dbg_host as a program,
 ;                         which stops at once (a break); the debugger loads the program and starts it from there.
 ;                         flags bit 0: that program takes the room of the WiFi: the WiFi stops first, until it ends
@@ -2521,12 +2521,17 @@ pr_where:
   call8 send_err
   retw
 
-; E entry: k, then the program that R put into the RAM starts at its entry (no arguments; it ends as one of X)
+; E entry [arguments]: k, then the program that R put into the RAM starts at its entry (it ends as one of X); the text
+; behind the entry (up to 255 bytes, F9 of Asmonite: Run > Parameters) are its arguments (args(), its a2), in LINE
   align 4
 pk_exec:
   entry a1, 32
+  mov   a6, a2                       ; the length: 4, more with arguments
   movi  a3, 4
-  beq   a2, a3, pe_len
+  bltu  a2, a3, pe_bad
+  movi  a3, 260
+  bltu  a2, a3, pe_len
+pe_bad:
   l32r  a10, lit_e_size
   call8 send_err
   retw
@@ -2546,8 +2551,24 @@ pe_fits:
   s32i  a2, a5, 48                   ; the entry
   movi  a3, 1
   s32i  a3, a5, 184                  ; started by a packet
-  l32r  a4, lit_s_empty
-  s32i  a4, a5, 180                  ; no arguments
+  l32r  a4, lit_s_empty              ; no arguments
+  addi  a6, a6, -4
+  beqz  a6, pe_args
+  l32r  a3, lit_pkt
+  addi  a3, a3, 8                    ; the text behind the entry
+  l32r  a4, lit_line
+  mov   a7, a4
+pe_copy:
+  l8ui  a8, a3, 0
+  s8i   a8, a7, 0
+  addi  a3, a3, 1
+  addi  a7, a7, 1
+  addi  a6, a6, -1
+  bnez  a6, pe_copy
+  movi  a8, 0
+  s8i   a8, a7, 0                    ; with a 0 at its end
+pe_args:
+  s32i  a4, a5, 180                  ; its arguments
   movi  a4, 0                        ; no file: its segments are in their place
   j     rf_k                         ; on in run_file (the same frame: entry a1, 32)
 
@@ -2571,6 +2592,7 @@ pt_go:
   l32r  a5, lit_vars
   movi  a3, 1
   s32i  a3, a5, 188
+  movi  a6, 4                        ; as an E without arguments (pe_fits counts them from a6)
   j     pe_fits                      ; on as E (the same frame: entry a1, 32)
 
 ; the host of a program under the debugger (T): the console calls it as a program; the debugger halts at its first
@@ -2587,12 +2609,15 @@ dbg_host:
   break 1, 14                         ; the first stop
 dh_end:                               ; retw of a program with entry: its a2 is a10 here
   break 1, 14
-  mov   a2, a10
-  retw                                ; back to the console: "Program ended (code n)"
-dh_end0:                              ; ret of a program of call0: its a2 is a2, a0 and a1 are its own
+  ; a0 and a1 as at the start, not as the retw of the program brought them back: when a function of the console
+  ; that the program called went deep (file_write), this window was spilled below the sp the program had then, and
+  ; a program that moves its sp (cBelle: main below its start) gets it back from another place
   l32r  a3, lit_vars
   l32i  a0, a3, 192
   l32i  a1, a3, 196
+  mov   a2, a10
+  retw                                ; back to the console: "Program ended (code n)"
+dh_end0:                              ; ret of a program of call0: its a2 is a2, a0 and a1 are its own
   mov   a10, a2
   j     dh_end
 
@@ -5464,7 +5489,7 @@ vars:    dd 0                       ; +0 the ring: where the next byte goes
           dd 0                       ; +260 ccount at the last look of net_tick
 wname:    dd 0, 0, 0, 0, 0           ; its name (20 bytes)
 digits:   db 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
-s_hello:  db 13, 10, 'Asmonite console 2 for the ESP32-S3 (help shows the commands)', 13, 10, 0
+s_hello:  db 13, 10, 'Asmonite console 7 for the ESP32-S3 (help shows the commands)', 13, 10, 0
 s_nofs:   db 'There is no file system in the flash yet: format makes one.', 13, 10, 0
 s_prompt: db '> ', 0
 s_crlf:   db 13, 10, 0
