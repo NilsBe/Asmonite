@@ -2,77 +2,108 @@
 
 [Deutsch](README.de.md) | English
 
-**Asmonite** is an assembler with an editor and a debugger for Windows. **Dismonite** is a disassembler
-and debugger that reads existing programs. Both are free, run on Windows without an installer, and
-work with 32-bit and 64-bit Intel code, with ARM, with Xtensa on the ESP32 and the ESP32-S3, and with RISC-V (32 and 64 bits) on the
-ESP32-C3, the ESP32-S31, the Raspberry Pi Pico 2 and the MangoPi MQ-Pro (Allwinner D1). With them comes **C**,
-compiled by cBelle, the own small C compiler of Asmonite, for Windows and the boards (ESP32, ESP32-S3, ESP32-C3,
-ESP32-S31, Raspberry Pi Pico and Pico 2), debugged in Asmonite line by line in its source.
+**The multitarget microcontroller programming environment for Windows.** Three architectures, many boards, one
+tool. **Program. Upload. Run and test.**
 
-Current version: **0.18.0** | Website: [asmonite.com](https://asmonite.com) and
-[dismonite.com](https://dismonite.com) | Chat: [Discord](https://discord.gg/vVf7yqpyR)
+You write a program in **C** or in **assembly** and press F9: Asmonite builds it for the board on the USB cable,
+starts it there and stops at the breakpoint, line by line in your source. The same C program runs on every board.
+The console of Asmonite on the board brings the WiFi: ping, DHCP, `name.local`, also while your program runs.
+**Without ESP-IDF, without an SDK, without OpenOCD, without a debug probe.**
+
+| Architecture | Boards |
+|---|---|
+| **Xtensa** | ESP32, ESP32-S3 |
+| **RISC-V** | ESP32-C3, ESP32-S31 |
+| **Arm Cortex-M** | Raspberry Pi Pico, Pico 2 (also W) |
+
+These chips are in a great many current boards: the DevKits of Espressif, boards from LilyGO, Seeed (XIAO),
+M5Stack, the Picos and their clones. Tested with the boards listed in [docs/en/boards.md](docs/en/boards.md).
+
+Free, one small ZIP, nothing to install. Current version: **0.18.0** | Website:
+[asmonite.com](https://asmonite.com) | Chat: [Discord](https://discord.gg/vVf7yqpyR)
+
+![A C program on the ESP32 at a breakpoint while the WiFi runs](assets/esp32-wifi-debug.png)
+
+## On the board
+
+- **Plug in a board: Asmonite recognises it by itself.** The **Board Manager** (menu Board) opens and tells you
+  which board it is; one click on **Prepare Board...** puts the console on it. No COM port to look up, no board type
+  to pick. After that: the files and programs on the board, the WiFi, the clock, and for each board only the buttons
+  that fit it. A console that needs an update shows in orange. [docs/en/board-manager.md](docs/en/board-manager.md)
+- **C with cBelle**, the small C compiler of Asmonite (`cbelle.exe` in the ZIP): a subset of C without
+  floating point, compiled in milliseconds. One program for every board: without a line `#pragma target` Asmonite
+  compiles for the board of the tab Serial. The language: [asmonite.com/en/c.html](https://asmonite.com/en/c.html)
+  and [cBelle/README.md](cBelle/README.md) (in German).
+- **Debugging over the USB cable**: F9 uploads and starts the program, then breakpoints, F7 / F8, run to cursor,
+  pause, the variables in Watch and under the mouse; registers and memory for assembly. No JTAG probe, no BOOT
+  button, no reset. Output and Stop in the tab Serial.
+- **F1 explains the line under the cursor**: the words and operators of C and the functions of the console, the
+  instructions of Xtensa, RISC-V and Arm with syntax, flags and an example. In English and German.
+- **The console** on the board is a small shell, not an interpreter: files in the flash, programs as commands with
+  arguments, autostart, WiFi, ping and `name.local`; about 16 KB on the ESP32. [docs/en/console.md](docs/en/console.md)
+- **WiFi without ESP-IDF**: open networks and WPA2, DHCP, DNS, ping, UDP, TCP, mDNS, as a service of the console,
+  also while the debugger holds the program at a breakpoint. `wlan set` stores the network on the board, which then
+  answers ping and `name.local` without a program. On the Pico W, the Pico 2 W and the clone "Pico W-2023" too.
+- **Examples in C** for every board ([examples/common](examples/common)): hello, blink, runs, args, bench, and the
+  network: dhcp, dns, ntp, ping, scan, arpscan, udpecho, wol, httpget, httpsget (TLS 1.3), webserver; per board
+  setclock, clockspeed, telnetd, sensors and displays. Each one tested on its boards.
+- **Assembly** for the boards: `.target esp32`, `esp32s3`, `esp32c3`, `esp32s31`, `pico`, `pico2`; examples that go
+  through the important instructions step by step.
+
+Guides per board: [ESP32](docs/en/esp32.md), [ESP32-S3](docs/en/esp32s3.md), [ESP32-C3](docs/en/esp32c3.md),
+[Raspberry Pi Pico 2 and Pico](docs/en/riscv-pico2.md), [LilyGO T-PicoC3](docs/en/t-picoc3.md); which board is
+debugged how: [docs/en/boards.md](docs/en/boards.md).
+
+## Example
+
+```c
+#include "console.c"
+
+enum { LED_PIN = 2 };   // the LED of your board (ESP32 DevKit: 2, Pico: 25)
+
+void wait_ms(int n) {
+    int t = millis();
+    while (millis() - t < n) { }
+}
+
+void main() {
+    println("blink");
+    gpio_output(LED_PIN);
+    while (1) {
+        gpio_write(LED_PIN, 1);
+        wait_ms(500);
+        gpio_write(LED_PIN, 0);
+        wait_ms(500);
+    }
+}
+```
+
+Open it in Asmonite with the board on the USB cable, press **F9**: the LED blinks. Set a breakpoint on a line and
+press F9 again: the program stops there, F8 goes on line by line. The full example:
+[examples/common/blink.c](examples/common/blink.c).
+
+## Also in Asmonite
+
+The tool began as an assembler for Windows, and all of that is still there:
+
+- **Assembler for Windows and DOS**: real programs from `.asm` files, Windows PE (x86, x64, ARM64, ARM32/Thumb-2)
+  and DOS (`.com`, `.exe`); syntax like NASM/MASM in Intel notation, plus `func`, `call Name(args)`, `if` / `else`
+  and `do ... while`. Differences to NASM: [docs/en/nasm-differences.md](docs/en/nasm-differences.md). C for Windows
+  too (an x86 exe, functions of DLLs with `#pragma import`).
+- **Debugger**: Windows programs on this computer, x64 through a helper process, ARM programs on a Windows-on-ARM
+  computer, DOS programs in QEMU with FreeDOS. F1 also explains the imported Windows functions and DOS and BIOS
+  interrupts.
+- **More boards**: the **STM32F103 "Blue Pill"** (Arm Cortex-M3) over a CMSIS-DAP debug probe
+  ([docs/en/stm32.md](docs/en/stm32.md)), the **MangoPi MQ-Pro** (Allwinner D1, RISC-V with 64 bits) over USB in the
+  FEL mode of its boot ROM ([docs/en/d1.md](docs/en/d1.md)).
+- Which groups of instructions each architecture has and which are still missing:
+  [docs/en/instruction-sets.md](docs/en/instruction-sets.md).
+- **Dismonite**, the disassembler and debugger ([dismonite.com](https://dismonite.com)): opens Windows (PE: x86,
+  x64, ARM, ARM64), DOS (MZ) and ARM Linux (ELF) programs, follows the code from the entry point, lets you mark code
+  and data and add comments, and **exports the result as `.asm`** that Asmonite assembles back to the same file, byte
+  for byte.
 
 ![The Asmonite editor](assets/editor.png)
-
-## What it does
-
-**Asmonite** (editor, assembler, debugger)
-- Writes real programs from `.asm` files: Windows PE (x86, x64, ARM64, ARM32/Thumb-2) and DOS (`.com`, `.exe`).
-- Syntax like NASM/MASM in Intel notation, plus `func`, `call Name(args)`, `if` / `else` and `do ... while`
-  for readable code. Differences to NASM: [docs/en/nasm-differences.md](docs/en/nasm-differences.md).
-- **F1 explains the line under the cursor:** syntax, flags, example, the imported Windows function with its
-  parameters, DOS and BIOS interrupts. In English and German.
-- Which groups of instructions each architecture has and which are still missing (AVX, the DSP extension of Arm,
-  RISC-V floating point ...): [docs/en/instruction-sets.md](docs/en/instruction-sets.md).
-- Debugger: breakpoints, step over / into, run to cursor, registers (changes in red), stack, memory,
-  watch window, program output. Windows programs run on this computer, x64 through a helper process,
-  ARM programs on a Windows-on-ARM computer, DOS programs in QEMU with FreeDOS.
-- **Raspberry Pi Pico 2 and Pico (also W):** Arm (Cortex-M33, Cortex-M0+) with `.target pico2` / `.target pico`,
-  **with nothing but the USB cable**: the console of Asmonite goes onto the board once (BOOTSEL, Prepare Board), then
-  files, programs, F9 and the debugger (breakpoints, steps, pause) go over that cable. Programs in the flash and for
-  the RISC-V cores (Hazard3) of the Pico 2: UF2 files for the BOOTSEL drive. On the Pico W, the Pico 2 W and the clone
-  "Pico W-2023" the **WiFi** too (ping, DHCP, `name.local`, also while a program runs). Guide:
-  [docs/en/riscv-pico2.md](docs/en/riscv-pico2.md).
-- **The Board Manager** (menu Board) is the place for the boards: plug in a new board, click **Prepare Board**,
-  done. After that the files and programs on the board, the WiFi, the clock, and for each board only the buttons that
-  fit it: [docs/en/board-manager.md](docs/en/board-manager.md).
-- **The console** on the board is a small shell, not an interpreter: files in the flash, programs as commands with
-  arguments, autostart, WiFi, ping and `name.local`; about 16 KB on the ESP32: [docs/en/console.md](docs/en/console.md).
-- **Which board is debugged how** (all but the Blue Pill with the USB cable alone) and how its serial output
-  reaches the PC (the tab Serial): [docs/en/boards.md](docs/en/boards.md).
-- **ESP32 and ESP32-S3:** Xtensa (`.arch xtensa`, `.target esp32` / `.target esp32s3`), also in C. A small
-  **console** of Asmonite lives in the flash of the board, with files: F9 runs a program over it and debugs it,
-  **without a JTAG probe, without the BOOT button, without a reset**; output and Stop in the tab Serial. The Board
-  Manager prepares a new board (Prepare Board), F9 keeps the console up to date by itself. The **WiFi** (open
-  networks and WPA2, DHCP, DNS, ping, UDP, TCP, mDNS) runs without ESP-IDF as a service of the console on the second
-  core, also while the debugger holds the program at a breakpoint; `wlan set` stores the network on the board, which
-  then answers ping and `name.local` also without a program (`name set`, a password for telnet with `passwd set`).
-  Guides: [docs/en/esp32.md](docs/en/esp32.md), [docs/en/esp32s3.md](docs/en/esp32s3.md).
-- **C:** cBelle (`cbelle.exe` in the ZIP), a subset of C without floating point, for Windows (x86) and the boards;
-  F9 compiles and debugs in the source, with the variables under the mouse. One program for every board: without a
-  line `#pragma target` Asmonite compiles for the board of the tab Serial. The language:
-  [asmonite.com/en/c.html](https://asmonite.com/en/c.html) and [cBelle/README.md](cBelle/README.md) (in German);
-  examples in [examples/common](examples/common). Before it came aBelle, a small language with the look of Python.
-- **ESP32-C3:** RISC-V with `.target esp32c3`; F7 loads the program into the RAM or writes it into the flash over the
-  USB port of the chip and debugs it, **with one cable, without a debug probe**. The console of Asmonite with the
-  WiFi as on the ESP32. Guide: [docs/en/esp32c3.md](docs/en/esp32c3.md).
-- **ESP32-S31:** the new RISC-V chip of Espressif with `.target esp32s31`: the console of the C3 with the WiFi, C,
-  the debugger over its USB JTAG. [docs/en/boards.md](docs/en/boards.md).
-  The **LilyGO T-PicoC3** (an RP2040 and an ESP32-C3 on one board, its display): [docs/en/t-picoc3.md](docs/en/t-picoc3.md).
-- **STM32F103 (Blue Pill):** Arm Cortex-M3 with `.target stm32f103`; F7 loads the program into the RAM or writes it into
-  the flash over a CMSIS-DAP debug probe, and debugs it. Guide: [docs/en/stm32.md](docs/en/stm32.md).
-- **MangoPi MQ-Pro (Allwinner D1):** RISC-V with 64 bits (`.arch riscv64`, `.target d1`); F9 loads the program over USB
-  (the FEL mode of the boot ROM) and debugs it, **with one cable, without JTAG**. Guide: [docs/en/d1.md](docs/en/d1.md).
-
-![A program on the ESP32 at a breakpoint while the WiFi runs](assets/esp32-wifi-debug.png)
-
-**Dismonite** (disassembler, debugger)
-- Opens Windows (PE: x86, x64, ARM, ARM64), DOS (MZ) and ARM Linux (ELF) programs.
-- Follows the code from the entry point, lets you mark code and data, add comments, and saves them next to the program.
-- **Exports the result as `.asm`** that Asmonite assembles back to the same file, byte for byte.
-- Debugs the program, with the same instruction help.
-
-![Dismonite debugging a Windows program](assets/dismonite-debug-pe.png)
 
 ## Download
 
@@ -87,32 +118,14 @@ The sums let you check that the file is the one that was published.
 
 | Folder | Content |
 |--------|---------|
-| [`docs/`](docs) | Guides and the differences to NASM, in English and German |
-| [`reference/`](reference) | The instruction help of the programs (F1) as text: x86, x64, ARM, ARM64, RISC-V, Windows API, DOS |
-| [`examples/`](examples) | The example programs, each one gone through again and tested on its boards: in `examples/common` programs in C for every board (hello, blink, runs, args, scan, dns, ntp, ping, httpget, webserver …), in `examples/<board>` the ones for one board; more follow one by one |
+| [`docs/`](docs) | Guides for the boards, the Board Manager and the console, and the differences to NASM, in English and German |
+| [`examples/`](examples) | The example programs, each one tested on its boards: in `examples/common` programs in C for every board, in `examples/<board>` the ones for one board |
 | [`cBelle/`](cBelle) | The library of cBelle that the examples take in with `#include`: `lib/` (`net.c`: the small IP stack, `tcp.c`, `tls.c`, `console_text.c`) and for each board `console.c`, `wifi.c` and `cpuclock.c`; with the description of the language (`README.md`, in German); the same files as in the ZIP |
+| [`boards/`](boards) | The consoles of the boards, in assembly |
+| [`reference/`](reference) | The instruction help of the programs (F1) as text: Xtensa, RISC-V, ARM, ARM64, x86, x64, Windows API, DOS |
 | [`CHANGELOG.md`](CHANGELOG.md) | What changed in each version |
 
 The programs themselves are in the release ZIP, not in this repository.
-
-## Example
-
-```
-.format pe console
-.arch i386
-.import msvcrt.dll cdecl printf
-.import kernel32.dll ExitProcess
-
-.code
-start:
-    call [printf](text)
-    call [ExitProcess](0)
-
-.data
-text db 'Hello from Asmonite', 10, 0
-```
-
-Open it in Asmonite, press **F9**: the program is built next to the source and started in the debugger.
 
 ## License
 
