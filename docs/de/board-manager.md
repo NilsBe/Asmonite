@@ -43,6 +43,7 @@ Ein Rechtsklick auf eine Zeile zeigt, was mit ihr geht; ein Doppelklick wählt d
 
 | Zeile | Was sie sagt | Rechtsklick |
 |---|---|---|
+| *Chip* (auch *MAC*, *Flash*, *PSRAM*, *Crystal*) | der Chip und seine Revision; bei einem ESP-Board, dessen Chip noch nicht bekannt ist, „ESP32-S3, ESP32-C3 or ESP32-S31?“ | **Read Chip Details**: Chip, Revision, MAC, Quarz, Flash (und PSRAM) über das Boot-ROM; das Board startet dafür neu (darum nicht per Doppelklick) |
 | *Console* | die Version der Konsole auf dem Board und die dieses Asmonite („v7 (current: v7)“) | **Prepare Board...** (wie sein Knopf) schreibt die aktuelle: bei einer älteren oder wenn keine da ist |
 | *CPU clock* | der Takt des Kerns | **Set the Clock...**: ein Takt aus der Liste des Boards, bis zum nächsten Reset (siehe [takt.md](takt.md)) |
 | *WiFi* | aus, verbindet sich oder verbunden; Adresse und Name im Netz | **Set Network...**, **WiFi On**, **WiFi Off**, **Forget Network...**, **Set mDNS Name...** |
@@ -89,7 +90,6 @@ Aus dem Editor kommen Programme so auf das Board:
 |---|---|
 | **Prepare Board...** | die Konsole in den Flash, das Dateisystem, das WLAN-Paket (siehe oben) |
 | **Reset** | startet das Board neu und hält es in der Konsole, auch wenn ein Programm im Autostart steht |
-| **Chip Details** | ESP-Boards: Chip, Revision, MAC, Quarz, Flash (und PSRAM) über das Boot-ROM; das Board startet dafür neu |
 | **Install WiFi...** | schreibt das WLAN-Paket neu (selten nötig) |
 | **Format...** | ein neues, leeres Dateisystem; alle Dateien gehen verloren |
 | **Erase Flash...** | löscht den ganzen Flash wie bei einem neuen Board; danach wieder **Prepare Board...** |
@@ -99,9 +99,9 @@ Welche Knöpfe ein Board bekommt:
 
 | Board | Knöpfe |
 |---|---|
-| ESP32, ESP32-S3 | **Reset**, **Chip Details**, **Prepare Board...**, **Install WiFi...**, **Format...**, **Erase Flash...** |
-| ESP32-C3, ESP32-S31 | wie beim ESP32, sobald die Konsole läuft; ohne sie **Reset**, **Chip Details**, **Prepare Board...**, **Erase Flash...** |
-| ESP32-S3 oder ESP32-C3, noch nicht erkannt (dieselbe USB-Kennung) | **Chip Details**, **Prepare Board...** |
+| ESP32, ESP32-S3 | **Reset**, **Prepare Board...**, **Install WiFi...**, **Format...**, **Erase Flash...** |
+| ESP32-C3, ESP32-S31 | wie beim ESP32, sobald die Konsole läuft; ohne sie **Reset**, **Prepare Board...**, **Erase Flash...** |
+| ESP32-S3, ESP32-C3 oder ESP32-S31, noch nicht erkannt (dieselbe USB-Kennung) | **Prepare Board...**; welcher Chip es ist, sagt ein Rechtsklick auf die Zeile *Chip* |
 | Pico, Pico 2 mit der Konsole | **Reset**, **Prepare Board...** (eine neue Konsole, ohne BOOTSEL), **Format...** |
 | Pico im USB-Boot (BOOTSEL) | **Prepare Board...**, **Start Program** (verlässt den USB-Boot), **Erase Flash...** |
 | Pico 2 im USB-Boot (BOOTSEL) | **Prepare Board...**, **Arm Cores...**, **RISC-V Cores...** |

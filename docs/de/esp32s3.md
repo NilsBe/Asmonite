@@ -151,7 +151,8 @@ mehrere Boards angesteckt, wählst du es links in der Liste:
 
 - **Prepare Board** schreibt die Konsole über das Boot-ROM in den Flash (beim S3 an die Adresse 0) und legt
   das Dateisystem an, wenn es noch keins gibt. Antwortet noch keine Konsole, weiß Asmonite nicht, ob ein S3 oder ein
-  C3 angesteckt ist (beide haben dieselbe USB-Kennung): Prepare Board und **Chip Details** fragen dann zuerst das Boot-ROM.
+  C3 angesteckt ist (beide haben dieselbe USB-Kennung): Prepare Board und **Read Chip Details** (Rechtsklick auf die
+  Zeile *Chip*) fragen dann zuerst das Boot-ROM.
 - **Upload File**, **Download**, **Delete**, **Run**, **Autostart**, **Reset**, **Format** und **Erase Flash**
   wie beim ESP32, ebenso **Project > Compile and Upload** und **Debug > Upload and Run** für ein Programm mit
   `.target esp32s3` oder `target "esp32s3"`.

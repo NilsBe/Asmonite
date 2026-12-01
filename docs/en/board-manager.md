@@ -41,6 +41,7 @@ copy one line or all of them.
 
 | Line | What it says | Right-click |
 |---|---|---|
+| *Chip* (also *MAC*, *Flash*, *PSRAM*, *Crystal*) | the chip and its revision; on an ESP board whose chip is not known yet, "ESP32-S3, ESP32-C3 or ESP32-S31?" | **Read Chip Details**: chip, revision, MAC, crystal, flash (and PSRAM) over the boot ROM; the board restarts for it (so not on a double-click) |
 | *Console* | the version of the console on the board and the current one ("v7 (current: v7)") | **Prepare Board...** (as its button) writes the current one: for an older version, or when there is none |
 | *CPU clock* | the clock of the core | **Set the Clock...**: a clock from the list of the board, until the next reset (see [clock.md](clock.md)) |
 | *WiFi* | off, connecting or connected; address and name in the network | **Set Network...**, **WiFi On**, **WiFi Off**, **Forget Network...**, **Set mDNS Name...** |
@@ -87,7 +88,6 @@ From the editor, programs get onto the board like this:
 |---|---|
 | **Prepare Board...** | the console into the flash, the file system, the WiFi package (see above) |
 | **Reset** | restarts the board and keeps it in the console, even with a program set to autostart |
-| **Chip Details** | ESP boards: chip, revision, MAC, crystal, flash (and PSRAM) over the boot ROM; the board restarts for it |
 | **Install WiFi...** | writes the WiFi package again (rarely needed) |
 | **Format...** | a new, empty file system; all files will be lost |
 | **Erase Flash...** | erases the whole flash, as on a new board; then **Prepare Board...** again |
@@ -97,9 +97,9 @@ Which buttons a board gets:
 
 | Board | Buttons |
 |---|---|
-| ESP32, ESP32-S3 | **Reset**, **Chip Details**, **Prepare Board...**, **Install WiFi...**, **Format...**, **Erase Flash...** |
-| ESP32-C3, ESP32-S31 | as on the ESP32 once the console runs; without it **Reset**, **Chip Details**, **Prepare Board...**, **Erase Flash...** |
-| ESP32-S3 or ESP32-C3, not known yet (the same USB id) | **Chip Details**, **Prepare Board...** |
+| ESP32, ESP32-S3 | **Reset**, **Prepare Board...**, **Install WiFi...**, **Format...**, **Erase Flash...** |
+| ESP32-C3, ESP32-S31 | as on the ESP32 once the console runs; without it **Reset**, **Prepare Board...**, **Erase Flash...** |
+| ESP32-S3, ESP32-C3 or ESP32-S31, not known yet (the same USB id) | **Prepare Board...**; right-click the line *Chip* to find out which chip it is |
 | Pico, Pico 2 with the console | **Reset**, **Prepare Board...** (a new console, without BOOTSEL), **Format...** |
 | Pico in its USB boot (BOOTSEL) | **Prepare Board...**, **Start Program** (leaves the USB boot), **Erase Flash...** |
 | Pico 2 in its USB boot (BOOTSEL) | **Prepare Board...**, **Arm Cores...**, **RISC-V Cores...** |

@@ -54,6 +54,12 @@ vorhandene Quelltexte bedeuten; solche Änderungen stehen unter „Geändert“ 
   solches Wort zeigt C in Kürze. Texte und Kommentare, auch `/* ... */` über mehrere Zeilen, überspringt sie.
 
 ### Geändert
+- **Board Manager: Read Chip Details steht im Kontextmenü der Zeile Chip** (und von MAC, Flash, PSRAM, Crystal) statt
+  im Knopf Chip Details. Ein ESP-Board, dessen Chip noch nicht bekannt ist, zeigt die Zeile Chip trotzdem
+  („ESP32-S3, ESP32-C3 or ESP32-S31?“). Kein Doppelklick dafür: Das Board startet neu.
+- **ESP32-C3 und ESP32-S31: F9 lädt das Programm über die Konsole**, über den seriellen USB-Port des Chips statt über
+  das USB-JTAG: ntp.c (41 KB) in einer Viertelsekunde statt in etwa 16 s. Kann die Konsole es nicht (eine ältere,
+  keine im RAM), lädt das USB-JTAG wie bisher.
 - **Eine Version für alle Konsolen**: Die sechs Konsolen haben jetzt dieselbe Nummer (7), den gemeinsamen Stand ihrer
   Pakete und Funktionen; der Board Manager zeigt eine ältere als „v2 (current: v7)“, *Prepare Board...* aktualisiert
   sie. Eine Konsole oder ein WLAN-Dienst, die ein Update brauchen, fallen in der Liste auf: fett und orange.
@@ -94,6 +100,9 @@ vorhandene Quelltexte bedeuten; solche Änderungen stehen unter „Geändert“ 
   das Programm startet (der Reiter Serial kommt nach vorn, die Zeilen im Output sah man daher nicht).
 
 ### Behoben
+- **ESP32-S31: F9, wenn der Chip in seinem Download-Modus wartet** (BOOT beim Einstecken gedrückt oder low): Der
+  Debugger startet ihn aus seinem Flash neu und macht weiter, wie beim ESP32-C3, statt zu melden, dass die Konsole
+  nicht läuft.
 - **Debuggen eines Programms, das eine Datei schreibt (ESP32, ESP32-S3)**: Nach einer Sitzung mit einem Programm in
   C, das `file_write` aufruft (wie `examples\common\runs.c`), kam die Konsole nicht zurück: kein Prompt, der Board
   Manager meldete ein laufendes Programm, und das nächste F9 mit Breakpoint setzte den Chip zurück und ließ das

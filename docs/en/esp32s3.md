@@ -147,7 +147,8 @@ plugged in, you choose it in the list on the left:
 
 - **Prepare Board** writes the console into the flash over the boot ROM (on the S3 at the address 0) and makes
   the file system when there is none. While no console answers, Asmonite does not know whether an S3 or a C3 is
-  plugged in (both have the same USB id): Prepare Board and **Chip Details** ask the boot ROM first then.
+  plugged in (both have the same USB id): Prepare Board and **Read Chip Details** (right-click the line *Chip*) ask the
+  boot ROM first then.
 - **Upload File**, **Download**, **Delete**, **Run**, **Autostart**, **Reset**, **Format** and **Erase Flash**
   as on the ESP32, and so **Project > Compile and Upload** and **Debug > Upload and Run** for a program with
   `.target esp32s3` or `target "esp32s3"`.

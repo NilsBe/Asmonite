@@ -369,6 +369,14 @@ und mit dem Maßstab: den Compiler kürzer oder klarer machen oder fast nichts k
   `abelle64.abel` und `abelle_esp32.abel`. Reine Parser-Erweiterungen fallen einmal an, neue Befehle je Ziel.
 - **Sprachmittel** in der Reihenfolge ihres Nutzens für den Compiler selbst: `struct` (ersetzt die parallelen
   Tabellen), `&x` und `*p`, `unsigned`-Arrays, mehrere Deklaratoren, `do`/`while`, `switch`, `?:`.
+- **`struct` in `cbelle.c`:** 44 parallele Tabellen in 11 Gruppen mit rund 340 Zugriffen, je eine Gruppe ein
+  `struct`: Symbole (`sym_*`, 13), Token (`tok_*`, 5), lokale Variablen (`local_*`, 4), Importe (`import_*`, 4),
+  Dateien (`file_*`, 3), Fixups (`fixup_*`, 3), Literale von Xtensa (`lit_word`/`lit_kind`,
+  `lit_use_at`/`lit_use_index`), Zeilen der Map-Datei (`map_*`, 2), Strings (`string_*`, 2), Schleifen (`loop_*`, 2),
+  DLLs (`dll_*`, 2). Gewinn: ein `ensure_room` je Tabelle statt 40 Zeilen (13 allein für die Symbole), ein neues
+  Feld nur noch an einer Stelle; der „LValue“ in `simple_statement` ohne globale Variablen. Die Zugriffe werden
+  nicht weniger. Braucht Zeiger auf `struct` und den Cast von `char *` (die Tabellen wachsen über `HeapReAlloc`);
+  `cbelle.exe` ändert sich, der Fixpunkt wird neu festgelegt. Aufwand etwa 1 bis 2 Tage, nach `struct` selbst.
 
 ## Bekannte Schwächen
 

@@ -214,7 +214,8 @@ arbeitet mit ihr:
   Fenster schließt sich, der Reiter Serial zeigt, was sie schreibt), **Autostart** startet sie nach jedem Reset. Nach einem Reset wartet die
   Konsole zuerst kurz: BOOT oder eine Taste im Terminal hält sie in der Konsole; **Reset** im Board Manager tut
   das auch.
-- **Chip Details** liest Chip, Revision, MAC, Quarz und Flash über das Boot-ROM (das Board startet dafür neu).
+- **Read Chip Details** (Rechtsklick auf die Zeile *Chip*) liest Chip, Revision, MAC, Quarz und Flash über das
+  Boot-ROM (das Board startet dafür neu).
 - **Format** legt ein neues, leeres Dateisystem an.
 - **Erase Flash** löscht den ganzen Flash über das Boot-ROM, wie bei einem neuen Board: keine
   Konsole, keine Dateien (8 bis 17 Sekunden bei 4 MB). Danach kommt ein kleines Parkprogramm in den Flash: Das
@@ -502,7 +503,7 @@ und die Konsole (16 KB). Hier ist es eng; im DRAM dagegen ist Platz.
   Konsole dann Kern 1.
 - **PSRAM** (nur bei WROVER-Modulen, 4 bis 8 MB): ein RAM-Chip neben dem ESP32, ebenfalls über den Cache
   (`0x3F800000`) und nur für Daten. Asmonite nutzt ihn noch nicht.
-- **eFuses:** einmal beschreibbare Bits mit der MAC, der Chip-Version und dem Quarz (Chip Details im Board Manager).
+- **eFuses:** einmal beschreibbare Bits mit der MAC, der Chip-Version und dem Quarz (Read Chip Details im Board Manager).
 
 Der ESP32-S3 folgt demselben Muster mit mehr Platz: 512 KB SRAM, die IRAM und DRAM freier teilen, und je nach Modul
 PSRAM, in dem dort sogar Code laufen kann.
