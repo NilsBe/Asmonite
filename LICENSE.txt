@@ -23,6 +23,10 @@ dbgload.com und alle Dateien, die mit ihnen ausgeliefert werden.
    Sie dürfen es ohne Einschränkung nutzen, weitergeben und verkaufen; diese
    Lizenz stellt daran keine Bedingungen. Rechte Dritter an Programmen, die Sie
    mit der Software untersuchen, bleiben davon unberührt.
+   Das gilt auch für die mitgelieferten Bibliotheken, Konsolen und
+   Beispielprogramme: Sie dürfen sie verändern, in Ihre Programme einbauen, auf
+   Boards schreiben und mit Ihren Programmen oder Geräten weitergeben, auch
+   gewerblich. Für die Bestandteile Dritter nach Punkt 7 gelten deren Lizenzen.
 
 3. Weitergabe
    Sie dürfen die Software weitergeben und zum Beispiel auf Download-Seiten
@@ -30,6 +34,7 @@ dbgload.com und alle Dateien, die mit ihnen ausgeliefert werden.
    weitergegeben wird und für die Software selbst kein Entgelt verlangt wird.
 
 4. Nicht erlaubt
+   Soweit die Punkte 2 und 7 nichts anderes erlauben, ist es nicht erlaubt,
    - veränderte Fassungen der Software weiterzugeben oder zu veröffentlichen,
    - die Software zu verkaufen oder zu vermieten,
    - Urheberrechtsvermerke zu entfernen oder zu ändern.
@@ -46,9 +51,27 @@ dbgload.com und alle Dateien, die mit ihnen ausgeliefert werden.
    und für die Verletzung von Leben, Körper oder Gesundheit bleibt unberührt.
    Bitte sichern Sie Ihre Daten und Quelltexte regelmäßig.
 
-7. Fremde Software
-   Die Software enthält keine Bestandteile Dritter, die eine eigene Lizenz
-   haben. Für das Debuggen von DOS-Programmen kann sie QEMU und FreeDOS
+7. Bestandteile Dritter
+   Die folgenden mitgelieferten Teile stammen von Dritten. Für sie gelten
+   allein deren Lizenzen, die beiliegen; diese Lizenz schränkt die Rechte
+   daran nicht ein.
+   - WLAN- und Funkbibliotheken sowie Dateien aus ESP-IDF von Espressif
+     Systems für ESP32, ESP32-S3, ESP32-C3 und ESP32-S31, enthalten in den
+     Dateien unter wlan\out\: Apache License 2.0
+     (wlan\LICENSE-esp32-wifi-lib.txt, wlan\LICENSE-esp-phy-lib.txt,
+     wlan\LICENSE-esp-idf.txt; Fassungen in wlan\ESPRESSIF.txt).
+   - Bibliotheken des ESP8266 NONOS SDK von Espressif Systems, enthalten in
+     wlan\out\esp8266\: ESPRESSIF MIT License, nur für Chips von Espressif
+     (wlan\LICENSE-esp8266-nonos-sdk.txt).
+   - Firmware, CLM-Daten und NVRAM des WLAN-Chips CYW43439 von Infineon
+     Technologies in wlan\infineon\: Permissive Binary License 1.0
+     (wlan\infineon\LICENSE-permissive-binary-license-1.0.txt). Diese Dateien
+     dürfen nur unverändert weitergegeben und nicht zurückübersetzt oder
+     disassembliert werden, soweit das Gesetz es nicht ausdrücklich erlaubt.
+   - boot2 des Raspberry Pi Pico SDK, Copyright (c) 2019-2021 Raspberry Pi
+     (Trading) Ltd., in boot2\boot2_w25q080.bin und eingebaut in Asmonite.exe
+     und asmoc.exe: BSD-3-Clause (Lizenztext in boot2\README.md).
+   Für das Debuggen von DOS-Programmen kann die Software QEMU und FreeDOS
    verwenden; diese werden nicht mitgeliefert und stehen unter ihren eigenen
    Lizenzen.
 
@@ -73,6 +96,11 @@ dbgload.com and all files delivered with them.
    distribute and sell it without restriction; this license sets no conditions
    on it. The rights of third parties in programs you examine with the software
    are not affected.
+   This also applies to the included libraries, consoles and example
+   programs: you may change them, build them into your programs, write them
+   to boards and pass them on with your programs or devices, also
+   commercially. The third-party parts under item 7 are under their own
+   licenses.
 
 3. Redistribution
    You may pass the software on and offer it, for example, on download sites,
@@ -80,6 +108,7 @@ dbgload.com and all files delivered with them.
    no fee is charged for the software itself.
 
 4. Not permitted
+   Unless items 2 and 7 permit otherwise, it is not permitted
    - to distribute or publish modified versions of the software,
    - to sell or rent the software,
    - to remove or change copyright notices.
@@ -96,9 +125,27 @@ dbgload.com and all files delivered with them.
    Act and for injury to life, body or health remains unaffected. Please back
    up your data and source code regularly.
 
-7. Software of others
-   The software contains no parts of third parties that have a license of
-   their own. For debugging DOS programs it can use QEMU and FreeDOS; these are
+7. Third-party parts
+   The following included parts come from third parties. Only their own
+   licenses, which are included, apply to them; this license does not limit
+   the rights in them.
+   - WiFi and radio libraries and files of ESP-IDF by Espressif Systems for
+     the ESP32, ESP32-S3, ESP32-C3 and ESP32-S31, contained in the files under
+     wlan\out\: Apache License 2.0 (wlan\LICENSE-esp32-wifi-lib.txt,
+     wlan\LICENSE-esp-phy-lib.txt, wlan\LICENSE-esp-idf.txt; versions in
+     wlan\ESPRESSIF.txt).
+   - Libraries of the ESP8266 NONOS SDK by Espressif Systems, contained in
+     wlan\out\esp8266\: ESPRESSIF MIT License, for Espressif chips only
+     (wlan\LICENSE-esp8266-nonos-sdk.txt).
+   - Firmware, CLM data and NVRAM of the CYW43439 WiFi chip by Infineon
+     Technologies in wlan\infineon\: Permissive Binary License 1.0
+     (wlan\infineon\LICENSE-permissive-binary-license-1.0.txt). These files
+     may only be passed on unchanged and must not be reverse engineered,
+     decompiled or disassembled, except where the law explicitly permits it.
+   - boot2 of the Raspberry Pi Pico SDK, Copyright (c) 2019-2021 Raspberry Pi
+     (Trading) Ltd., in boot2\boot2_w25q080.bin and built into Asmonite.exe
+     and asmoc.exe: BSD-3-Clause (license text in boot2\README.md).
+   For debugging DOS programs the software can use QEMU and FreeDOS; these are
    not included and are under their own licenses.
 
 8. Law
