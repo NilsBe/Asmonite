@@ -1,24 +1,24 @@
 # The Board Manager
 
-The Board Manager is the place for your boards. Here you prepare a new board, put files and programs on it, set its
-WiFi and its clock, and see what Asmonite knows about it. Open it with **Board > Board Manager**. When you plug in a
-board for the first time, it opens by itself.
+The Board Manager (menu **Board > Board Manager**) manages the boards plugged in: it prepares a new board, puts files
+and programs on it, sets its WiFi and its clock, and shows what Asmonite knows about it. When a board is plugged in
+for the first time, it opens by itself.
 
 It works with the ESP32, the ESP32-S3, the ESP32-C3, the ESP32-S31, the Raspberry Pi Pico and the Pico 2 (with and
 without W), each over the board's own USB cable. For each board it shows only what works with it.
 
 ## A new board in three steps
 
-1. **Plug it in.** The first time, plug in a Pico or Pico 2 while you hold its **BOOTSEL** button (a new, empty board
-   does not need it); Windows then shows a drive `RPI-RP2` or `RP2350`. An ESP board you just plug in.
+1. **Plug it in.** The first time, a Pico or Pico 2 is plugged in with its **BOOTSEL** button held (a new, empty
+   board does not need it); Windows then shows a drive `RPI-RP2` or `RP2350`. An ESP board is simply plugged in.
 2. **Click "Prepare Board...".** Asmonite writes its console to the flash of the board, creates a file system if
    there is none, and brings the WiFi package along on an ESP board. On the ESP32 this takes about half a minute. If
-   an ESP32 does not go into its download mode by itself, Asmonite asks you to hold **BOOT**.
-3. **Done.** The Board Manager now shows the files on the board. From now on F9 runs your programs on the board, and
-   the debugger works over the same cable.
+   an ESP32 does not go into its download mode by itself, Asmonite asks for **BOOT** to be held.
+3. **Done.** The Board Manager now shows the files on the board. From now on F9 runs programs on the board, and the
+   debugger works over the same cable.
 
-The console stays in the flash and is back after every reset. When a newer Asmonite brings a newer console, the line
-*Console* says so; **Prepare Board...** then writes it again, and your files are kept.
+The console stays in the flash and is active again after every reset. When a newer Asmonite brings a newer console,
+the line *Console* says so; **Prepare Board...** then writes it again, and the files are kept.
 
 ## The window
 
@@ -31,13 +31,13 @@ The console stays in the flash and is back after every reset. When a newer Asmon
 | bottom | the buttons for the board |
 
 When it opens, the Board Manager only reads what does not disturb the board: what Windows says about the USB device
-and what the Asmonite console reports. It stops a running program only when you do something that needs the console,
-and it asks first.
+and what the Asmonite console reports. It stops a running program only for an action that needs the console, and it
+asks first.
 
 ## The info lines
 
-Right-click a line to see what you can do with it; a double-click picks the first item. **Copy Line** and **Copy All**
-copy one line or all of them.
+A right-click on a line shows what can be done with it; a double-click picks the first item. **Copy Line** and
+**Copy All** copy one line or all of them.
 
 | Line | What it says | Right-click |
 |---|---|---|
@@ -57,7 +57,7 @@ WiFi off first (it asks too).
 
 ## Files and programs
 
-Right-click a file to see what you can do with it:
+A right-click on a file shows what can be done with it:
 
 | Item | What it does |
 |---|---|
@@ -99,7 +99,7 @@ Which buttons a board gets:
 |---|---|
 | ESP32, ESP32-S3 | **Reset**, **Prepare Board...**, **Install WiFi...**, **Format...**, **Erase Flash...** |
 | ESP32-C3, ESP32-S31 | as on the ESP32 once the console runs; without it **Reset**, **Prepare Board...**, **Erase Flash...** |
-| ESP32-S3, ESP32-C3 or ESP32-S31, not known yet (the same USB id) | **Prepare Board...**; right-click the line *Chip* to find out which chip it is |
+| ESP32-S3, ESP32-C3 or ESP32-S31, not known yet (the same USB id) | **Prepare Board...**; a right-click on the line *Chip* shows which chip it is |
 | Pico, Pico 2 with the console | **Reset**, **Prepare Board...** (a new console, without BOOTSEL), **Format...** |
 | Pico in its USB boot (BOOTSEL) | **Prepare Board...**, **Start Program** (leaves the USB boot), **Erase Flash...** |
 | Pico 2 in its USB boot (BOOTSEL) | **Prepare Board...**, **Arm Cores...**, **RISC-V Cores...** |
@@ -115,12 +115,12 @@ is for. **RISC-V Cores...** and **Arm Cores...** switch a Pico 2 in its USB boot
 
 ## When something does not work
 
-| What you see | What helps |
+| Symptom | What helps |
 |---|---|
 | "The Asmonite console does not respond" | A program runs that Ctrl+C does not stop: **Reset**. Or there is no console in the flash: **Prepare Board...** |
 | "The flash is empty (no console)" | **Prepare Board...** |
 | "No file system yet" | **Format...** creates one |
-| The line *Console* says "older version" | **Prepare Board...** writes the current one; your files are kept |
+| The line *Console* says "older version" | **Prepare Board...** writes the current one; the files are kept |
 | An ESP32 does not go into its download mode | hold **BOOT** until Asmonite goes on |
 | A Pico does not appear in the list | use a data cable (not a charge-only cable); without a console, plug it in with **BOOTSEL** held |
 | The WiFi is still missing after a reset | the address comes a few seconds later: **Refresh** (F5) |

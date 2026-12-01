@@ -4,8 +4,8 @@ Der ESP32-S3 von Espressif hat zwei Xtensa-LX7-Kerne (240 MHz) und einen USB-Ans
 und JTAG-Debugger ist, wie der ESP32-C3. Asmonite assembliert Xtensa-Code (`.arch xtensa`), debuggt ein Programm im RAM
 von Kern 0 und schreibt es in den Flash, **mit einem USB-Kabel, ohne Debug-Probe, ohne OpenOCD und ohne ESP-IDF**.
 
-> **Neu hier?** Board einstecken, **Board > Board Manager** öffnen und **Prepare Board...** klicken: Dann
-> ist die Konsole von Asmonite auf dem Board, und F9 startet deine Programme dort. Alles über den Board Manager:
+> **Erster Start:** Board einstecken, **Board > Board Manager** öffnen und **Prepare Board...** klicken: Dann
+> ist die Konsole von Asmonite auf dem Board, und F9 startet Programme dort. Alles über den Board Manager:
 > [board-manager.md](board-manager.md).
 
 > **Die Beispiele dieser Seite:** Die Beispiele in C sind freigegeben
@@ -17,7 +17,7 @@ Getestet mit einem Board mit zwei USB-C-Anschlüssen und einer RGB-LED WS2812 an
 Chip, der andere über einen CH343 an UART0). Andere Boards, deren USB-Anschluss direkt zum Chip geht (GPIO 19 und 20),
 sollten genauso gehen; der Anschluss eines USB-Seriell-Chips (CP2102, CH340, CH343) hat keinen USB-JTAG.
 
-## Was du brauchst
+## Voraussetzungen
 
 - Ein Board mit ESP32-S3, angesteckt am USB-Anschluss des Chips. Im Geräte-Manager erscheint es als
   „USB JTAG/serial debug unit“ und als COM-Port.
@@ -54,9 +54,9 @@ Ist die Konsole von Asmonite auf dem Board (Prepare Board im Board Manager) und 
 Mit einem Breakpoint, mit F7 oder F8 startet der Debugger. Ist die Konsole da, geht auch er ohne Reset: Asmonite
 verbindet sich mit dem USB-JTAG, wie er ist, die Konsole ruft ihren Gastgeber `dbg_host` auf wie ein Programm, und der
 Kern hält dort an; der Debugger lädt das Programm über JTAG und startet es von dort. Nach dem Ende des Programms
-(auch mit `exit()` oder einer Ausnahme, die die Konsole fängt) oder nach Stop ist die Konsole wieder da; die nächste
-Sitzung beginnt nach einer halben Sekunde. Ohne Konsole auf dem Board, und für ein Programm für den Flash, gilt der
-Weg über das Boot-ROM:
+(auch mit `exit()` oder einer Ausnahme, die die Konsole fängt) oder nach Stop ist die Konsole wieder aktiv; die
+nächste Sitzung beginnt nach einer halben Sekunde. Ohne Konsole auf dem Board, und für ein Programm für den Flash,
+gilt der Weg über das Boot-ROM:
 
 F9 (Ausführen) oder F7 (Step into) drücken. Der Debugger setzt den Chip über den USB-Seriell-Port in den Download-Modus
 seines Boot-ROMs zurück (mit den Leitungen DTR und RTS, wie esptool), hält Kern 0 dort an, lädt das Programm nach
@@ -147,7 +147,7 @@ zu seinem Ende (bei 16 MB also gut 14 MB) und dieselben Pakete für Asmonite. Si
 Chips: jedes Terminalprogramm am COM-Port des Chips, die Baudrate spielt keine Rolle.
 
 Der **Board Manager** (Menü Board, siehe [board-manager.md](board-manager.md)) arbeitet mit dem S3 wie mit dem ESP32; sind
-mehrere Boards angesteckt, wählst du es links in der Liste:
+mehrere Boards angesteckt, wird es links in der Liste gewählt:
 
 - **Prepare Board** schreibt die Konsole über das Boot-ROM in den Flash (beim S3 an die Adresse 0) und legt
   das Dateisystem an, wenn es noch keins gibt. Antwortet noch keine Konsole, weiß Asmonite nicht, ob ein S3 oder ein
@@ -160,7 +160,7 @@ mehrere Boards angesteckt, wählst du es links in der Liste:
   selben RAM über den Datenbus `0x3FC88000 .. 0x3FCCFFFF`; ein Programm für F9 passt unverändert. Die Konsole selbst
   liegt darüber (Code ab `0x403C0000`, Daten ab `0x3FCD8000`). Mit dem WLAN gehört der obere Teil davon dem WLAN.
 - **Install WiFi** schreibt das WLAN-Paket neu (selten nötig, siehe [Das WLAN](#das-wlan)).
-- **Wenn ein Programm endet, ist die Konsole wieder da**, wie beim ESP32: `retw` (Meldung `Program ended (code n)`),
+- **Wenn ein Programm endet, ist die Konsole wieder aktiv**, wie beim ESP32: `retw` (Meldung `Program ended (code n)`),
   `exit(code)` mit `callx8` auf `0x403C0800`, eine Ausnahme bzw. ein `break` (`Program stopped: …`) oder **Ctrl+C**
   (Knopf Stop im Reiter Serial; ein Paket über den USB-Anschluss löst das NMI aus, auch bei gesperrten Interrupts). Das Programm
   läuft auf seinem eigenen Stack (`0x3FCAFFE0`).
@@ -183,7 +183,7 @@ Ein Dienst (`wlan/wlansvc_s3.asm`) läuft auf **Kern 1**, während ein Programm 
 Debugger hält nur Kern 0 an, das WLAN läuft weiter.
 
 1. Das **WLAN-Paket** liegt wie beim ESP32 im Flash von `0x100000` bis `0x1FFFFF`: die Bibliothek, bei `0x1F0000` ein
-   Kopf, dahinter die Teile von `wlan.rom` für das RAM und `wlansvc`. Startest du mit F9 ein Programm mit `wifi.c` (auch
+   Kopf, dahinter die Teile von `wlan.rom` für das RAM und `wlansvc`. Startet F9 ein Programm mit `wifi.c` (auch
    über `net.c`), schreibt Asmonite das Paket über die Konsole, wenn es fehlt oder nicht passt (rund 300 KB, etwa 8
    Sekunden). Prepare Board legt es gleich mit an, **Install WiFi** im Board Manager tut es von Hand.
 2. Ein Programm in C mit `#include "wifi.c"` (aus `cBelle/lib/esp32s3/`) lädt den Dienst selbst aus dem Paket, mit `run`

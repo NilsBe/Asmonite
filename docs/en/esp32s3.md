@@ -4,8 +4,8 @@ The ESP32-S3 from Espressif has two Xtensa LX7 cores (240 MHz) and a USB port th
 at the same time, as the ESP32-C3. Asmonite assembles Xtensa code (`.arch xtensa`), debugs a program in the RAM of
 core 0 and writes it into the flash, **with one USB cable, without a debug probe, without OpenOCD and without ESP-IDF**.
 
-> **New here?** Plug the board in, open **Board > Board Manager** and click **Prepare Board...**: then the
-> Asmonite console is on the board, and F9 runs your programs there. All about the Board Manager:
+> **First start:** Plug the board in, open **Board > Board Manager** and click **Prepare Board...**: then the
+> Asmonite console is on the board, and F9 runs programs there. All about the Board Manager:
 > [board-manager.md](board-manager.md).
 
 > **The examples of this page:** the examples in C are released ([examples/README.md](../../examples/README.md)). Those
@@ -16,7 +16,7 @@ Tested with a board with two USB-C ports and an RGB LED WS2812 at GPIO 48 (one p
 UART0 over a CH343). Other boards whose USB port goes straight to the chip (GPIO 19 and 20) should work the same way;
 the port of a USB-serial chip (CP2102, CH340, CH343) gives no USB JTAG.
 
-## What you need
+## Requirements
 
 - A board with an ESP32-S3, plugged in at the USB port of the chip. In the Device Manager it shows as
   "USB JTAG/serial debug unit" and as a COM port.
@@ -52,7 +52,7 @@ the files and the network of the board stay), and another WiFi package as well.
 With a breakpoint, F7 or F8 the debugger starts. When the console is there, it needs no reset either: Asmonite
 connects to the USB JTAG as it is, the console calls its host `dbg_host` as a program, and the core halts there; the
 debugger loads the program over JTAG and starts it from there. After the end of the program (also by `exit()` or an
-exception that the console catches) or Stop the console is there again; the next session begins after half a second.
+exception that the console catches) or Stop the console is active again; the next session begins after half a second.
 Without a console on the board, and for a program for the flash, the way over the boot ROM holds:
 
 Press F9 (run) or F7 (step into). The debugger resets the chip into the download mode of its boot ROM over the USB
@@ -143,7 +143,7 @@ to its end (a little over 14 MB on 16 MB) and the same packets for Asmonite. It 
 any terminal program on the COM port of the chip, the baud rate does not matter.
 
 The **Board Manager** (menu Board, see [board-manager.md](board-manager.md)) works with the S3 as with the ESP32; with several boards
-plugged in, you choose it in the list on the left:
+plugged in, it is chosen in the list on the left:
 
 - **Prepare Board** writes the console into the flash over the boot ROM (on the S3 at the address 0) and makes
   the file system when there is none. While no console answers, Asmonite does not know whether an S3 or a C3 is
@@ -156,7 +156,7 @@ plugged in, you choose it in the list on the left:
   same RAM over the data bus `0x3FC88000 .. 0x3FCCFFFF`; a program for F9 fits as it is. The console itself lies
   above it (code from `0x403C0000`, data from `0x3FCD8000`). With the WiFi the upper part of it belongs to the WiFi.
 - **Install WiFi** writes the WiFi package anew (seldom needed, see [The WiFi](#the-wifi)).
-- **When a program ends, the console is back**, as on the ESP32: `retw` (it says `Program ended (code n)`),
+- **When a program ends, the console is active again**, as on the ESP32: `retw` (it says `Program ended (code n)`),
   `exit(code)` by `callx8` to `0x403C0800`, an exception or a `break` (`Program stopped: …`), or **Ctrl+C** (the
   button Stop in the tab Serial; a packet over the USB port raises the NMI, also with the interrupts off). The program runs on
   its own stack (`0x3FCAFFE0`).
@@ -178,8 +178,8 @@ service (`wlan/wlansvc_s3.asm`) runs on **core 1** while a program or the consol
 core 0 only, the WiFi goes on.
 
 1. The **WiFi package** lies in the flash from `0x100000` to `0x1FFFFF`, as on the ESP32: the library, a head at
-   `0x1F0000`, behind it the parts of `wlan.rom` for the RAM and `wlansvc`. When you start a program with `wifi.c` (also
-   through `net.c`) with F9, Asmonite writes the package over the console if it is missing or does not match (about 300
+   `0x1F0000`, behind it the parts of `wlan.rom` for the RAM and `wlansvc`. When F9 starts a program with `wifi.c` (also
+   through `net.c`), Asmonite writes the package over the console if it is missing or does not match (about 300
    KB, about 8 seconds). Prepare Board puts it there as well, **Install WiFi** in the Board Manager does it by hand.
 2. A program in C with `#include "wifi.c"` (from `cBelle/lib/esp32s3/`) loads the service itself from the package, by
    `run` in the console as under the debugger. `examples/common/scan.c` shows the networks nearby. While the console

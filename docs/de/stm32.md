@@ -13,7 +13,7 @@ im Reiter Serial, über dieselbe Probe.
 Getestet mit einer Blue Pill mit einem originalen STM32F103C8 (Geräte-ID 0x410, 128 KB Flash) und der Raspberry Pi
 Debug Probe.
 
-## Was du brauchst
+## Voraussetzungen
 
 - Eine Blue Pill (oder ein anderes Board mit dem STM32F103).
 - Eine **Debug-Probe** mit CMSIS-DAP: die Raspberry Pi Debug Probe oder einen Pico mit der Firmware `debugprobe`. Die

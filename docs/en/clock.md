@@ -9,8 +9,8 @@ slower when it has little to do and should draw less current. The file `cpuclock
   silent and `millis()` no longer counts correctly.
 
 The clock stays after the program: the console keeps running at the clock a program leaves, and every program after
-it starts at that clock, until another program changes it or the board restarts. This is how you set the clock of the
-console; `info` in the console and the line **CPU clock** in the Board Manager show it. A program that needs a clock
+it starts at that clock, until another program changes it or the board restarts. This is how the clock of the console
+is set; `info` in the console and the line **CPU clock** in the Board Manager show it. A program that needs a clock
 only for a while notes the one it found at its start (`cpu_clock(0)`) and sets it again at the end. The console only
 refuses to keep clocks at which it could no longer be reached: on the ESP32 below 1 MHz (it goes back to 40 MHz), on
 the ESP32-S3 and the ESP32-C3 below 10 MHz (it goes back to 40 MHz), on the Pico and the Pico 2 the clocks from the
@@ -110,8 +110,8 @@ After a reset the console runs at 40 MHz, or at 160 MHz with the WiFi.
   right. Below 39 kHz the clocks are only as exact as that measurement.
 - **The console after the program:** it keeps any clock from 1 MHz up, also after Ctrl+C, a crash or the debugger;
   the library has already set the UART divider and the cycles per microsecond for it, so the terminal and `millis()`
-  keep working. If a program ends below 1 MHz, the console switches back to 40 MHz from the crystal. If you switch the
-  WiFi on with `wlan on` at a crystal clock, the WiFi service sets 160 MHz itself.
+  keep working. If a program ends below 1 MHz, the console switches back to 40 MHz from the crystal. If the WiFi is
+  switched on with `wlan on` at a crystal clock, the WiFi service sets 160 MHz itself.
 
 ### Measured
 
@@ -329,9 +329,9 @@ On the Pico, `khz * 50000` no longer fits into 32 bits from about 43 MHz up; abo
   mode (on the ESP32 light sleep or deep sleep, see `examples/esp32/bme280_sleep.c`) often saves more than a low
   clock.
 - **Dividers:** the clocks below 1 MHz come from a divider of at most 1024 (ESP32) or from a whole-number divider of
-  12 MHz (Pico). If you need a particular value, use the return value, not the value you asked for.
-- **A program called `cpuclock.c` in your own folder** hides the library: `#include` looks in the program's folder
-  first.
+  12 MHz (Pico). For a particular value, the return value counts, not the value asked for.
+- **A program called `cpuclock.c` in the program's own folder** hides the library: `#include` looks in the
+  program's folder first.
 - **Debugger:** changing the clock under the debugger has not been tested. On the ESP32 the debug monitor talks over
   the UART, so below 1 MHz it cannot answer at a breakpoint.
 

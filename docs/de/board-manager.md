@@ -1,26 +1,26 @@
 # Der Board Manager
 
-Der Board Manager ist die Zentrale für deine Boards. Hier bereitest du ein neues Board vor, legst Dateien und
-Programme darauf, stellst das WLAN und den Takt ein und siehst, was Asmonite über das Board weiß. Du öffnest ihn über
-**Board > Board Manager**. Steckst du ein Board zum ersten Mal ein, öffnet er sich von selbst.
+Der Board Manager (Menü **Board > Board Manager**) verwaltet die angesteckten Boards: Er bereitet ein neues Board vor,
+legt Dateien und Programme darauf, stellt das WLAN und den Takt ein und zeigt, was Asmonite über das Board weiß. Wird
+ein Board zum ersten Mal eingesteckt, öffnet er sich von selbst.
 
 Er arbeitet mit dem ESP32, dem ESP32-S3, dem ESP32-C3, dem ESP32-S31, dem Raspberry Pi Pico und dem Pico 2 (mit und
 ohne W), jeweils über das USB-Kabel des Boards. Bei jedem Board zeigt er nur, was mit ihm geht.
 
 ## Ein neues Board in drei Schritten
 
-1. **Einstecken.** Einen Pico oder Pico 2 steckst du beim ersten Mal mit gedrückter Taste **BOOTSEL** ein (ein neues,
-   leeres Board braucht sie nicht); Windows zeigt dann ein Laufwerk `RPI-RP2` oder `RP2350`. Ein ESP-Board steckst du
-   einfach ein.
+1. **Einstecken.** Ein Pico oder Pico 2 wird beim ersten Mal mit gedrückter Taste **BOOTSEL** eingesteckt (ein neues,
+   leeres Board braucht sie nicht); Windows zeigt dann ein Laufwerk `RPI-RP2` oder `RP2350`. Ein ESP-Board wird
+   einfach eingesteckt.
 2. **Prepare Board...** klicken. Asmonite schreibt seine Konsole in den Flash des Boards, legt ein Dateisystem an,
    wenn es noch keins gibt, und bringt bei einem ESP-Board das WLAN-Paket mit. Beim ESP32 dauert das etwa eine
-   halbe Minute. Kommt ein ESP32 nicht von selbst in seinen Download-Modus, bittet Asmonite dich, **BOOT** gedrückt zu
-   halten.
-3. **Fertig.** Der Board Manager zeigt jetzt die Dateien des Boards. Ab jetzt startet F9 deine Programme auf dem Board,
+   halbe Minute. Kommt ein ESP32 nicht von selbst in seinen Download-Modus, fordert Asmonite dazu auf, **BOOT**
+   gedrückt zu halten.
+3. **Fertig.** Der Board Manager zeigt jetzt die Dateien des Boards. Ab jetzt startet F9 die Programme auf dem Board,
    und der Debugger läuft über dasselbe Kabel.
 
-Die Konsole bleibt im Flash und ist nach jedem Reset wieder da. Bringt ein neueres Asmonite eine neuere Konsole mit,
-sagt es die Zeile *Console*; **Prepare Board...** schreibt sie dann neu, deine Dateien bleiben.
+Die Konsole bleibt im Flash und ist nach jedem Reset wieder aktiv. Bringt ein neueres Asmonite eine neuere Konsole
+mit, sagt es die Zeile *Console*; **Prepare Board...** schreibt sie dann neu, die Dateien bleiben.
 
 ## Das Fenster
 
@@ -33,8 +33,8 @@ sagt es die Zeile *Console*; **Prepare Board...** schreibt sie dann neu, deine D
 | unten | die Knöpfe für das Board |
 
 Beim Öffnen liest der Board Manager nur, was das Board nicht stört: was Windows über das USB-Gerät sagt und was die
-Konsole von Asmonite meldet. Ein laufendes Programm hält er nur an, wenn du etwas tust, wofür er die Konsole braucht;
-dann fragt er vorher.
+Konsole von Asmonite meldet. Ein laufendes Programm hält er nur an, wenn eine Aktion die Konsole braucht; dann fragt er
+vorher.
 
 ## Die Infozeilen
 
@@ -117,7 +117,7 @@ Arm-Programm: **Prepare Board...** bringt sie und die Arm-Kerne zurück.
 
 ## Wenn etwas nicht klappt
 
-| Was du siehst | Was hilft |
+| Anzeichen | Was hilft |
 |---|---|
 | „The Asmonite console does not respond“ | Ein Programm läuft, das Strg+C nicht anhält: **Reset**. Oder es ist keine Konsole im Flash: **Prepare Board...** |
 | „The flash is empty (no console)“ | **Prepare Board...** |

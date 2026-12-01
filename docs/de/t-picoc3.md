@@ -53,7 +53,7 @@ Die Beispiele in `examples/t-picoc3/`:
 Der RP2040 hat über USB keinen eigenen seriellen Port: Im USB-Boot ist sein USB-Anschluss das Laufwerk und PICOBOOT
 des Boot-ROMs, sonst nichts, und ein Programm bräuchte für einen COM-Port einen eigenen USB-Stack. Sein UART ist auf
 diesem Board mit dem ESP32-C3 verbunden, nicht mit dem USB-Anschluss. Was das Programm schreibt, erreicht den PC also
-nicht; zeige es auf dem Display an oder sieh es dir an einem Breakpoint im Speicherfenster an.
+nicht; es lässt sich auf dem Display anzeigen oder an einem Breakpoint im Speicherfenster ansehen.
 
 ## Die Seite des ESP32-C3
 

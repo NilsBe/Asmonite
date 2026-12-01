@@ -6,10 +6,10 @@ same texts.
 
 ## Opening it
 
-- **Asmonite:** press **F1** in the editor. The help appears in the column on the right, beside the
-  register list (tab **Help**). It shows what the line with the cursor needs. It changes only when you press
-  F1 again; **x** in its title bar closes it.
-- **Dismonite:** press **F1** on a row. The tab **Info** appears on the right. It follows the cursor
+- **Asmonite:** **F1** in the editor. The help appears in the column on the right, beside the
+  register list (tab **Help**). It shows what the line with the cursor needs. It changes only at the next
+  F1; **x** in its title bar closes it.
+- **Dismonite:** **F1** on a row. The tab **Info** appears on the right. It follows the cursor
   (*Help > Info follows the cursor* switches that off); **x** closes it.
 
 ## What it explains

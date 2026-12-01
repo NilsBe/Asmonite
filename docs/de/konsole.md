@@ -4,9 +4,9 @@ Die Konsole ist eine kleine Shell auf dem Board, kein Interpreter. Asmonite schr
 (**Prepare Board...** im Board Manager, siehe [board-manager.md](board-manager.md)). Ab dann meldet sich das Board an
 seinem seriellen Port mit einem Prompt `>`, wie ein kleiner Rechner: Es hat Dateien im Flash, startet Programme über
 ihren Namen, verbindet sich mit dem WLAN und antwortet im Netz. Die Konsole bleibt im Flash und ist nach jedem
-Programm und jedem Reset wieder da. Sie ist klein: beim ESP32 etwa 16 KB.
+Programm und jedem Reset wieder aktiv. Sie ist klein: beim ESP32 etwa 16 KB.
 
-Asmonite selbst arbeitet über sie: F9 bringt dein Programm über die Konsole ins RAM des Boards, der Debugger hält es
+Asmonite selbst arbeitet über sie: F9 bringt ein Programm über die Konsole ins RAM des Boards, der Debugger hält es
 dort an, und der Board Manager zeigt die Dateien und das WLAN, indem er die Konsole fragt.
 
 ## Eine Sitzung
@@ -55,16 +55,17 @@ aus C übersetzt (cBelle, der C-Compiler von Asmonite). `setclock 240` startet d
 
 ## Konsole oder REPL?
 
-MicroPython, CircuitPython oder Espruino bringen einen Interpreter auf das Board: An ihrem Prompt (dem REPL) tippst du
-Zeilen in Python oder JavaScript, und das Board führt sie sofort aus. Die Konsole von Asmonite ist dagegen eine Shell:
+MicroPython, CircuitPython oder Espruino bringen einen Interpreter auf das Board: An ihrem Prompt (dem REPL) werden
+Zeilen in Python oder JavaScript eingegeben, und das Board führt sie sofort aus. Die Konsole von Asmonite ist
+dagegen eine Shell:
 
 | | Ein REPL (MicroPython) | Die Konsole von Asmonite |
 |---|---|---|
-| Was du tippst | Zeilen einer Programmiersprache | Befehle mit Argumenten: `ls`, `run blink`, `wlan set` |
-| Was läuft | der Interpreter liest dein Programm, während es läuft | dein Programm, für den Chip übersetzt (C oder Assembler), mit dem vollen Tempo des Kerns |
+| Eingabe | Zeilen einer Programmiersprache | Befehle mit Argumenten: `ls`, `run blink`, `wlan set` |
+| Was läuft | der Interpreter liest das Programm, während es läuft | das Programm, für den Chip übersetzt (C oder Assembler), mit dem vollen Tempo des Kerns |
 | Dateien | meist über ein Werkzeug am PC (mpremote, Thonny) | `ls`, `cat`, `rm`, `df` auf dem Board; hoch- und herunterladen im Board Manager |
 | Programme | Skripte, die der Interpreter ausführt | Dateien, die neue Befehle sind: `name argumente` |
-| Platz auf dem Board | die Firmware mit dem Interpreter (einige hundert KB bis über 1 MB) | die Konsole, beim ESP32 etwa 16 KB; dein Programm kommt dazu |
+| Platz auf dem Board | die Firmware mit dem Interpreter (einige hundert KB bis über 1 MB) | die Konsole, beim ESP32 etwa 16 KB; das Programm kommt dazu |
 | Debuggen | `print` | Breakpoints, Schritte, Register und Variablen in Asmonite, über dasselbe USB-Kabel |
 
 ## Die Befehle
@@ -106,10 +107,10 @@ In den Flash schreibt ein Programm nur über Dateien. Es kann weder die Konsole 
 - **Sie antwortet im Netz:** auf Ping und auf `name.local` (mDNS), auf den meisten Boards auch, während ein Programm
   läuft (die Tabelle unten sagt, wo).
 - **Sie holt Programme zum Prompt zurück:** Endet ein Programm, mit `exit`, durch eine Ausnahme (die Konsole sagt, wo
-  und warum) oder mit Strg+C, ist die Konsole wieder da, mit ihren Dateien und ihrem WLAN.
+  und warum) oder mit Strg+C, ist die Konsole wieder aktiv, mit ihren Dateien und ihrem WLAN.
 - **Sie startet ein Programm nach dem Reset,** wenn `boot` eines nennt: für ein Board, das allein läuft.
 
-## Wie du sie erreichst
+## Zugang zur Konsole
 
 - **Der Reiter Serial** von Asmonite neben der Ausgabe: Er verbindet sich von selbst mit dem Board.
 - **Jedes Terminalprogramm** mit 115200 Baud (PuTTY, der serielle Monitor der Arduino IDE …).

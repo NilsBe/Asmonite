@@ -5,10 +5,11 @@ Deutsch | [English](README.md)
 **Die Multitarget-Programmierumgebung für Mikrocontroller, für Windows.** Drei Architekturen, viele Boards, ein
 Werkzeug. **Program. Upload. Run and test.**
 
-Du schreibst ein Programm in **C** oder in **Assembler** und drückst F9: Asmonite übersetzt es für das Board am
-USB-Kabel, startet es dort und hält am Breakpoint, Zeile für Zeile in deinem Quelltext. Dasselbe C-Programm läuft auf
-jedem Board. Das WLAN bringt die Konsole von Asmonite auf dem Board mit: Ping, DHCP, `name.local`, auch während dein
-Programm läuft. **Ohne ESP-IDF, ohne SDK, ohne OpenOCD, ohne Debug-Probe.**
+Asmonite übersetzt Programme in **C** oder **Assembler** für das Board am USB-Kabel und startet sie dort mit F9. Der
+Debugger arbeitet direkt auf dem Board: Breakpoints, Einzelschritt (Step into), Step over und Run to Cursor, im
+C-Quelltext wie im Assembler. Dasselbe C-Programm läuft auf jedem dieser Boards. Die Konsole von Asmonite auf dem
+Board stellt das WLAN bereit: Ping, DHCP, `name.local`, auch während ein Programm läuft.
+**Ohne ESP-IDF, ohne SDK, ohne OpenOCD, ohne Debug-Probe.**
 
 | Architektur | Boards |
 |---|---|
@@ -26,9 +27,9 @@ Kostenlos, eine kleine ZIP-Datei, nichts zu installieren. Aktuelle Version: **0.
 
 ## Auf dem Board
 
-- **Steck ein Board an: Asmonite erkennt es von selbst.** Der **Board Manager** (Menü Board) öffnet sich und sagt,
-  welches Board es ist; ein Klick auf **Prepare Board...** bringt die Konsole darauf. Den COM-Port und den Board-Typ
-  suchst du nicht heraus. Danach: die Dateien und Programme auf dem Board, das WLAN, der Takt, und bei jedem Board nur
+- **Ein angestecktes Board erkennt Asmonite von selbst.** Der **Board Manager** (Menü Board) öffnet sich und sagt,
+  welches Board es ist; ein Klick auf **Prepare Board...** bringt die Konsole darauf. COM-Port und Board-Typ findet
+  Asmonite selbst. Danach: die Dateien und Programme auf dem Board, das WLAN, der Takt, und bei jedem Board nur
   die Knöpfe, die zu ihm passen. Eine Konsole, die aktualisiert werden sollte, steht in Orange da.
   [docs/de/board-manager.md](docs/de/board-manager.md)
 - **C mit cBelle**, dem kleinen C-Compiler von Asmonite (`cbelle.exe` im ZIP): eine Teilmenge von C ohne Gleitkomma,
@@ -60,7 +61,7 @@ debuggt wird: [docs/de/boards.md](docs/de/boards.md).
 ```c
 #include "console.c"
 
-enum { LED_PIN = 2 };   // the LED of your board (ESP32 DevKit: 2, Pico: 25)
+enum { LED_PIN = 2 };   // the LED of the board (ESP32 DevKit: 2, Pico: 25)
 
 void wait_ms(int n) {
     int t = millis();
@@ -100,9 +101,9 @@ Angefangen hat das Werkzeug als Assembler für Windows, und das ist alles noch d
 - Welche Befehlsgruppen jede Architektur hat und welche noch fehlen:
   [docs/de/befehlssaetze.md](docs/de/befehlssaetze.md).
 - **Dismonite**, der Disassembler und Debugger ([dismonite.com](https://dismonite.com)): öffnet Windows- (PE: x86,
-  x64, ARM, ARM64), DOS- (MZ) und ARM-Linux-Programme (ELF), folgt dem Code ab dem Einsprung, lässt dich Code und Daten
-  markieren und kommentieren und **exportiert das Ergebnis als `.asm`**, das Asmonite wieder zu derselben Datei
-  zusammensetzt, Byte für Byte.
+  x64, ARM, ARM64), DOS- (MZ) und ARM-Linux-Programme (ELF), folgt dem Code ab dem Einsprung; Code und Daten
+  lassen sich markieren und kommentieren. Dismonite **exportiert das Ergebnis als `.asm`**, das Asmonite wieder zu
+  derselben Datei zusammensetzt, Byte für Byte.
 
 ![Der Editor von Asmonite](assets/editor.png)
 
@@ -130,6 +131,6 @@ Die Programme selbst liegen in der ZIP-Datei der Releases, nicht in diesem Repos
 
 ## Lizenz
 
-Frei nutzbar, privat und gewerblich; siehe [LICENSE.txt](LICENSE.txt). Deine eigenen Programme gehören dir.
+Frei nutzbar, privat und gewerblich; siehe [LICENSE.txt](LICENSE.txt). Eigene Programme gehören ihren Autoren.
 
 Copyright (c) 2026 Nils Belde

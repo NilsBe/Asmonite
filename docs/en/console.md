@@ -2,11 +2,11 @@
 
 The console is a small shell on the board, not an interpreter. Asmonite writes it into the flash of the board
 (**Prepare Board...** in the Board Manager, see [board-manager.md](board-manager.md)). From then on the board
-greets you with a prompt `>` on its serial port, as a small computer would: it keeps files in its flash, starts
-programs by their names, connects to the WiFi and answers in the network. It stays in the flash, and it is back
-after every program and every reset. It is small: about 16 KB on the ESP32.
+shows a prompt `>` on its serial port, as a small computer would: it keeps files in its flash, starts programs by
+their names, connects to the WiFi and answers in the network. It stays in the flash, and it is active again after
+every program and every reset. It is small: about 16 KB on the ESP32.
 
-Asmonite itself works through it: F9 loads your program into the RAM of the board through the console, the debugger
+Asmonite itself works through it: F9 loads a program into the RAM of the board through the console, the debugger
 stops it there, and the Board Manager shows the files and the WiFi by asking the console.
 
 ## A session
@@ -54,16 +54,16 @@ by Asmonite (cBelle, the C compiler of Asmonite). `setclock 240` starts the prog
 
 ## Console or REPL?
 
-MicroPython, CircuitPython or Espruino put an interpreter on the board: at their prompt (the REPL) you type lines of
-Python or JavaScript, and the board runs them at once. The console of Asmonite is a shell instead:
+MicroPython, CircuitPython or Espruino put an interpreter on the board: at their prompt (the REPL) lines of Python or
+JavaScript are typed in, and the board runs them at once. The console of Asmonite is a shell instead:
 
 | | A REPL (MicroPython) | The console of Asmonite |
 |---|---|---|
-| What you type | lines of a programming language | commands with arguments: `ls`, `run blink`, `wlan set` |
-| What runs | the interpreter reads your program while it runs | your program, compiled for the chip (C or assembly), at the full speed of the core |
+| Input | lines of a programming language | commands with arguments: `ls`, `run blink`, `wlan set` |
+| What runs | the interpreter reads the program while it runs | the program, compiled for the chip (C or assembly), at the full speed of the core |
 | Files | usually through a tool on the PC (mpremote, Thonny) | `ls`, `cat`, `rm`, `df` on the board; upload and download in the Board Manager |
 | Programs | scripts the interpreter runs | files that are new commands: `name arguments` |
-| Size on the board | the firmware with the interpreter (several hundred KB to more than 1 MB) | the console, about 16 KB on the ESP32; your program comes on top |
+| Size on the board | the firmware with the interpreter (several hundred KB to more than 1 MB) | the console, about 16 KB on the ESP32; the program comes on top |
 | Debugging | `print` | breakpoints, steps, registers and variables in Asmonite, over the same USB cable |
 
 ## The commands
@@ -106,10 +106,10 @@ A program writes into the flash only through files. It cannot damage the console
 - **It answers in the network:** to ping and to `name.local` (mDNS), on most boards also while a program runs (the
   table below says where).
 - **It brings programs back to the prompt:** when a program ends, by `exit`, by an exception (the console says where
-  and why) or by Ctrl+C, the console is there again, with its files and its WiFi.
+  and why) or by Ctrl+C, the console is active again, with its files and its WiFi.
 - **It starts a program after a reset** when `boot` names one, for a board that runs on its own.
 
-## How to reach it
+## Access to the console
 
 - **The tab Serial** of Asmonite, next to the output: it connects to the board by itself.
 - **Any terminal program** at 115200 baud (PuTTY, the serial monitor of the Arduino IDE ...).

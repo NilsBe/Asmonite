@@ -8,8 +8,8 @@ and speaks with Asmonite over the serial port. On top come a console with files 
 program in C connects to a network, gets an address by DHCP and speaks UDP and TCP, also while the debugger holds it
 at a breakpoint.
 
-> **New here?** Plug the board in, open **Board > Board Manager** and click **Prepare Board...**: then the
-> Asmonite console is on the board, and F9 runs your programs there. All about the Board Manager:
+> **First start:** Plug the board in, open **Board > Board Manager** and click **Prepare Board...**: then the
+> Asmonite console is on the board, and F9 runs programs there. All about the Board Manager:
 > [board-manager.md](board-manager.md).
 
 > **The examples of this page:** the examples in C are released ([examples/README.md](../../examples/README.md)). Those
@@ -19,7 +19,7 @@ at a breakpoint.
 Tested with an ESP32 DevKit V1 (ESP32-D0WD, a CP2102 as USB serial chip, 4 MB of flash, the blue LED at GPIO 2) and
 a board with an ESP32-WROVER (CH9102, 8 MB of flash).
 
-## What you need
+## Requirements
 
 - A board with an ESP32 and a USB serial chip: CP2102 or CP2104, CH340, CH9102, CH343 or an FTDI chip. In the Device
   Manager it shows as a COM port, for example "Silicon Labs CP210x USB to UART Bridge (COM14)". Windows brings the
@@ -41,7 +41,7 @@ each reset: "boot:0x3 (DOWNLOAD_BOOT …)" means download mode.
 On many boards that takes many attempts (on the DevKit V1 of the tests 2 to 125 resets, 1 to 7 seconds): the two
 lines change one after the other, and in between the chip may start before GPIO 0 is low. esptool counts on a
 capacitor at EN that keeps the chip in its reset for that moment; on some boards it is too small. If the board does
-not get there within 10 seconds, Asmonite asks you to **hold BOOT down**: then every reset goes into the download
+not get there within 10 seconds, Asmonite asks for **BOOT to be held down**: then every reset goes into the download
 mode. (A capacitor of about 10 µF between EN and GND fixes it for good.)
 
 Big transfers go at **921600 baud** instead of 115200: the flash over the boot ROM, a program of 16 KB or more under
@@ -69,7 +69,7 @@ board stay), the WiFi package too when the board has another one, and then start
 
 With a breakpoint, F7 or F8 the debugger starts. When the console is there, it goes over the console too: Asmonite
 loads the debug monitor into the RTC FAST memory over the console, the console calls the program as `run` does, and
-the monitor stops it at its entry. After the end of the program or Stop the console is there again ("Program ended
+the monitor stops it at its entry. After the end of the program or Stop the console is active again ("Program ended
 (code n)", "Program stopped by the debugger."), without a reset and without the BOOT button; the next session begins
 after half a second. Without a console on the board, and for Write to Flash and Run, the way over the boot ROM holds:
 
@@ -174,7 +174,7 @@ the input are off while the session lasts, the header says that the debugger has
 the tab is let go at the start of the session. The output window keeps the messages of the debugger.
 
 Without the debugger (a program from the flash after a reset) the tab **Serial** next to the output window is a small
-terminal: the characters as they come. What you type into the tab goes to the board key by key, as in PuTTY: Enter
+terminal: the characters as they come. What is typed into the tab goes to the board key by key, as in PuTTY: Enter
 as CR, Backspace as BS, Ctrl+V pastes the text of the clipboard; the console writes the characters back and takes
 one back with Backspace. For a program that writes nothing back the box **Line** in the header shows a line below,
 sent with Enter (with CR and LF). **Connect**
@@ -222,8 +222,8 @@ with it:
 - A program for F9 fits as it is: its code may take `0x40080000..0x40092FFF` (76 KB; a larger one up to `0x4009BFFF`,
   then without the WiFi), its data `0x3FFB0000..0x3FFCFFFF`; the console lies above them.
 
-**When a program ends, the console is back.** It calls the program with `callx8`, as the ROM calls a function, on
-the program's own stack (`sp` = `0x3FFC0000`, as under the debugger). A program that begins with `entry` ends in one
+**When a program ends, the console is active again.** It calls the program with `callx8`, as the ROM calls a function,
+on the program's own stack (`sp` = `0x3FFC0000`, as under the debugger). A program that begins with `entry` ends in one
 of three ways:
 
 - with `retw`: the console says `Program ended (code n)`, n is its `a2`. Programs in C end like this with the code
@@ -328,14 +328,14 @@ programs. **No ESP-IDF is needed for it.**
 
 **The WiFi package:** the library, the parts of `wlan.rom` for the RAM and `wlansvc` lie together in a fixed room of the
 flash, `0x100000` to `0x1FFFFF`, below the file system. At `0x1F0000` there is a head with a mark and, for each part,
-its place, length and CRC-32. **You do not have to do anything for it:** when you start a program that uses `wifi.c`
-(also through `net.c`) with F9, Asmonite checks the head on the board and writes the package over the console when it is
+its place, length and CRC-32. **Nothing has to be done for it:** when F9 starts a program that uses `wifi.c` (also
+through `net.c`), Asmonite checks the head on the board and writes the package over the console when it is
 missing or another one than the one of this version of Asmonite (about 370 KB, about 13 seconds); F9 replaces another
 package also for programs without the WiFi. Prepare Board puts it there as well, **Install WiFi** in the Board Manager
 does the same by hand. When the WiFi runs on the second core, the console switches it off first itself; it starts again
 at the next start of the console or with `wlan on`.
 
-**The network of the board:** type `wlan set` once in the tab Serial (or another terminal), then the name of your
+**The network of the board:** type `wlan set` once in the tab Serial (or another terminal), then the name of the
 network and its password (empty for an open network, else WPA2, 2.4 GHz). The console does not show the password (with **Line**
 the line below shows stars). The board keeps **not the password** but the key that WPA2 makes of it
 (PBKDF2-SHA1 of the password and the name, about 2.5 seconds), in two sectors of its own below the WiFi package.
@@ -373,9 +373,9 @@ a program without the network runs nobody answers to the name; ping to the addre
 `passwd` says whether one is set, `passwd clear` takes it away. As with the WiFi the board keeps not the password but
 12 bytes of a key made of it (PBKDF2-SHA1 with the MAC of the board as its salt), with the network and the name. When
 one is set, `telnetd` asks for it after the connection; checking it takes about two seconds, and after the third wrong
-password telnetd ends the connection. Without one telnetd lets everyone in and says so in its welcome. In programs of
-your own: `wifi_login_set()` and `wifi_login_check(password)` of `wifi.c`. telnet sends everything in clear
-text, the password too: it keeps the curious out of your own network, it is not for access from the internet.
+password telnetd ends the connection. Without one telnetd lets everyone in and says so in its welcome. Other programs
+use `wifi_login_set()` and `wifi_login_check(password)` of `wifi.c`. telnet sends everything in clear text, the
+password too: it keeps the curious out of a home network, it is not for access from the internet.
 
 **telnetd as autostart:** when telnetd does not find its network or gets no address, it says so and tries again every
 10 seconds. After a power cut the router often takes longer than the board; telnetd just waits. When the WiFi is lost
@@ -384,8 +384,8 @@ keeps no network (`wlan set`).
 
 **A program with WiFi:** open for example `examples/common/ntp.c` and press F9. The examples connect to the network of
 the board with `wifi_connect_saved()`, end with `wifi_done()` and return to the console: the connection of the console
-stays, the next example is in the network at once. The servers (`udpecho`, `webserver`, `telnetd`) run until you press
-Stop in the tab Serial (Ctrl+C). The program loads the service from the WiFi package itself at its first WiFi call
+stays, the next example is in the network at once. The servers (`udpecho`, `webserver`, `telnetd`) run until Stop in
+the tab Serial (Ctrl+C) ends them. The program loads the service from the WiFi package itself at its first WiFi call
 (`wifi.c`), with F9 as with `run ntp` in the console or as the autostart. A program that wants to name its network
 itself calls `wifi_connect(name, password)`.
 

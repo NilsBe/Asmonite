@@ -25,7 +25,7 @@ Jedes Board hier außer der Blue Pill braucht nur sein USB-Kabel: keine Debug-Pr
 
 **Board > Board Manager** zeigt die angesteckten Boards und bei jedem nur, was mit ihm geht: ein neues Board
 vorbereiten (**Prepare Board...**), seine Dateien und Programme, das WLAN, den Takt und die Knöpfe für das Board.
-Steckst du ein Board zum ersten Mal ein, öffnet er sich von selbst. Alles dazu steht in
+Wird ein Board zum ersten Mal eingesteckt, öffnet er sich von selbst. Alles dazu steht in
 **[board-manager.md](board-manager.md)**.
 
 ## Der Reiter Serial
@@ -46,15 +46,15 @@ von selbst, was das Programm schreibt:
 - **Der RP2040 des T-PicoC3:** keine (sein UART geht zum ESP32-C3 des Boards).
 
 **Ohne Debugger verbindet sich der Reiter von selbst** mit einem Board von Espressif (ein ESP32 hinter seinem
-USB-Seriell-Chip zuerst, sonst der USB-Anschluss eines ESP32-S3 oder ESP32-C3): beim Start von Asmonite und sobald du
-es einsteckst. Er hält den Port; der Board Manager, der Debugger und das Boot-ROM bekommen ihn, solange sie ihn brauchen,
-danach verbindet sich der Reiter wieder. **Disconnect** gibt den Port frei, etwa für ein anderes Terminal; dann bleibt
-der Reiter weg, bis du das Board abziehst oder Connect drückst. Meldet sich die Konsole von Asmonite nach einem Reset
-(„Asmonite console 7 for the ESP32 …“), zeigt der Kopf des Reiters den Chip, die Konsole und die Uhrzeit des Starts. Bis dahin zeigt er, was die
-USB-Angaben sagen („ESP32 at COM14 (Silicon Labs CP210x …)“, „ESP32-S3 or ESP32-C3 at COM21“: beide haben dieselbe
-USB-Kennung); um mehr zu erfahren, sendet der Reiter nichts, ein laufendes Programm bekäme es sonst als Eingabe.
-Ging eine Debug-Sitzung auf dem ESP32 über das Boot-ROM (ohne Konsole auf dem Board), setzt der Reiter das Board
-danach zurück; über die Konsole ist sie ohnehin wieder da. **Stop**
+USB-Seriell-Chip zuerst, sonst der USB-Anschluss eines ESP32-S3 oder ESP32-C3): beim Start von Asmonite und sobald es
+eingesteckt wird. Er hält den Port; der Board Manager, der Debugger und das Boot-ROM bekommen ihn, solange sie ihn
+brauchen, danach verbindet sich der Reiter wieder. **Disconnect** gibt den Port frei, etwa für ein anderes Terminal;
+dann bleibt der Reiter getrennt, bis das Board abgezogen oder Connect gedrückt wird. Meldet sich die Konsole von
+Asmonite nach einem Reset („Asmonite console 7 for the ESP32 …“), zeigt der Kopf des Reiters den Chip, die Konsole und
+die Uhrzeit des Starts. Bis dahin zeigt er, was die USB-Angaben sagen („ESP32 at COM14 (Silicon Labs CP210x …)“,
+„ESP32-S3 or ESP32-C3 at COM21“: beide haben dieselbe USB-Kennung); um mehr zu erfahren, sendet der Reiter nichts, ein
+laufendes Programm bekäme es sonst als Eingabe. Ging eine Debug-Sitzung auf dem ESP32 über das Boot-ROM (ohne Konsole
+auf dem Board), setzt der Reiter das Board danach zurück; über die Konsole ist sie ohnehin wieder aktiv. **Stop**
 schickt Ctrl+C: Die Konsole beendet das Programm, das sie gestartet hat.
 
 **F9 über die Konsole (ESP32, ESP32-S3):** Ist der Reiter mit dem Board des Programms verbunden (`target "esp32"` bzw.

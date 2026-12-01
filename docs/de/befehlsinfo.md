@@ -7,8 +7,8 @@ denselben Texten.
 ## Öffnen
 
 - **Asmonite:** **F1** im Editor. Die Hilfe erscheint in der Spalte rechts, neben der Registerliste (Reiter
-  **Help**). Sie zeigt, was die Zeile mit dem Cursor braucht. Sie ändert sich nur, wenn du wieder F1
-  drückst; **x** in ihrer Titelzeile schließt sie.
+  **Help**). Sie zeigt, was die Zeile mit dem Cursor braucht. Sie ändert sich erst beim nächsten F1;
+  **x** in ihrer Titelzeile schließt sie.
 - **Dismonite:** **F1** auf einer Zeile. Rechts erscheint der Reiter **Info**. Er folgt dem Cursor
   (*Help > Info follows the cursor* schaltet das ab); **x** schließt ihn.
 

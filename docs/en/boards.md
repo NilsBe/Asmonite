@@ -24,8 +24,8 @@ Every board here but the Blue Pill needs nothing but its USB cable: no debug pro
 ## The Board Manager
 
 **Board > Board Manager** shows the boards plugged in and, for each, only what works with it: preparing a new
-board (**Prepare Board...**), its files and programs, the WiFi, the clock and the buttons for the board. When you
-plug in a board for the first time, it opens by itself. All about it: **[board-manager.md](board-manager.md)**.
+board (**Prepare Board...**), its files and programs, the WiFi, the clock and the buttons for the board. When a
+board is plugged in for the first time, it opens by itself. All about it: **[board-manager.md](board-manager.md)**.
 
 ## The tab Serial
 
@@ -45,15 +45,15 @@ the program writes by itself:
 - **The RP2040 of the T-PicoC3:** none (its UART goes to the ESP32-C3 of the board).
 
 **Without the debugger the tab connects by itself** to a board of Espressif (an ESP32 behind its USB serial chip
-first, else the USB port of an ESP32-S3 or ESP32-C3): when Asmonite starts and as soon as you plug the board in. It
+first, else the USB port of an ESP32-S3 or ESP32-C3): when Asmonite starts and as soon as the board is plugged in. It
 holds the port; the Board Manager, the debugger and the boot ROM get it while they need it, then the tab connects again.
-**Disconnect** lets the port go, for another terminal say; then the tab stays off until you unplug the board or press
-Connect. When the console of Asmonite says hello after a reset ("Asmonite console 7 for the ESP32 …"), the header of
-the tab shows the chip, the console and the time of the start. Until then it shows what the USB tells ("ESP32 at
-COM14 (Silicon Labs CP210x …)", "ESP32-S3 or ESP32-C3 at COM21": both have the same USB id); the tab sends nothing to
-find out more, a program that runs would take it as its input. When a debug session on the ESP32 went over the boot
-ROM (no console on the board), the tab resets the board afterwards; over the console it is there anyway. **Stop**
-sends Ctrl+C: the console ends the program it started.
+**Disconnect** lets the port go, for another terminal say; then the tab stays off until the board is unplugged or
+Connect is pressed. When the console of Asmonite says hello after a reset ("Asmonite console 7 for the ESP32 …"),
+the header of the tab shows the chip, the console and the time of the start. Until then it shows what the USB tells
+("ESP32 at COM14 (Silicon Labs CP210x …)", "ESP32-S3 or ESP32-C3 at COM21": both have the same USB id); the tab sends
+nothing to find out more, a program that runs would take it as its input. When a debug session on the ESP32 went over
+the boot ROM (no console on the board), the tab resets the board afterwards; over the console it is active again anyway.
+**Stop** sends Ctrl+C: the console ends the program it started.
 
 **F9 over the console (ESP32, ESP32-S3):** when the tab is connected to the board of the program (`target "esp32"` or
 `.target esp32`, `esp32s3` for the S3) and the program has no breakpoint, F9 puts it into the RAM over the console and

@@ -12,7 +12,7 @@ pause, the registers, the memory. What the program sends on USART1 shows in the 
 Tested with a Blue Pill with an original STM32F103C8 (device id 0x410, 128 KB of flash) and the Raspberry Pi Debug
 Probe.
 
-## What you need
+## Requirements
 
 - A Blue Pill (or another board with the STM32F103).
 - A **debug probe** with CMSIS-DAP: the Raspberry Pi Debug Probe, or a Pico with the `debugprobe` firmware. The

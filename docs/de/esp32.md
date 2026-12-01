@@ -8,8 +8,8 @@ läuft neben dem Programm und spricht über den seriellen Port mit Asmonite. Daz
 Flash und das **WLAN**: Ein Programm in C verbindet sich mit einem Netz, holt eine Adresse per DHCP und spricht
 UDP und TCP, auch während der Debugger es an einem Breakpoint anhält.
 
-> **Neu hier?** Board einstecken, **Board > Board Manager** öffnen und **Prepare Board...** klicken: Dann
-> ist die Konsole von Asmonite auf dem Board, und F9 startet deine Programme dort. Alles über den Board Manager:
+> **Erster Start:** Board einstecken, **Board > Board Manager** öffnen und **Prepare Board...** klicken: Dann
+> ist die Konsole von Asmonite auf dem Board, und F9 startet Programme dort. Alles über den Board Manager:
 > [board-manager.md](board-manager.md).
 
 > **Die Beispiele dieser Seite:** Die Beispiele in C sind freigegeben
@@ -20,7 +20,7 @@ UDP und TCP, auch während der Debugger es an einem Breakpoint anhält.
 Getestet mit einem ESP32 DevKit V1 (ESP32-D0WD, ein CP2102 als USB-Seriell-Chip, 4 MB Flash, die blaue LED an GPIO 2)
 und einem Board mit ESP32-WROVER (CH9102, 8 MB Flash).
 
-## Was du brauchst
+## Voraussetzungen
 
 - Ein Board mit ESP32 und USB-Seriell-Chip: CP2102 oder CP2104, CH340, CH9102, CH343 oder ein FTDI-Chip. Im
   Geräte-Manager erscheint es als COM-Port, zum Beispiel „Silicon Labs CP210x USB to UART Bridge (COM14)“. Den Treiber
@@ -42,8 +42,9 @@ Reset die erste Zeile des Boot-ROMs: „boot:0x3 (DOWNLOAD_BOOT …)“ heißt D
 Auf vielen Boards braucht das viele Versuche (beim DevKit V1 des Tests 2 bis 125 Resets, 1 bis 7 Sekunden): Die
 beiden Leitungen wechseln nacheinander, und dazwischen kann der Chip starten, bevor GPIO 0 low ist.
 esptool verlässt sich auf einen Kondensator an EN, der den Chip diesen Moment lang im Reset hält; auf manchen Boards ist
-er zu klein. Kommt das Board nicht innerhalb von 10 Sekunden dorthin, bittet Asmonite, **BOOT gedrückt zu halten**:
-Dann geht jeder Reset in den Download-Modus. (Ein Kondensator von etwa 10 µF zwischen EN und GND behebt es dauerhaft.)
+er zu klein. Kommt das Board nicht innerhalb von 10 Sekunden dorthin, fordert Asmonite dazu auf, **BOOT gedrückt zu
+halten**: Dann geht jeder Reset in den Download-Modus. (Ein Kondensator von etwa 10 µF zwischen EN und GND behebt es
+dauerhaft.)
 
 Große Übertragungen laufen mit **921600 Baud** statt 115200: der Flash über das Boot-ROM, ein Programm ab 16 KB unter
 dem Debugger, Dateien ab 16 KB im Board Manager. Asmonite schaltet die Rate um, prüft sie mit einem kurzen
@@ -70,9 +71,10 @@ Netz des Boards bleiben), ebenso das WLAN-Paket, wenn das Board ein anderes hat,
 
 Mit einem Breakpoint, mit F7 oder F8 startet der Debugger. Ist die Konsole da, geht auch er über sie: Asmonite lädt den
 Debug-Monitor über die Konsole in den RTC-FAST-Speicher, die Konsole ruft das Programm auf wie bei `run`, und der
-Monitor hält es am Einstieg an. Nach dem Ende des Programms oder nach Stop ist die Konsole wieder da („Program ended
-(code n)“, „Program stopped by the debugger.“), ohne Reset und ohne BOOT-Taste; die nächste Sitzung beginnt nach einer
-halben Sekunde. Ohne Konsole auf dem Board, und bei Write to Flash and Run, gilt der Weg über das Boot-ROM:
+Monitor hält es am Einstieg an. Nach dem Ende des Programms oder nach Stop ist die Konsole wieder aktiv
+(„Program ended (code n)“, „Program stopped by the debugger.“), ohne Reset und ohne BOOT-Taste; die nächste Sitzung
+beginnt nach einer halben Sekunde. Ohne Konsole auf dem Board, und bei Write to Flash and Run, gilt der Weg über das
+Boot-ROM:
 
 F9 (ausführen) oder F7 (Einzelschritt) setzt den Chip in den Download-Modus, das Boot-ROM lädt den Debug-Monitor von
 Asmonite in den RTC-FAST-Speicher und startet ihn, und der Monitor lädt das Programm bei `.imagebase` und startet es bei
@@ -178,10 +180,11 @@ Debugger den Port hat; ein Port, der im Reiter verbunden war, wird beim Start de
 Ausgabefenster behält die Meldungen des Debuggers.
 
 Ohne Debugger (ein Programm aus dem Flash nach einem Reset) ist der Reiter **Serial** neben dem Ausgabefenster ein
-kleines Terminal: die Zeichen, wie sie kommen. Was du in den Reiter tippst, geht Taste für Taste an das Board, wie in
-PuTTY: Enter als CR, die Rücktaste als BS, Ctrl+V fügt den Text der Zwischenablage ein; die Konsole schreibt die
-Zeichen zurück und nimmt mit der Rücktaste eines zurück. Für ein Programm, das nichts zurückschreibt, blendet der
-Haken **Line** in der Kopfzeile eine Zeile darunter ein, die mit Enter gesendet wird (mit CR und LF). **Connect** öffnet einen Port mit dem Port und der Baudrate aus der Kopfzeile, **Disconnect** gibt ihn für
+kleines Terminal: die Zeichen, wie sie kommen. Was in den Reiter getippt wird, geht Taste für Taste an das Board,
+wie in PuTTY: Enter als CR, die Rücktaste als BS, Ctrl+V fügt den Text der Zwischenablage ein; die Konsole schreibt
+die Zeichen zurück und nimmt mit der Rücktaste eines zurück. Für ein Programm, das nichts zurückschreibt, blendet
+der Haken **Line** in der Kopfzeile eine Zeile darunter ein, die mit Enter gesendet wird (mit CR und LF). **Connect**
+öffnet einen Port mit dem Port und der Baudrate aus der Kopfzeile, **Disconnect** gibt ihn für
 ein anderes Terminal frei (PuTTY …); **Reset** (nur bei den USB-Seriell-Chips der ESP32-Boards) setzt den Chip
 über RTS zurück, ohne den Port zu schließen, so erscheinen die ersten Zeilen des Boot-ROMs und des Programms im Flash.
 Das Terminal von Asmonite lässt die Leitungen DTR und RTS aus: Manche Terminalprogramme schalten sie beim Öffnen des
@@ -228,7 +231,7 @@ arbeitet mit ihr:
 - Ein Programm für F9 passt unverändert: Sein Code darf `0x40080000..0x40092FFF` belegen (76 KB; ein größeres bis
   `0x4009BFFF`, dann ohne WLAN), seine Daten `0x3FFB0000..0x3FFCFFFF`; die Konsole liegt darüber.
 
-**Wenn ein Programm endet, ist die Konsole wieder da.** Sie ruft es mit `callx8` auf, wie das ROM eine Funktion
+**Wenn ein Programm endet, ist die Konsole wieder aktiv.** Sie ruft es mit `callx8` auf, wie das ROM eine Funktion
 aufruft, auf seinem eigenen Stack (`sp` = `0x3FFC0000`, wie unter dem Debugger). Ein Programm, das mit `entry` beginnt,
 endet auf drei Arten:
 
@@ -338,7 +341,7 @@ und Programmen einfache Funktionen anbietet. **ESP-IDF braucht es dafür nicht.*
 
 **Das WLAN-Paket:** Die Bibliothek, die Teile von `wlan.rom` für das RAM und `wlansvc` liegen zusammen in einem festen
 Bereich des Flash, `0x100000` bis `0x1FFFFF`, unterhalb des Dateisystems. Bei `0x1F0000` steht ein Kopf mit einer
-Kennung und je Teil Ort, Länge und CRC-32. **Du musst dafür nichts tun:** Startest du mit F9 ein Programm, das `wifi.c`
+Kennung und je Teil Ort, Länge und CRC-32. **Dafür ist nichts zu tun:** Startet F9 ein Programm, das `wifi.c`
 benutzt (auch über `net.c`), prüft Asmonite den Kopf auf dem Board und schreibt das Paket über die Konsole, wenn es
 fehlt oder ein anderes ist als das dieser Version von Asmonite (rund 370 KB, etwa 13 Sekunden); ein anderes Paket
 ersetzt F9 auch bei Programmen ohne WLAN. Prepare Board legt es gleich mit an, **Install WiFi** im Board Manager tut
@@ -346,7 +349,7 @@ dasselbe von Hand. Läuft das WLAN gerade auf dem zweiten Kern, schaltet die Kon
 nächsten Start der Konsole oder mit `wlan on` wieder.
 
 **Das Netz des Boards:** Einmal im Reiter Serial (oder in einem anderen Terminal) `wlan set` eingeben, dann den Namen
-deines WLAN und sein Passwort (leer für ein offenes Netz, sonst WPA2, 2,4 GHz). Die Konsole zeigt das Passwort nicht
+des WLAN und sein Passwort (leer für ein offenes Netz, sonst WPA2, 2,4 GHz). Die Konsole zeigt das Passwort nicht
 an (mit **Line** zeigt die Zeile darunter Sterne). Gespeichert wird **nicht das Passwort**, sondern der Schlüssel,
 den WPA2 daraus macht (PBKDF2-SHA1 aus Passwort und Name, etwa 2,5 Sekunden), in zwei eigenen Sektoren unterhalb des
 WLAN-Pakets. Wer den Flash ausliest, kommt damit in dieses eine Netz, erfährt aber nicht das Passwort. `wlan` zeigt
@@ -397,7 +400,7 @@ Adresse. Es endet nur, wenn das Board kein Netz kennt (`wlan set`).
 **Ein Programm mit WLAN:** zum Beispiel `examples/common/ntp.c` öffnen und F9 drücken. Die Beispiele verbinden sich mit
 `wifi_connect_saved()` mit dem Netz des Boards, enden mit `wifi_done()` und kehren zur Konsole zurück: Die Verbindung
 der Konsole bleibt, das nächste Beispiel ist sofort im Netz. Die Server (`udpecho`, `webserver`, `telnetd`) laufen, bis
-du im Reiter Serial auf Stop drückst (Ctrl+C). Das Programm lädt den Dienst beim ersten WLAN-Aufruf selbst aus dem
+Stop im Reiter Serial sie beendet (Ctrl+C). Das Programm lädt den Dienst beim ersten WLAN-Aufruf selbst aus dem
 WLAN-Paket (`wifi.c`), mit F9 genauso wie mit `run ntp` in der Konsole oder als Autostart. Ein Programm, das sein Netz
 selbst nennen will, ruft `wifi_connect(name, passwort)` auf.
 

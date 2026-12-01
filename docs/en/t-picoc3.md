@@ -52,8 +52,8 @@ The examples in `examples/t-picoc3/`:
 
 The RP2040 has no serial port of its own over USB: in the USB boot its USB port is the drive and PICOBOOT of the
 boot ROM, nothing more, and a program would need a USB stack of its own for a COM port. Its UART is wired to the
-ESP32-C3 on this board, not to the USB port. So nothing the program writes reaches the PC; show it on the display
-instead, or look at it in the memory window at a breakpoint.
+ESP32-C3 on this board, not to the USB port. So nothing the program writes reaches the PC; it can be shown on the
+display instead, or looked at in the memory window at a breakpoint.
 
 ## The ESP32-C3 side
 

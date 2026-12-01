@@ -10,11 +10,11 @@ and an ESP32-C3 on one board, see [t-picoc3.md](t-picoc3.md)).
 The usual way for the Pico is the console of Asmonite over the same cable, with pause ([riscv-pico2.md](riscv-pico2.md)).
 The USB boot is the way for an RP2040 without the console, such as the one of the LilyGO T-PicoC3.
 
-## What you need
+## Requirements
 
 - A board with the RP2040 and a USB cable that carries data.
-- The board in its **USB boot**: hold **BOOT** (or BOOTSEL), then plug the board in, or press **RUN** (reset) while
-  you hold BOOT; then let BOOT go. Windows shows the drive `RPI-RP2`.
+- The board in its **USB boot**: hold **BOOT** (or BOOTSEL), then plug the board in, or press **RUN** (reset) with
+  BOOT still held; then let BOOT go. Windows shows the drive `RPI-RP2`.
 - Windows 10 or 11.
 
 ## Setting up once
@@ -60,8 +60,8 @@ The program returned: r0 = 42 (0x2A), r1 = 0 (0x0)
 and the board is ready for the next F9, still in its USB boot.
 
 **No pause.** The program runs while the boot ROM waits for it: a running program cannot be paused, and Stop lets it
-run on. Set a breakpoint before the program runs into a loop. A program that never stops runs until RUN (or until the
-board is unplugged); then put it into the USB boot again.
+run on. So a breakpoint has to be set before the program runs into a loop. A program that never stops runs until RUN
+(or until the board is unplugged); after that the board has to go into the USB boot again.
 
 **A fault** (a load from an address without memory, an unaligned access, an undefined instruction) stops the program
 at the instruction: "a HardFault at ...". A `bkpt` in the program stops there too.
@@ -82,7 +82,7 @@ back. A step puts a `bkpt` at every address the instruction can go to (the next 
 
 The examples of the Pico 1 in `examples/pico` that run in the RAM run this way too; a program that ends in a loop
 (`blink_ram.asm`) can only be stopped by a breakpoint or by RUN. `examples/t-picoc3/display_ram.asm` fills the display
-of the LilyGO T-PicoC3 (step through its setup of the SPI with F7).
+of the LilyGO T-PicoC3 (F7 steps through its setup of the SPI).
 
 ## No serial output
 

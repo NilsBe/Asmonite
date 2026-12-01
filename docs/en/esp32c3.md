@@ -4,8 +4,8 @@ The ESP32-C3 from Espressif has one RISC-V core (RV32IMC, 160 MHz) and a USB por
 debugger at the same time. Asmonite uses both: it debugs a program in the RAM of the chip and writes it into the
 flash, **with one USB cable, without a debug probe, without OpenOCD and without ESP-IDF**.
 
-> **New here?** Plug the board in, open **Board > Board Manager** and click **Prepare Board...**: then the
-> Asmonite console is on the board, and F9 runs your programs there. All about the Board Manager:
+> **First start:** Plug the board in, open **Board > Board Manager** and click **Prepare Board...**: then the
+> Asmonite console is on the board, and F9 runs programs there. All about the Board Manager:
 > [board-manager.md](board-manager.md).
 
 > **The examples of this page:** the examples in C are released ([examples/README.md](../../examples/README.md)). Those
@@ -17,7 +17,7 @@ LEDs at GPIO 12 and 13) and with a board with two USB-C ports and an RGB LED WS2
 chip, the other one to UART0 over a CH340). Other boards whose USB port goes straight to the chip (GPIO 18 and 19) should work the same way;
 boards with a USB-serial chip of their own (CP2102, CH340, CH343) give no USB JTAG.
 
-## What you need
+## Requirements
 
 - A board with an ESP32-C3 whose USB port is the one of the chip. In the Device Manager it shows as
   "USB JTAG/serial debug unit" and as a COM port.
@@ -42,7 +42,7 @@ _start:
     ...
 ```
 
-Press F9 (run) or F7 (step into). The debugger resets the chip and halts it at once, before the firmware in the flash
+With F9 (run) or F7 (step into) the debugger resets the chip and halts it at once, before the firmware in the flash
 starts, loads the program to `0x40380000` and stops at `_start`. Then: steps (F7, F8), breakpoints (F5, the core has
 hardware breakpoints for them), registers `x0` .. `x31` and `pc`, memory. After a reset (the RESET button) the firmware
 of the flash runs again.
@@ -62,8 +62,9 @@ written into the RAM of the code until the next reset. Halted before the firmwar
 F9 or F7 now write the program into the flash at address 0, as an image of the boot ROM: the boot ROM loads it into
 the RAM at `0x40380000` at every start. The writing goes over the **serial port** of the chip (the COM port of the
 board), with the protocol of its boot ROM; no terminal program (PuTTY or similar) may have that port open at that
-moment (the tab Serial of Asmonite lets it go by itself). Then the debugger lets the boot ROM start the program and stops at `_start`, so you see the program exactly as
-it starts without the debugger. It also starts by itself after every reset.
+moment (the tab Serial of Asmonite lets it go by itself). Then the debugger lets the boot ROM start the program and
+stops at `_start`, so the program shows exactly as it starts without the debugger. It also starts by itself after
+every reset.
 
 This replaces the firmware that was in the flash before (on the LuatOS board: LuatOS; it can be downloaded again
 from the maker).

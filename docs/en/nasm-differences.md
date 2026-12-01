@@ -90,7 +90,7 @@ there; these are **missing**, among others:
 - the whole **x87 FPU** (`fld`, `fstp`, `fadd`, …), **MMX/SSE** (`movaps`, …)
 - `cmovcc`, `bswap`, `cmpxchg`, `xadd`, `shld`, `cpuid`, `rdtsc`, `pause`
 - `lgdt`, `lidt`, `lmsw`, `lar`, `lsl`, `bound` and other system instructions
-- `int3` (use `int 3`)
+- `int3` (`int 3` instead)
 
 The current list of instructions the disassembler writes that cannot be assembled yet is in
 `src/tests/instr_known.txt` (179 families).

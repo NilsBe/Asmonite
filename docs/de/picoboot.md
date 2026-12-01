@@ -12,11 +12,11 @@ Der übliche Weg für den Pico ist die Konsole von Asmonite über dasselbe Kabel
 ([riscv-pico2.md](riscv-pico2.md)). Der USB-Boot ist der Weg für einen RP2040 ohne die Konsole, etwa den des LilyGO
 T-PicoC3.
 
-## Was du brauchst
+## Voraussetzungen
 
 - Ein Board mit dem RP2040 und ein USB-Kabel, das Daten überträgt.
 - Das Board in seinem **USB-Boot**: **BOOT** (oder BOOTSEL) gedrückt halten, dann das Board einstecken oder **RUN**
-  (Reset) drücken, während du BOOT hältst; dann BOOT loslassen. Windows zeigt das Laufwerk `RPI-RP2`.
+  (Reset) drücken, BOOT dabei weiter halten; dann BOOT loslassen. Windows zeigt das Laufwerk `RPI-RP2`.
 - Windows 10 oder 11.
 
 ## Einmal einrichten
@@ -66,8 +66,9 @@ The program returned: r0 = 42 (0x2A), r1 = 0 (0x0)
 und das Board ist bereit für das nächste F9, weiter in seinem USB-Boot.
 
 **Keine Pause.** Das Programm läuft, während das Boot-ROM auf es wartet: Ein laufendes Programm lässt sich nicht
-anhalten, und Stop lässt es weiterlaufen. Setz einen Breakpoint, bevor das Programm in eine Schleife läuft. Ein
-Programm, das nie anhält, läuft bis RUN (oder bis das Board abgesteckt wird); dann bring es wieder in den USB-Boot.
+anhalten, und Stop lässt es weiterlaufen. Ein Breakpoint muss also gesetzt sein, bevor das Programm in eine Schleife
+läuft. Ein Programm, das nie anhält, läuft bis RUN (oder bis das Board abgesteckt wird); danach muss das Board wieder
+in den USB-Boot.
 
 **Ein Fehler** (ein Lesen von einer Adresse ohne Speicher, ein nicht ausgerichteter Zugriff, ein unbekannter Befehl)
 hält das Programm am Befehl an: „a HardFault at ...“. Auch ein `bkpt` im Programm hält dort an.
@@ -89,7 +90,7 @@ dort. Ein Schritt setzt ein `bkpt` an jede Adresse, zu der der Befehl gehen kann
 
 Die Beispiele des Pico 1 in `examples/pico`, die im RAM laufen, gehen auch so; ein Programm, das in einer Schleife
 endet (`blink_ram.asm`), hält nur an einem Breakpoint oder mit RUN an. `examples/t-picoc3/display_ram.asm` füllt das
-Display des LilyGO T-PicoC3 (geh mit F7 durch das Einrichten des SPI).
+Display des LilyGO T-PicoC3 (mit F7 lässt sich das Einrichten des SPI Schritt für Schritt verfolgen).
 
 ## Keine serielle Ausgabe
 

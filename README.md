@@ -5,9 +5,10 @@
 **The multitarget microcontroller programming environment for Windows.** Three architectures, many boards, one
 tool. **Program. Upload. Run and test.**
 
-You write a program in **C** or in **assembly** and press F9: Asmonite builds it for the board on the USB cable,
-starts it there and stops at the breakpoint, line by line in your source. The same C program runs on every board.
-The console of Asmonite on the board brings the WiFi: ping, DHCP, `name.local`, also while your program runs.
+Asmonite builds programs in **C** or **assembly** for the board on the USB cable and starts them there with F9. The
+debugger works right on the board: breakpoints, single step (step into), step over and run to cursor, in the C
+source as well as in assembly. The same C program runs on each of these boards. The Asmonite console on the board
+provides the WiFi: ping, DHCP, `name.local`, even while a program is running.
 **Without ESP-IDF, without an SDK, without OpenOCD, without a debug probe.**
 
 | Architecture | Boards |
@@ -26,10 +27,11 @@ Free, one small ZIP, nothing to install. Current version: **0.18.0** | Website:
 
 ## On the board
 
-- **Plug in a board: Asmonite recognises it by itself.** The **Board Manager** (menu Board) opens and tells you
-  which board it is; one click on **Prepare Board...** puts the console on it. No COM port to look up, no board type
-  to pick. After that: the files and programs on the board, the WiFi, the clock, and for each board only the buttons
-  that fit it. A console that needs an update shows in orange. [docs/en/board-manager.md](docs/en/board-manager.md)
+- **Asmonite recognises a board as soon as it is plugged in.** The **Board Manager** (menu Board) opens and shows
+  which board it is; one click on **Prepare Board...** puts the console on it. Asmonite finds the COM port and the
+  board type by itself. After that: the files and programs on the board, the WiFi, the clock, and for each board only
+  the buttons that fit it. A console that needs an update shows in orange.
+  [docs/en/board-manager.md](docs/en/board-manager.md)
 - **C with cBelle**, the small C compiler of Asmonite (`cbelle.exe` in the ZIP): a subset of C without
   floating point, compiled in milliseconds. One program for every board: without a line `#pragma target` Asmonite
   compiles for the board of the tab Serial. The language: [asmonite.com/en/c.html](https://asmonite.com/en/c.html)
@@ -59,7 +61,7 @@ debugged how: [docs/en/boards.md](docs/en/boards.md).
 ```c
 #include "console.c"
 
-enum { LED_PIN = 2 };   // the LED of your board (ESP32 DevKit: 2, Pico: 25)
+enum { LED_PIN = 2 };   // the LED of the board (ESP32 DevKit: 2, Pico: 25)
 
 void wait_ms(int n) {
     int t = millis();
@@ -99,9 +101,9 @@ The tool began as an assembler for Windows, and all of that is still there:
 - Which groups of instructions each architecture has and which are still missing:
   [docs/en/instruction-sets.md](docs/en/instruction-sets.md).
 - **Dismonite**, the disassembler and debugger ([dismonite.com](https://dismonite.com)): opens Windows (PE: x86,
-  x64, ARM, ARM64), DOS (MZ) and ARM Linux (ELF) programs, follows the code from the entry point, lets you mark code
-  and data and add comments, and **exports the result as `.asm`** that Asmonite assembles back to the same file, byte
-  for byte.
+  x64, ARM, ARM64), DOS (MZ) and ARM Linux (ELF) programs, follows the code from the entry point; code and data can
+  be marked and commented. Dismonite **exports the result as `.asm`** that Asmonite assembles back to the same file,
+  byte for byte.
 
 ![The Asmonite editor](assets/editor.png)
 
@@ -112,7 +114,7 @@ Unpack it anywhere and start `Asmonite.exe` or `Dismonite.exe`; there is nothing
 The ZIP file has a SHA-256 sum next to it.
 
 Small unsigned programs are sometimes flagged by virus scanners because of their heuristics.
-The sums let you check that the file is the one that was published.
+The sums show whether the file is the one that was published.
 
 ## What is in this repository
 
@@ -129,6 +131,7 @@ The programs themselves are in the release ZIP, not in this repository.
 
 ## License
 
-Free to use, privately and commercially; see [LICENSE.txt](LICENSE.txt). Your own programs belong to you.
+Free to use, privately and commercially; see [LICENSE.txt](LICENSE.txt).
+Programs written with it belong to their authors.
 
 Copyright (c) 2026 Nils Belde

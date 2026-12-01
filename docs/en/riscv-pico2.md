@@ -1,19 +1,18 @@
 # The Raspberry Pi Pico and Pico 2 with Asmonite
 
-How to write a program in Arm assembler or in C, run it on a Raspberry Pi Pico or Pico 2 and look at it while
-it runs. All you need is the USB cable of the board: Asmonite puts its console onto the board once, then it loads
-your programs over that cable, runs them and lets you step through them. The instruction reference is the F1 help
-of Asmonite.
+How a program in Arm assembler or in C runs on a Raspberry Pi Pico or Pico 2 and can be followed while it runs.
+The only requirement is the USB cable of the board: Asmonite puts its console onto the board once, then it loads the
+programs over that cable, runs them and steps through them. The instruction reference is the F1 help of Asmonite.
 
-> **New here?** Plug the board in (a Pico the first time with its BOOTSEL button held), open **Board > Board Manager** and click **Prepare Board...**: then the
-> Asmonite console is on the board, and F9 runs your programs there. All about the Board Manager:
+> **First start:** Plug the board in (a Pico the first time with its BOOTSEL button held), open **Board > Board Manager** and click **Prepare Board...**: then the
+> Asmonite console is on the board, and F9 runs the programs there. All about the Board Manager:
 > [board-manager.md](board-manager.md).
 
 > **The examples of this page:** the examples in C are released ([examples/README.md](../../examples/README.md)). Those
 > in assembly (`examples/<board>/…`) are being gone through again and come into the folder `examples/` one by one; until
 > then they are not in the ZIP and not in the public repository.
 
-## What you need
+## Requirements
 
 - a **Raspberry Pi Pico**, **Pico W**, **Pico 2** or **Pico 2 W**
 - its **USB cable** (one that carries data, not a charging cable only)
@@ -21,8 +20,8 @@ of Asmonite.
 
 ## The first start: the console onto the board
 
-1. Hold the **BOOTSEL** button of the board while you plug it in (a new, empty board needs no button). Windows shows
-   a drive, `RPI-RP2` or `RP2350`.
+1. Plug the board in with its **BOOTSEL** button held (a new, empty board needs no button). Windows shows a drive,
+   `RPI-RP2` or `RP2350`.
 2. **Board > Board Manager**: the board is on the left, in its USB boot. Click **Prepare Board...**: Asmonite
    copies its console as a UF2 file onto the drive, the boot ROM writes it into the flash and starts it.
 3. The Board Manager now shows "Pico (USB console)" or "Pico 2 (USB console)" with its files. The console is a COM
@@ -30,7 +29,7 @@ of Asmonite.
    also two of the same kind at one PC.
 
 From now on everything goes over this cable: files, programs, the debugger. The console stays in the flash and is
-there again after every reset. A newer Asmonite brings a newer console: the line *Console* of the Board Manager says
+active again after every reset. A newer Asmonite brings a newer console: the line *Console* of the Board Manager says
 so, and **Prepare Board...** writes it without the button (Asmonite sets the port to 1200 baud, the console restarts
 the chip into its USB boot, as the boards of Arduino do, then the UF2 file); the files stay.
 
@@ -57,16 +56,16 @@ _start:
   to the cursor, **F5** sets or removes a breakpoint, **F9** runs on, *Debug > Pause* stops a running program,
   **Ctrl+F2** (Stop) ends it. The output window says "over the debug monitor of its console".
 - The right-hand side shows `r0` to `r12`, `sp`, `lr`, `pc`, `xpsr` and its flags `N Z C V`; a double click changes
-  a value. The stack shows the words from `sp`; where a value points into your program, the note names the label and
-  the line (so you see saved return addresses). The memory view has a switch **Bytes / Code**: *Code* lists the
-  instructions from the address (`pc` is the default), with `=>` at the next one and your labels.
+  a value. The stack shows the words from `sp`; where a value points into the program, the note names the label and
+  the line (so saved return addresses stand out). The memory view has a switch **Bytes / Code**: *Code* lists the
+  instructions from the address (`pc` is the default), with `=>` at the next one and the labels of the program.
 - The program runs as the console starts it: on a stack of its own, with the text of its arguments in `r0`. `bx lr`
   (or `pop {..., pc}`) at the end goes back to the console: "Program ended (code n)", `n` is `r0`. A fault in the
   program (a read where nothing is) and Ctrl+C end it too; the console says how and goes on.
 
 `examples/pico2/instructions_arm.asm` (Pico 2) and `examples/pico/instructions_arm.asm` (Pico) are made for this: the
-important instructions one after the other, each with a comment on what it does and which value comes out. Open one,
-press F7 and keep pressing it.
+important instructions one after the other, each with a comment on what it does and which value comes out. Opened in
+Asmonite, each F7 goes one instruction further.
 
 How it works: on the Pico 2 the Cortex-M33 sends the breakpoints of its FPB (7 for Asmonite) and the single steps
 into its exception DebugMonitor, which runs below the priority of the USB interrupt: the connection stays open while
@@ -116,8 +115,8 @@ For the RISC-V cores see [A program in the flash](#a-program-in-the-flash-and-th
 | SIO (fast GPIO, spinlocks) | `0xD0000000` |
 
 Peripherals are registers at fixed addresses, read and written with `ldr` and `str`; their addresses are in the data
-sheet of the chip. Each register also answers at three more addresses: +`0x1000` flips the bits you write (xor),
-+`0x2000` sets them, +`0x3000` clears them, so you need no read-modify-write. After a reset the **pads are isolated**
+sheet of the chip. Each register also answers at three more addresses: +`0x1000` flips the bits written (xor),
++`0x2000` sets them, +`0x3000` clears them, so no read-modify-write is needed. After a reset the **pads are isolated**
 on the RP2350: a program that drives a pin clears the bit `ISO` of its pad register first.
 
 ## Programs for the console
@@ -152,7 +151,7 @@ switches the chip off, `wlan` tells whether it runs, `wlan scan` lists the netwo
 (WPA2 with AES). The console keeps the name and the key of WPA2 made of the password (PBKDF2, about 2 s), not the
 password, in the last two sectors of the flash, behind the files; `wlan on` starts the chip and joins the network
 again (also after a reset), `wlan clear` forgets it. The Board Manager does the same from its context menu, with the
-networks your PC sees and the password from Windows.
+networks the PC sees and the password from Windows.
 
 After a join the console gets an address by DHCP and renews it at half the lease; `wlan` shows the address, the mask,
 the router and the DNS server. When the board keeps a network, the console joins it by itself after its start, once
@@ -167,10 +166,10 @@ network of `wlan set`. The examples in `examples/common/` (`scan`, `ping`, `dns`
 
 ## A program in the flash, and the RISC-V cores
 
-The console runs programs in the RAM. A program of your own in the flash (`.imagebase 0x10000000`), and a program for
+The console runs programs in the RAM. A separate program in the flash (`.imagebase 0x10000000`), and a program for
 the RISC-V cores of the Pico 2 (`.arch riscv32`), go onto the board as a **UF2 file**: **Project > Save as UF2 file
-(Raspberry Pi Pico)...** writes it, then hold BOOTSEL while you plug the board in and drag the file onto the drive that
-appears. The board restarts with the program. Such a program takes the place of the console in the flash (the files
+(Raspberry Pi Pico)...** writes it; plugged in with BOOTSEL held, the board shows a drive, and the file is dragged
+onto it. The board restarts with the program. Such a program takes the place of the console in the flash (the files
 stay); to have the console back, BOOTSEL and **Prepare Board...** again.
 
 The boot ROM starts a program from the flash only when it can tell what it is:
@@ -201,15 +200,15 @@ The boot ROM starts a program from the flash only when it can tell what it is:
   An Arm program in the flash starts with the **vector table** of the Cortex-M (the stack pointer and the start address
   +1 for Thumb code), behind it the IMAGE_DEF block with `0x1021`.
 - **Pico:** its first 256 bytes are a small program that sets up the flash chip (boot2), with its CRC-32 at the end.
-  **`.boot2`** puts the block of the Pico SDK there; `.boot2 file.bin` takes one of your own (252 bytes: the CRC is
+  **`.boot2`** puts the block of the Pico SDK there; `.boot2 file.bin` takes the one in that file (252 bytes: the CRC is
   added; 256 bytes: it is checked). The vector table follows at `0x10000100`.
 
 Debugging a program in the flash, or one on the RISC-V cores, does not go over the USB cable yet; to step through
-RISC-V code, take the ESP32-C3 or the ESP32-S31 (`examples/esp32c3/instructions_riscv.asm`).
+RISC-V code, the ESP32-C3 and the ESP32-S31 serve (`examples/esp32c3/instructions_riscv.asm`).
 
 ## RISC-V in ten minutes
 
-If you know x86 or ARM, these are the differences that matter:
+Compared with x86 and ARM, these are the differences that matter:
 
 | | x86 | ARM | RISC-V |
 |---|---|---|---|
@@ -223,14 +222,14 @@ If you know x86 or ARM, these are the differences that matter:
 | Instruction length | 1 to 15 bytes | 2 or 4 | 4 (2 for the short forms) |
 
 The F1 help of Asmonite has the topics `riscv`, `registers`, `pseudo` (the short names of the assembler: `li`, `mv`,
-`j`, `ret` ...), `encoding` and `compressed`; read them with the cursor on any line of a `.arch riscv32` source. With
+`j`, `ret` ...), `encoding` and `compressed`; they appear with the cursor on any line of a `.arch riscv32` source. With
 `.option rvc` the assembler writes the 2-byte forms where they fit (about a fifth less code; the Hazard3 cores have
 C).
 
 ## When it does not work
 
 - *No Pico 2 with the Asmonite console is connected over USB* (or Pico): the board is not plugged in, or it has no
-  console yet: hold BOOTSEL while you plug it in, then **Prepare Board...** in the Board Manager.
+  console yet: plug it in with BOOTSEL held, then **Prepare Board...** in the Board Manager.
 - *This program is for the Pico, but the board ... is a Pico 2* (or the other way round): change `.target` (C:
   the line `#pragma target`, or remove it and choose the board under Project > Target).
 - *This program is for the flash*: over USB Asmonite debugs programs in the RAM; give it `.imagebase 0x20000000`, or
