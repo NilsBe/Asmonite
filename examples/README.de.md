@@ -28,7 +28,8 @@ die Konsole des Boards, die Argumente nach dem Namen: `ping 192.168.1.20`, nicht
 
 ## Das Netz, von unten nach oben
 
-Für die Boards mit WLAN. Außer `scan` brauchen sie ein Netz: einmal `wlan set` in der Konsole.
+Für die Boards mit WLAN. Außer `scan` brauchen sie ein Netz: einmal `wlan set` in der Konsole. Unter Windows (Ziel
+Windows) nehmen sie das Netz des PCs, `scan` seinen WLAN-Adapter.
 
 - `common/scan.c`: **WLAN-Netze in der Nähe.** Signal, Kanal, Schutz, BSSID und Name jedes Netzes, das das Board
   hört; ein Scan hört nur zu und braucht kein Netz.
@@ -156,6 +157,9 @@ gehen Schritt für Schritt).
 - `windows_arm/hello_arm32.asm`: **Hello, World auf Windows on ARM.** „Hello, World!“ für Windows on ARM (Thumb-2,
   PE, Machine ARMNT); Dismonite debuggt es auf einem Windows-on-ARM-Rechner (der Debug-Server `asmodbg`, siehe die
   README der ZIP-Datei).
+- `windows_arm/hello_arm64.asm`: **Hello, World auf Windows on ARM, 64 Bit.** „Hello, World!“ für Windows on ARM in
+  64 Bit (ARM64, PE32+, `printf` aus `msvcrt.dll`); Dismonite debuggt es auf einem Windows-on-ARM-Rechner (der
+  Debug-Server `asmodbg64`, siehe die README der ZIP-Datei).
 - `dos/hello_exe.asm`: **Eine DOS-.EXE von Hand.** „Hello, World!“ als DOS-Programm (.EXE): der Kopf der Datei von
   Hand geschrieben und erklärt, und was eine .EXE von einer .COM unterscheidet; F9 startet es in QEMU mit FreeDOS
   (vorher einmal `qemu\run_freedos.bat`).

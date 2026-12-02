@@ -1,4 +1,5 @@
-// TCP in C for the WiFi of every board, for include "tcp.c" (it includes net.c): one
+// TCP in C for the WiFi of every board (lib\<board>\tcp.c includes this file; a program includes "tcp.c", Windows
+// has its own one in lib\windows, so tls.c gets the TCP of its target): it includes net.c; one
 // connection at a time, as a client or as a server; one segment in flight (it waits for its ACK before the next
 // one; again after 300 ms, 600 ms ... up to 7 times), received data in a buffer of TCP_RBUF bytes (the window).
 //

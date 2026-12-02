@@ -671,3 +671,8 @@ int wifi_dhcp_by_service() {
 int wifi_addresses(char *wl_p) {
     return 0;
 }
+
+// a port for UDP packets of others (udp_listen of net.c): the board sees every packet anyway; 0
+int wifi_udp_listen(int wl_port) {
+    return 0;
+}

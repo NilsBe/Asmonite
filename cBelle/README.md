@@ -10,7 +10,8 @@ für Windows x86) und folgt demselben Prinzip:
 
 - eine einzige Quelldatei (`cbelle.c`, derzeit rund 2600 Zeilen),
 - geschrieben in der Sprache, die er übersetzt, also selbstübersetzend,
-- direkte Ausgabe einer Windows-Konsolen-EXE für x86 mit 32 Bit (PE), ohne Assembler und ohne Linker,
+- direkte Ausgabe einer Windows-Konsolen-EXE für x86 mit 32 Bit (PE), ohne Assembler und ohne Linker; ebenso für
+  Windows on ARM64 (`--target windows-arm64`, PE32+) und die Programme der Boards,
 - auf Wunsch eine Map für den Asmonite-Debugger (`--map`).
 
 Aufruf: `cbelle <file.c> [<file.exe>] [--map <file.map>]`
@@ -30,18 +31,20 @@ Exit-Codes: 0 = ok, 1 = Übersetzungsfehler, 2 = Aufruf- oder Dateifehler, 3 = k
 | `errors\*.c`, `errors\run.ps1` | Fehlerhafte Programme mit ihrer erwarteten Meldung; `check.cmd` prüft sie. |
 | `imports.c`, `imports.out` | Funktionen aus msvcrt.dll (`cdecl`, `...`), user32.dll und kernel32.dll; nur Windows. |
 | `includes.c`, `inc\` | `#include` neben der Datei, verschachtelt und über `-I inc\lib`; `check.cmd` prüft Ausgabe und Map. |
-| `dbg\` | Der Test im Debugger von Asmonite (`dbg\c.bat` baut ihn mit Delphi 7). |
-| `lib\console.c`, `lib\console_text.c` | Die Konsolenfunktionen auf Windows, mit den Namen von aBelle (`print`, `println`, `print_int`, `put_char`, `get_char`, `millis`, `file_read`, `args`, `exit` usw.). Ein Programm holt sie mit `#include "console.c"`; Asmonite gibt `-I cBelle\lib` mit. |
+| `dbg\` | Der Test im Debugger von Asmonite (`dbg\c.bat` baut ihn mit Delphi 7): `cbelledbg` für x86, `cbelledbg64` für ARM64 (übersetzt `demo.c` mit `--target windows-arm64` und debuggt es über `asmodbg64` auf dem Rechner `winarm`, per ssh). |
+| `lib\console.c`, `lib\console_text.c` | Die Konsolenfunktionen auf Windows, mit den Namen von aBelle (`print`, `println`, `print_int`, `put_char`, `get_char`, `millis`, `file_read`, `args`, `exit` usw.). Ein Programm holt sie mit `#include "console.c"`; Asmonite gibt `-I cBelle\lib\windows -I cBelle\lib` mit. Ein PC hat keine Pins: `gpio_write` zeigt den Zustand als Zeile. |
+| `lib\windows\wifi.c`, `tcp.c` | Das Netz des PCs mit den Funktionen der Boards, damit die Netzbeispiele aus `examples\common` auch auf Windows laufen. `net.c` bleibt dasselbe: `wifi.c` nimmt seine Ethernet-Rahmen auseinander und lässt Windows tun, was sie wollen (ARP über die ARP-Tabelle von Windows, ohne zu warten; Ping über `IcmpSendEcho`, UDP über Sockets; ein Programm ohne Administratorrechte darf keine Rahmen senden). Die Adressen nimmt `dhcp_run` von Windows, `tcp.c` nimmt das TCP von Windows. `wifi_scan` fragt den WLAN-Adapter des PCs (`wlanapi.dll`), `wifi_pings` den Zähler der Pings, die Windows selbst beantwortet. Ein Server (`udp_listen`, `tcp_listen`) braucht auf dem PC sein Ja in der Firewall; Pings von anderen Geräten lässt die Firewall nur mit ihrer Regel „Datei- und Druckerfreigabe (Echoanforderung – ICMPv4 eingehend)“ herein. Dieselben Dateien gelten für ARM64 (`--target windows-arm64`): `wifi.c` sieht im Kopf der eigenen EXE, ob sie für ARM64 ist, und rechnet dann mit den Zeigern von Windows zu 8 Bytes (`wl_w64`). |
 | `board_test.c`, `board_test.out` | Dasselbe Programm auf Windows und auf dem Pico (`--target pico -I lib\pico -I lib`): jede Zeile prüft einen Teil des Back-Ends; `check.cmd` vergleicht die Ausgabe von Windows und übersetzt es für den Pico und den Pico 2. |
 | `lib\pico\console.c` | Die Funktionen der Konsole des Pico an ihren Adressen (`#pragma at`), `gpio_output`, `gpio_write`; `console_text.c` teilen sich beide. |
 | `abelle2c.py` | Übersetzt ein Programm von aBelle nach C (`python abelle2c.py datei.abel datei.c -I <ordner>`): Die Rangfolge der Operatoren von aBelle wird die von C (mit Klammern), Locals bekommen ihre Deklaration, `for` rechnet sein Ende einmal. Mit ihm sind die Bibliotheken, Beispiele und Tests unten entstanden. Seit 2026-11-28 sind die C-Dateien die Quellen (ihre Kommentare ohne aBelle, von Hand überarbeitet); `--all` übersetzt sie darum nicht mehr neu. |
-| `lib\net.c`, `tcp.c`, `tls.c`, `tls_core.c`, `sha256.c`, `chacha20.c`, `x25519.c`; `lib\pico\wifi.c`, `cpuclock.c` | Die Bibliotheken für die Boards: das WLAN, IP (ARP, DHCP, DNS, UDP, Ping, mDNS), TCP, TLS 1.3 mit SHA-256, ChaCha20-Poly1305 und X25519; der Takt des Kerns. |
+| `lib\net.c`, `tcp_frames.c`, `tls.c`, `tls_core.c`, `sha256.c`, `chacha20.c`, `x25519.c`; `lib\pico\wifi.c`, `tcp.c`, `cpuclock.c` | Die Bibliotheken für die Boards: das WLAN, IP (ARP, DHCP, DNS, UDP, Ping, mDNS), TCP, TLS 1.3 mit SHA-256, ChaCha20-Poly1305 und X25519; der Takt des Kerns. `tcp.c` jedes Boards holt `tcp_frames.c` (TCP über die Rahmen des WLANs); so findet `tls.c` mit `#include "tcp.c"` das TCP seines Ziels, auf Windows das von `lib\windows`. |
 | `lib\pico2\console.c`, `wifi.c`, `cpuclock.c` | Die Bibliotheken des Pico 2: Der Code ist der des Pico, aber seine Konsole hat ihre Funktionen ab 0x20079E00 (der Pico: ab 0x20039E00), und die Register der Pins des RP2350 liegen anders. Ein Programm für den Pico 2 braucht darum `-I lib\pico2`. |
 | `lib\esp32\console.c`, `wifi.c`, `cpuclock.c` | Die Bibliotheken des ESP32: die Funktionen der Konsole an ihren Adressen (`#pragma at`, ab 0x4009C800), die Pins, das WLAN. |
-| `..\examples\` | Die Beispiele in C liegen bei denen von Asmonite: `common\` für alle sechs Boards, ein Ordner je Board (`esp32\`, `pico\`, ...), `windows_intel\` für Windows; `check.cmd` übersetzt die in `common\` für jedes Board, die anderen für ihr Board. |
+| `..\examples\` | Die Beispiele in C liegen bei denen von Asmonite: `common\` für alle sechs Boards, ein Ordner je Board (`esp32\`, `pico\`, ...), `windows_intel\` für Windows; `check.cmd` übersetzt die in `common\` für jedes Board und für Windows (`-I lib\windows -I lib`; `hello`, `args` und `runs` laufen dabei und vergleichen ihre Ausgabe mit ihren Zeilen `// expect-output:`), die anderen für ihr Board. |
 | `tests\*_test.c` | Die Tests der Bibliotheken von aBelle (SHA-256, ChaCha20, X25519, TLS); `check.cmd` lässt sie auf Windows laufen, die letzte Zeile der Ausgabe muss die ihrer Zeile `// output:` sein. |
 | `pico_emu.py` | Ein Programm für den Pico ohne Board: im Thumb-Emulator von `abelle\tests\thumbemu.py`, die Funktionen der Konsole in Python. `check.cmd` lässt `board_test` darin laufen (wenn es Python gibt). |
 | `esp32_emu.py` | Dasselbe für den ESP32: im Xtensa-Emulator von `abelle\tests\xtemu.py`. |
+| `a64_emu.py` | Ein Programm für Windows on ARM64 ohne einen solchen Rechner: die EXE (PE32+) in einem Emulator der A64-Befehle, die cbelle schreibt; die Funktionen der DLLs (Konsole, Dateien im aktuellen Ordner, Heap, Kommandozeile, Zeit, `printf`, `sprintf`, `strlen`, `CharUpperA`) in Python. `check.cmd` lässt darin `test.c`, `imports.c`, `unsigned.c`, `struct_test.c`, `board_test.c`, `console_test.c` und die Windows-Beispiele mit `// expect-output:` laufen, `check.sh` `test.c` (gleiche Ausgabe wie gcc). |
 | `unsigned.c`, `unsigned.out` | `unsigned *`, `unsigned`-Arrays, ein Zeiger mit einer Adresse; `check.cmd` vergleicht die Ausgabe (clang gibt dieselbe). |
 | `console_test.c`, `console_test.out` | Prüft die Konsolenfunktionen; `check.cmd` vergleicht die Ausgabe. |
 | `run_examples.ps1` | Übersetzt die Beispiele in `..\examples` (für Windows aus `windows_intel\`: `hello.c`, `factorials.c`, ...) und die Tests; ein Windows-Beispiel läuft, seine Ausgabe muss die seiner Zeilen `// expect-output:` sein. `check.cmd` ruft es auf. |
@@ -70,30 +73,46 @@ Maschinencode als Hex-Text mit dem Befehl als Kommentar, Konstantenfamilien mit 
 
 Die verbindliche Beschreibung steht im Kopfkommentar von `cbelle.c`. Kurzfassung:
 
-- **Typen:** `int`, `unsigned`, `char *`, `int *`, `unsigned *`; `void` für Funktionen ohne Wert.
+- **Typen:** `int`, `unsigned`, `char *`, `int *`, `unsigned *`, `struct name *`; `void` für Funktionen ohne Wert.
 - **Oberste Ebene:** `enum { A = 1, B };`, `int x = 5;`, `char *p;`, `int a[10];`, `unsigned u[4];`,
   `char text[80];`, ein Zeiger mit einer Adresse (`unsigned *sio = (unsigned *)0xD0000000;`, die Register eines
   Boards), Funktionen.
+- **`struct`:** `struct node { int value; struct node *next; int counts[3]; char name[8]; };` auf oberster Ebene.
+  Ein Feld ist `int`, `unsigned` oder ein Zeiger (auch auf die eigene `struct`) oder ein Array aus `int`, `unsigned`
+  oder `char`; jedes Feld belegt ganze 4-Byte-Wörter, wie C sie auf 32 Bit auch anordnet. Variablen (`struct node g;`)
+  und Arrays (`struct node nodes[10];`) nur auf oberster Ebene, sonst ein Zeiger (`struct node *p`, auch als
+  Parameter und Rückgabewert). Zugriff `g.value`, `nodes[i].name[j]`, `p->next->value`, `p[i].value`; links vom `=`
+  ebenso. `&g`, `&nodes[i]`, `&p->value`, `&text[i]` liefern die Adresse; `sizeof(struct node)` ist eine Konstante.
+  Die Register eines Boards lassen sich als `struct` beschreiben: `struct uart *u = (struct uart *)0x60000000;`.
 - **Funktionen:** müssen über ihrer Verwendung deklariert sein. Eine deklarierte Funktion ohne Rumpf in der Datei
   wird aus einer DLL importiert: aus kernel32.dll (stdcall), oder aus der DLL der letzten Zeile
   `#pragma import <datei> [cdecl]` darüber. `cdecl` (msvcrt.dll): Der Aufrufer räumt die Argumente ab; nur dort
   gibt es `...` (`int printf(char *format, ...);`). Ein C-Compiler ignoriert das unbekannte `#pragma`.
+- **Windows on ARM64:** `--target windows-arm64` (oder `#pragma target windows-arm64`) schreibt eine EXE für ARM64
+  (PE32+). `int` und Zeiger bleiben 32 Bit: Die EXE sagt Windows nicht, dass sie Adressen über 2 GB verträgt, darum
+  liegen Programm, Stack und Heap darunter. Die Argumente einer DLL-Funktion kommen in x0 .. x7 (ab dem neunten auf
+  den Stack), mit Vorzeichen auf 64 Bit erweitert. Ein Wert auf dem Stack belegt 16 Bytes (sp bleibt ein Vielfaches
+  von 16). Die Map nennt die Plätze relativ zum Anfang der EXE, weil Windows sie an eine beliebige Stelle legt.
 - **Boards:** `#pragma target pico` (oder `pico2`, `windows-x86`; ebenso `--target`) nennt das System. Ein Board
   hat keine DLLs: `#pragma at <adresse>` über der Deklaration einer Funktion ohne Rumpf legt sie an diese Adresse
   (die Funktionen der Konsole: `#pragma at 0x20039E20` / `void put_char(int c);`).
 - **Anweisungen:** Block, `if`/`else`, `while`, `for`, `break`, `continue`, `return`, lokale Deklaration mit oder
-  ohne Anfangswert, Zuweisung (`=`, `+=` usw., `++`, `--`) an Variable oder Element `p[i]`, Aufruf.
-- **Ausdrücke:** `|| && | ^ & == != < <= > >= << >> + - * / %`, unär `- ~ !`, Casts `(int)`, `(unsigned)`,
-  `(char *)`, `(int *)`, `(unsigned *)`, Aufruf, Index, Zahlen (dezimal, hex), `'c'`, `"text"`. Strings
+  ohne Anfangswert, Zuweisung (`=`, `+=` usw., `++`, `--`) an Variable, Element `p[i]` oder Feld `p->f`, Aufruf.
+- **Ausdrücke:** `|| && | ^ & == != < <= > >= << >> + - * / %`, unär `- ~ ! &`, Casts `(int)`, `(unsigned)`,
+  `(char *)`, `(int *)`, `(unsigned *)`, `(struct name *)`, Aufruf, Index, Feld (`.`, `->`), `sizeof(typ)`, Zahlen
+  (dezimal, hex), `'c'`, `"text"`. Strings
   hintereinander sind ein String wie in C (`"abc"` `"def"`, auch über Zeilen und mit Kommentaren dazwischen); ein `\`
   am Zeilenende im String wird abgelehnt (C würde die Zeilen verbinden).
-- **Nicht enthalten:** Präprozessor (außer `#include` und `#pragma import`, `target`, `at`), `struct`, `typedef`, `switch`, `goto`, `do`, `?:`, Komma-Operator, `sizeof`,
-  Gleitkomma, `&x` und `*p`, lokale Arrays, initialisierte Arrays, mehrere Deklaratoren in einer Deklaration,
-  Zuweisung als Ausdruck.
+- **Nicht enthalten:** Präprozessor (außer `#include` und `#pragma import`, `target`, `at`), `typedef`, `switch`,
+  `goto`, `do`, `?:`, Komma-Operator, `sizeof` eines Ausdrucks, Gleitkomma, `*p`, `&` einer Variablen, lokale
+  Arrays und `struct`-Variablen, eine `struct` als Wert (kopieren, übergeben, zurückgeben), ein Feld aus einem
+  `char`, initialisierte Arrays, mehrere Deklaratoren in einer Deklaration, Zuweisung als Ausdruck.
 - **Strenger als C:**
   - `int` und `unsigned` mischen sich nur mit Cast.
   - Ein Local darf keinen Namen der obersten Ebene und keinen eines noch lebenden Locals tragen.
-  - `int *` und `unsigned *` erlauben nur den Index, keine Zeigerarithmetik. `char *` erlaubt `p + n`, `p - n`, `p - q`.
+  - `int *`, `unsigned *` und `struct name *` erlauben nur den Index, keine Zeigerarithmetik. `char *` erlaubt
+    `p + n`, `p - n`, `p - q`.
+  - Eine `struct` steht über ihrer Verwendung (ein Feld darf auf die eigene `struct` zeigen).
   - Dezimalzahlen über 2147483647 und Zahlen mit führender 0 (oktal) werden abgelehnt.
   - Hex-Zahlen ab `0x80000000` haben wie in C den Typ `unsigned`.
 
@@ -105,8 +124,8 @@ Die Abschnitte in der Reihenfolge der Datei (jeder beginnt mit `// ---------- na
 |---|---|
 | Windows | Prototypen der kernel32-Funktionen, Konstanten |
 | text | Hilfen für Texte und Zahlen |
-| output | Konsole, `fail`, `file_error`, Speicher der Tabellen (`grow_bytes`, `ensure_room_byte`, `ensure_room_int`) |
-| tokens | Token-Tabellen, Meldungsaufbau (`msg_…`), Fehlerfunktionen (`err_…`) |
+| output | Konsole, `fail`, `file_error`, Speicher der Tabellen (`grow_bytes`, `ensure_room…`) |
+| tokens | Token (`toks`), die `struct` des Programms (`sdefs`, `fdefs`), Meldungen (`msg_…`, `err_…`) |
 | command line | Argumente, Quelldatei lesen |
 | lexer | Quelltext zu Tokens |
 | symbols | Erster Durchlauf: oberste Ebene in die Symboltabelle; Konstantenausdrücke |
@@ -121,11 +140,14 @@ Die Abschnitte in der Reihenfolge der Datei (jeder beginnt mit `// ---------- na
 
 Entwurfsentscheidungen, die man kennen muss:
 
-- **Wachsende Tabellen ohne Kapazitätsvariable.** `ensure_room_int(p, n)` und `ensure_room_byte(p, n)` vergrößern genau dann
-  auf `2n + 1`, wenn `n` 0 oder eine Zweierpotenz ist. Voraussetzung: Eine Tabelle wächst immer nur um ein Element.
-  Zurücksetzen der Länge (auf 0 oder einen früheren Wert) ist erlaubt.
-- **Parallele Tabellen statt Records.** Tokens (`tok_…`), Symbole (`sym_…`), Locals (`local_…`), Fixups
-  (`fixup_…`).
+- **Wachsende Tabellen ohne Kapazitätsvariable.** `ensure_room_int(p, n)`, `ensure_room_byte(p, n)` und
+  `ensure_room(p, n, size)` vergrößern genau dann auf `2n + 1` Einträge, wenn `n` 0 oder eine Zweierpotenz ist.
+  Voraussetzung: Eine Tabelle wächst immer nur um ein Element. Zurücksetzen der Länge (auf 0 oder einen früheren Wert)
+  ist erlaubt.
+- **Tabellen aus `struct`.** Jede Tabelle ist ein Array von Records: Token (`toks[k].kind`), Symbole
+  (`syms[s].offset`), Locals, Fixups, Literale, Strings, Importe und so weiter, 14 Tabellen; jede wächst mit einer
+  Zeile: `syms = (struct sym *)ensure_room((char *)syms, s, sizeof(struct sym));`. Bis zur Version 0.19.0 waren es
+  44 parallele Tabellen (`sym_kind[s]`), weil die Sprache kein `struct` kannte.
 - **Stackmaschine.** Jeder Ausdruck lässt seinen Wert in `eax`; ein wartender linker Operand liegt auf dem Stack.
   Kein Optimierer.
 - **Aufrufkonvention.** Argumente werden von links nach rechts gepusht. Eigene Funktionen: Aufrufer räumt ab.
@@ -190,9 +212,10 @@ zählt nicht mehr. Geändert, mit Fixpunkt, clang-Stufe A, `check.cmd` und Debug
   `reuse_local_slot`, `local_already_in_map`, `skip_braced_block`, `ends_argument`.
 - **Lesbarer:** `parse_type` mit frühem `return`, `logical` ohne `JUMP_ZERO + is_or`, Kommentare an der zweiten
   Lesung der Bedingung im `for` und am Tausch in `emit_call`, `emit_mem_esp` prüft `off >= 0`.
-- **Bewusst gelassen:** `simple_statement` nicht aufgeteilt (ohne `struct` bräuchte ein „LValue“ globale Variablen),
-  keine benannten PE-Offsets (jede Zeile ist kommentiert), kein Hash für die Symbole (Selbstübersetzung 0,24 s).
-  Vorschläge mit `?:` gehen nicht: cbelle kennt `?:` nicht (Regel 5).
+- **Bewusst gelassen:** `simple_statement` nicht aufgeteilt (den Ort links vom `=` liefert seit `struct` die Kette
+  `postfix`, wie rechts davon; ein eigener „LValue“ bräuchte globale Variablen), keine benannten PE-Offsets (jede
+  Zeile ist kommentiert), kein Hash für die Symbole (Selbstübersetzung 0,24 s). Vorschläge mit `?:` gehen nicht:
+  cbelle kennt `?:` nicht (Regel 5).
 
 ## Zweite Bewertung und Fehlerfälle (2026-11-27)
 
@@ -367,16 +390,12 @@ und mit dem Maßstab: den Compiler kürzer oder klarer machen oder fast nichts k
   Zahl“ (braucht 64-Bit-Rechnung beim Übersetzen); einfache Variablen direkt nach `ecx` statt über den Stapel.
 - **Weitere Ziele** über die Naht zum Backend (Abschnitte „operations“ und „the file“), nach dem Vorbild von
   `abelle64.abel` und `abelle_esp32.abel`. Reine Parser-Erweiterungen fallen einmal an, neue Befehle je Ziel.
-- **Sprachmittel** in der Reihenfolge ihres Nutzens für den Compiler selbst: `struct` (ersetzt die parallelen
-  Tabellen), `&x` und `*p`, `unsigned`-Arrays, mehrere Deklaratoren, `do`/`while`, `switch`, `?:`.
-- **`struct` in `cbelle.c`:** 44 parallele Tabellen in 11 Gruppen mit rund 340 Zugriffen, je eine Gruppe ein
-  `struct`: Symbole (`sym_*`, 13), Token (`tok_*`, 5), lokale Variablen (`local_*`, 4), Importe (`import_*`, 4),
-  Dateien (`file_*`, 3), Fixups (`fixup_*`, 3), Literale von Xtensa (`lit_word`/`lit_kind`,
-  `lit_use_at`/`lit_use_index`), Zeilen der Map-Datei (`map_*`, 2), Strings (`string_*`, 2), Schleifen (`loop_*`, 2),
-  DLLs (`dll_*`, 2). Gewinn: ein `ensure_room` je Tabelle statt 40 Zeilen (13 allein für die Symbole), ein neues
-  Feld nur noch an einer Stelle; der „LValue“ in `simple_statement` ohne globale Variablen. Die Zugriffe werden
-  nicht weniger. Braucht Zeiger auf `struct` und den Cast von `char *` (die Tabellen wachsen über `HeapReAlloc`);
-  `cbelle.exe` ändert sich, der Fixpunkt wird neu festgelegt. Aufwand etwa 1 bis 2 Tage, nach `struct` selbst.
+- **Sprachmittel** in der Reihenfolge ihres Nutzens für den Compiler selbst: `*p`, mehrere Deklaratoren,
+  `do`/`while`, `switch`, `?:`. (`struct`, `sizeof` und `&` auf Elemente und Felder sind da.)
+- **`struct` in `cbelle.c`: erledigt.** Die 52 parallelen Tabellen (die 44 von 0.18.0 und 8 für `struct` selbst)
+  sind 14 Tabellen aus Records; jede wächst mit einer Zeile statt mit bis zu 13, ein neues Feld steht an einer
+  Stelle. Die erzeugten Bytes aller Programme sind gleich geblieben; `cbelle.exe` wurde 1 KB größer (91.648 Bytes),
+  die Selbstübersetzung gleich schnell (Median 47 ms mit Prozessstart, vorher wie nachher).
 
 ## Bekannte Schwächen
 

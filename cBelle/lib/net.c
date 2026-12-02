@@ -22,6 +22,7 @@
 //                                      it to the router (option 12), mDNS answers for <name>.local
 //   mdns_start()                       after dhcp_run: mDNS on, the name told to the network (twice, 1 s); from
 //                                      then on net_recv answers questions for <name>.local ("ping esp32.local")
+//   int udp_listen(port)              a port for UDP packets of others (needed on Windows, see below)
 //   int ping_send(dst, seq, n)        an ICMP echo request (a ping) with n bytes of data to dst; 0, -1 when ARP got
 //                                      no answer; its reply: net_recv sets ping_got = seq, ping_ttl, ping_from
 //
@@ -244,6 +245,12 @@ int udp_send(char *dst, int sport, int dport, int n) {
     if (!ip_hop(dst))
         return -1;
     return udp_send_raw(dst, arp_mac, net_ip, sport, dport, n);
+}
+
+// a port for UDP packets of others (a server: udpecho.c): a board sees every packet anyway; on Windows the packets
+// for the port come only after this (lib\windows\wifi.c opens a socket for it); 0, or the error
+int udp_listen(int port) {
+    return wifi_udp_listen(port);
 }
 
 // ---------- ping ----------

@@ -6,6 +6,71 @@ Versionsnummern: MAJOR.MINOR.PATCH. Solange MAJOR 0 ist, darf ein MINOR-Schritt 
 vorhandene Quelltexte bedeuten; solche Änderungen stehen unter „Geändert“ und sind mit
 **(Quelltexte)** markiert.
 
+## 0.19.0 – 2026-12-02
+
+### Kurz gesagt
+- **cBelle kann `struct`**, `&` und `sizeof`; der Debugger zeigt eine `struct` mit ihren Komponenten, unter der Maus
+  und in Watch.
+- **Die Beispiele der Boards laufen auch auf dem PC**, die Netz-Beispiele mit dem Netz des PCs (von DHCP bis HTTPS,
+  der WLAN-Scan mit seinem WLAN-Adapter).
+- **C für Windows on ARM64**: cBelle schreibt Programme für ARM64, F9 startet sie auf einem Windows-on-ARM-Rechner,
+  und der Debugger geht sie Zeile für Zeile durch.
+
+### Neu
+- **cBelle: `struct`**: `struct node { int value; struct node *next; char name[8]; };` auf oberster Ebene, mit
+  globalen Variablen und Arrays davon (`struct node g;`, `struct node nodes[10];`) und Zeigern darauf überall (auch
+  als Parameter und Ergebnis). Die Komponenten erreicht man mit `.` und `->` in Ketten (`nodes[i].name[j]`,
+  `p->next->value`), rechts und links vom `=`. Eine Komponente ist `int`, `unsigned`, ein Zeiger oder ein Array aus
+  `int`, `unsigned` oder `char`, in ganzen 4-Byte-Wörtern, wie C sie auf 32 Bit anordnet; auch die Register eines
+  Boards lassen sich als `struct` beschreiben (`struct uart *u = (struct uart *)0x60000000;`). Derselbe Code läuft
+  unter Windows und auf allen Boards (die Back-ends brauchten keinen neuen Befehl); Programme ohne `struct` werden
+  Byte für Byte wie bisher übersetzt.
+- **cBelle: `&` und `sizeof`**: `&` liefert die Adresse eines Elements, einer Komponente oder einer globalen `struct`
+  (`&text[i]`, `&p->value`, `&nodes[i]`, `&g`); `sizeof(struct node)`, `sizeof(int)`, `sizeof(char)` sind
+  Konstanten, auch in einem `enum`. **F1** erklärt `struct`, `.`, `->`, `sizeof` und `&`.
+- **Die Board-Beispiele laufen auf dem PC**: Die C-Beispiele aus `examples\common` übersetzen auch für Windows, und
+  die Netzbeispiele (`dhcp`, `dns`, `ntp`, `ping`, `arpscan`, `udpecho`, `wol`, `httpget`, `httpsget`, `webserver`)
+  nehmen das Netz des PCs; `scan` zeigt die WLANs, die der WLAN-Adapter des PCs hört, `pingled` blinkt bei jedem Ping,
+  den Windows beantwortet. Neu ist `cBelle\lib\windows` mit `wifi.c` (die Ethernet-Rahmen von `net.c` erledigt Windows: ARP,
+  Ping, UDP-Sockets; die Adressen des Netzwerkadapters) und `tcp.c` (das TCP von Windows); Asmonite gibt den Ordner
+  bei Windows-Programmen mit. `gpio_write` zeigt den Pin als Zeile (`blink`), `millis` zählt auf die Millisekunde.
+  Neu in `net.c`: `udp_listen(port)` für einen UDP-Server (auf einem Board tut es nichts). `lib\tcp.c` heißt jetzt
+  `lib\tcp_frames.c`; das `tcp.c` im Ordner jedes Boards holt es, so findet `tls.c` das TCP seines Ziels.
+  `cBelle\check.cmd` übersetzt `common\` auch für Windows und lässt dort `hello`, `args` und `runs` laufen; die Liste
+  der Beispiele zeigt sie auch für Windows.
+- **cBelle für Windows on ARM64**: `--target windows-arm64` (oder `#pragma target windows-arm64`, oder **Project >
+  Target > Windows on ARM (ARM64)** für eine C-Datei) schreibt eine EXE für ARM64 (PE32+). `int` und Zeiger bleiben
+  32 Bit: Die EXE sagt Windows nicht, dass sie Adressen über 2 GB verträgt, darum liegen Programm, Stack und Heap
+  darunter. F9 startet sie auf dem Windows-on-ARM-Rechner über `asmodbg64`, im Quelltext wie ein x86-Programm:
+  Breakpoints, Einzelschritte, die Variablen unter der Maus und im Watch-Fenster. cbelle übersetzt sich auch selbst
+  für ARM64 (auf dem ARM-Rechner dieselben Bytes). Neu ist `cBelle\a64_emu.py`: Es lässt die ARM64-Programme ohne
+  einen solchen Rechner laufen; `check.cmd` prüft darin die Tests und die Beispiele mit Zeilen `expect-output`. Auch
+  die Netz-Beispiele aus `examples\common` laufen auf ARM64: `lib\windows\wifi.c` sieht im Kopf seiner eigenen EXE, ob
+  sie für ARM64 ist, und nimmt dort die Plätze der Felder von Windows hinter ihren Zeigern mit 8 Bytes
+  (`IP_ADAPTER_INFO`, `FIXED_INFO`, `ICMP_ECHO_REPLY`, `fd_set`, die Handles von `wlanapi`). Dafür nimmt `asmodbg64` den Einstieg aus dem Kopf der EXE im Speicher
+  (bei einer EXE, die Windows unter 2 GB verschoben hat, nennt das Debug-Ereignis noch die Startadresse über 4 GB, das
+  Programm lief daran vorbei), und der ARM64-Debugger geht in Quellzeilen: F7/F8 führen alle Befehle einer C-Zeile
+  aus, mit einer einzigen Anfrage (`vCont;r`, bei F8 `vAsmoOver`): `asmodbg64` geht selbst durch die Zeile und führt
+  einen Aufruf als Ganzes aus. So dauert ein Schritt über ssh 15-50 ms statt einer Runde über das Netz je Befehl
+  (`asmodbg64-2`; Asmonite kopiert den neuen Server selbst auf den ARM-Rechner).
+- **Beispiel `hello_arm64`** in `examples\windows_arm`: „Hello, World!“ für Windows on ARM in 64 Bit (ARM64, PE32+),
+  neben `hello_arm32`; auf einem Windows-on-ARM-Rechner ausprobiert, auch mit dem Debug-Server `asmodbg64`.
+- **Der Debugger zeigt `struct`**: eine `struct`, ein Zeiger darauf und ein Array davon erscheinen mit ihren
+  Komponenten (`{value 11, next 0x3FFB0040, name "abc"}`), unter der Maus und in Watch, unter Windows und auf den
+  Boards. Die Maus auf `value` in `p->next->value` zeigt den Wert der ganzen Kette; Watch nimmt Ketten wie
+  `nodes[2].name`, `g.counts[i]` oder `p->next->value` auf (ein Index ist eine Zahl oder eine Variable). Die
+  Map-Datei von cBelle beschreibt die `struct` (Zeilen `struct`, `field`; die Typen `s:name*`, `s:name`,
+  `s:name[n]`).
+
+### Geändert
+- **cBelle nutzt `struct` selbst**: Seine parallelen Tabellen sind Tabellen von Datensätzen (`toks[k].kind`,
+  `syms[s].offset` ...); die Programme, die er schreibt, bleiben Byte für Byte gleich.
+- **`LICENSE.txt`** nennt die Teile anderer Hersteller in der ZIP-Datei mit ihren Lizenzen (die WLAN-Bibliotheken und
+  Dateien von Espressif: Apache 2.0; das ESP8266 NONOS SDK: Espressif MIT; die Firmware des Infineon CYW43439:
+  Permissive Binary License; das boot2 des Pico SDK: BSD-3-Clause) und sagt, dass die mitgelieferten Bibliotheken,
+  Konsolen und Beispiele geändert, in eigene Programme eingebaut und weitergegeben werden dürfen, auch kommerziell.
+- **Die Websites und die Docs** beschreiben, statt den Leser anzusprechen (Deutsch und Englisch).
+
 ## 0.18.0 – 2026-11-30
 
 ### Kurz gesagt

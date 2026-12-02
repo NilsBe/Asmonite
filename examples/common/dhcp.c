@@ -70,7 +70,7 @@ void main() {
     }
     int t = wifi_millis() - t0;
     if (wifi_dhcp_by_service())
-        print("the WiFi service of the board has the address (");
+        print("the WiFi service of the board (on a PC: Windows) has the address (");
     else
         print("DISCOVER, OFFER, REQUEST, ACK (");
     print_int(t);

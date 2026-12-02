@@ -72,6 +72,7 @@ void main() {
         println("dhcp: no answer");
         return;
     }
+    udp_listen(PORT);  // (on a PC the packets for the port come only after this)
     print("listening on ");
     print_ip(net_ip);
     put_char(':');

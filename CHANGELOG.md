@@ -5,6 +5,68 @@ What changed from version to version. German: [docs/de/aenderungen.md](docs/de/a
 Version numbers: MAJOR.MINOR.PATCH. While MAJOR is 0, a MINOR step may change what
 existing sources mean; such changes are listed under "Changed" and marked **(sources)**.
 
+## 0.19.0 – 2026-12-02
+
+### In short
+- **cBelle has `struct`**, `&` and `sizeof`; the debugger shows a struct with its fields, under the mouse and in
+  Watch.
+- **The board examples run on the PC** too, the network ones with the network of the PC (DHCP to HTTPS, the WiFi
+  scan with its WiFi adapter).
+- **C for Windows on ARM64**: cBelle writes programs for ARM64, F9 runs them on a Windows on ARM computer and the
+  debugger steps through them line by line.
+
+### New
+- **cBelle: `struct`**: `struct node { int value; struct node *next; char name[8]; };` at the top level, with
+  global variables and arrays of it (`struct node g;`, `struct node nodes[10];`) and pointers to it everywhere (also
+  parameters and results). Fields are reached with `.` and `->` in chains (`nodes[i].name[j]`, `p->next->value`), on
+  the right and on the left of `=`. A field is an `int`, an `unsigned`, a pointer or an array of `int`, `unsigned` or
+  `char`, in whole 4-byte words as C lays them out on 32 bits; the registers of a board can be a `struct` too
+  (`struct uart *u = (struct uart *)0x60000000;`). The same code runs on Windows and on all boards (the back ends
+  needed no new instructions); programs without `struct` are translated byte for byte as before.
+- **cBelle: `&` and `sizeof`**: `&` gives the address of an element, a field or a global struct (`&text[i]`,
+  `&p->value`, `&nodes[i]`, `&g`); `sizeof(struct node)`, `sizeof(int)`, `sizeof(char)` are constants, also in an
+  `enum`. **F1** explains `struct`, `.`, `->`, `sizeof` and `&`.
+- **The board examples run on the PC**: the C examples of `examples\common` also translate for Windows, and the
+  network ones (`dhcp`, `dns`, `ntp`, `ping`, `arpscan`, `udpecho`, `wol`, `httpget`, `httpsget`, `webserver`) use the
+  network of the PC; `scan` lists the WiFi networks the WiFi adapter of the PC hears, `pingled` flashes at each ping
+  Windows answers. New `cBelle\lib\windows` with `wifi.c` (the Ethernet frames of `net.c` done by Windows: ARP, ping, UDP
+  sockets; the addresses of the adapter) and `tcp.c` (the TCP of Windows); Asmonite passes it for Windows programs.
+  `gpio_write` shows the pin as a line (`blink`), `millis` counts to the millisecond. New `udp_listen(port)` in
+  `net.c` for a UDP server (on a board it does nothing). `lib\tcp.c` is now `lib\tcp_frames.c`, included by the
+  `tcp.c` of each board folder, so `tls.c` finds the TCP of its target. `cBelle\check.cmd` translates `common\` for
+  Windows too and runs `hello`, `args` and `runs` there; the list of examples marks them for Windows.
+- **cBelle for Windows on ARM64**: `--target windows-arm64` (or `#pragma target windows-arm64`, or **Project >
+  Target > Windows on ARM (ARM64)** for a C file) writes an exe for ARM64 (PE32+). `int` and pointers stay 32 bits:
+  the exe does not say it takes addresses above 2 GB, so Windows puts the program, its stack and its heap below them.
+  F9 runs it on the Windows on ARM computer over `asmodbg64`, in the source like an x86 program: breakpoints, steps,
+  the variables under the mouse and in Watch. cbelle translates itself for ARM64 too (the same bytes on the ARM
+  computer). New `cBelle\a64_emu.py` runs the ARM64 programs without such a computer: `check.cmd` runs the tests and
+  the examples with `expect-output` lines in it. The network examples of `examples\common` run on ARM64 too:
+  `lib\windows\wifi.c` sees in the header of its own exe whether it is for ARM64 and takes the places of the fields
+  of Windows behind their pointers of 8 bytes there (`IP_ADAPTER_INFO`, `FIXED_INFO`, `ICMP_ECHO_REPLY`, `fd_set`,
+  the handles of `wlanapi`). For this,
+  `asmodbg64` takes the entry point from the header of the exe in memory (for an exe Windows moved below 2 GB the
+  start address of the debug event is still the one above 4 GB, the program ran past it), and the ARM64 debugger
+  steps by source line: F7/F8 run all instructions of a line of C, in one request (`vCont;r`, over: `vAsmoOver`):
+  `asmodbg64` steps through the line itself and runs a call as a whole, so a step over ssh takes 15-50 ms, not one
+  round trip for each instruction (`asmodbg64-2`; Asmonite copies the new server to the ARM computer by itself).
+- **Example `hello_arm64`** in `examples\windows_arm`: "Hello, World!" for Windows on ARM in 64 bit (ARM64, PE32+),
+  next to `hello_arm32`; tried on a Windows on ARM computer, also with the debug server `asmodbg64`.
+- **The debugger shows structs**: a struct, a pointer to one and an array of them appear with their fields
+  (`{value 11, next 0x3FFB0040, name "abc"}`), under the mouse and in Watch, on Windows and on the boards. The mouse
+  on `value` in `p->next->value` shows the value of the whole chain; Watch takes chains like `nodes[2].name`,
+  `g.counts[i]` or `p->next->value` (an index is a number or a variable). The map of cBelle describes the structs
+  (`struct`, `field` lines; the types `s:name*`, `s:name`, `s:name[n]`).
+
+### Changed
+- **cBelle uses `struct` itself**: its parallel tables are tables of records (`toks[k].kind`, `syms[s].offset`
+  ...); the programs it writes are the same byte for byte.
+- **`LICENSE.txt`** names the third-party parts in the ZIP with their licenses (the WiFi libraries and files of
+  Espressif: Apache 2.0; the ESP8266 NONOS SDK: Espressif MIT; the firmware of the Infineon CYW43439: Permissive
+  Binary License; the boot2 of the Pico SDK: BSD-3-Clause) and says that the included libraries, consoles and
+  examples may be changed, built into own programs and passed on, also commercially.
+- **The websites and the docs** describe instead of addressing the reader (German and English).
+
 ## 0.18.0 – 2026-11-30
 
 ### In short

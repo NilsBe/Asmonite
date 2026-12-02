@@ -1,7 +1,7 @@
 // The console functions on Windows, with the names of the consoles of the boards (lib\<board>\console.c): text to
-// the console window
-// and from the keyboard, milliseconds, the files (in the current folder), the arguments, and exit. The flash and the
-// LED a PC does not have. A program takes them with #include "console.c" (Asmonite passes -I cBelle\lib).
+// the console window and from the keyboard, milliseconds, the files (in the current folder), the arguments, and exit.
+// The flash a PC does not have; gpio_write shows the state of a pin as text. A program takes them with
+// #include "console.c" (Asmonite passes -I cBelle\lib\windows -I cBelle\lib: wifi.c and tcp.c of a PC are there).
 // The names of the parameters and locals here begin with c_: in cBelle a local may not have the name of a global of
 // the program that includes this file.
 
@@ -18,6 +18,11 @@ unsigned GetTickCount();
 char *GetCommandLineA();
 void ExitProcess(unsigned code);
 
+#pragma import winmm.dll
+unsigned timeGetTime();
+unsigned timeBeginPeriod(unsigned p);
+#pragma import kernel32.dll
+
 char con_byte[4];
 char con_count[4];
 
@@ -31,10 +36,26 @@ int console_version() {
     return 2;
 }
 
+int con_pin_line = 0;  // the last output was the line of a pin (gpio_write): other output begins a new line
+
+// c_n bytes at c_s to the console window, as they are
+void con_write(char *c_s, int c_n) {
+    WriteFile(GetStdHandle(-11), c_s, (unsigned)c_n, con_count, 0);
+}
+
+// the line of a pin ended (before other output)
+void con_end_pin_line() {
+    if (con_pin_line) {
+        con_pin_line = 0;
+        con_write("\r\n", 2);
+    }
+}
+
 // a byte to the console window
 void put_char(int c_c) {
+    con_end_pin_line();
     con_byte[0] = c_c;
-    WriteFile(GetStdHandle(-11), con_byte, 1, con_count, 0);
+    con_write(con_byte, 1);
 }
 
 // the next byte from the keyboard (a line comes when Enter is pressed): waits for it; -1 at the end of the input
@@ -52,12 +73,18 @@ int poll_char() {
 void print(char *c_s) {
     int c_n = 0;
     while (c_s[c_n] != 0) c_n++;
-    WriteFile(GetStdHandle(-11), c_s, (unsigned)c_n, con_count, 0);
+    con_end_pin_line();
+    con_write(c_s, c_n);
 }
 
-// milliseconds since Windows started
+// milliseconds since Windows started (timeGetTime to the millisecond: GetTickCount counts in steps of 16 ms)
+int con_period = 0;
 int millis() {
-    return (int)GetTickCount();
+    if (con_period == 0) {
+        timeBeginPeriod(1);
+        con_period = 1;
+    }
+    return (int)timeGetTime();
 }
 
 // the size of a file in the current folder, -1 if it is not there
@@ -113,3 +140,27 @@ char *args() {
 
 // println, print_int, put_hex, print_byte, print_mac, print_ip
 #include "console_text.c"
+
+// ---------- the pins: a PC has none ----------
+
+// gpio_output and gpio_write (the names of the boards, blink.c): the state of the pin in the console window, in one
+// line that changes ("pin 2: on") until other output comes
+void gpio_write(int c_pin, int c_on);
+void gpio_output(int c_pin) {
+    gpio_write(c_pin, 0);
+}
+
+void gpio_write(int c_pin, int c_on) {
+    con_write("\rpin ", 5);
+    if (c_pin >= 10) {
+        con_byte[0] = '0' + c_pin / 10 % 10;
+        con_write(con_byte, 1);
+    }
+    con_byte[0] = '0' + c_pin % 10;
+    con_write(con_byte, 1);
+    if (c_on)
+        con_write(": on ", 5);
+    else
+        con_write(": off", 5);
+    con_pin_line = 1;
+}

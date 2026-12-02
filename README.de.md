@@ -20,7 +20,7 @@ Board stellt das WLAN bereit: Ping, DHCP, `name.local`, auch während ein Progra
 Diese Chips stecken in sehr vielen aktuellen Boards: den DevKits von Espressif, Boards von LilyGO, Seeed (XIAO),
 M5Stack, den Picos und ihren Nachbauten. Getestet mit den Boards in [docs/de/boards.md](docs/de/boards.md).
 
-Kostenlos, eine kleine ZIP-Datei, nichts zu installieren. Aktuelle Version: **0.18.0** | Website:
+Kostenlos, eine kleine ZIP-Datei, nichts zu installieren. Aktuelle Version: **0.19.0** | Website:
 [asmonite.com](https://asmonite.com) | Chat: [Discord](https://discord.gg/vVf7yqpyR)
 
 ![Ein C-Programm auf dem ESP32 an einem Breakpoint, während das WLAN läuft](assets/esp32-wifi-debug.png)
