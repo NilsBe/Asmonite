@@ -5,7 +5,7 @@ at the same time, as the ESP32-C3. Asmonite assembles Xtensa code (`.arch xtensa
 core 0 and writes it into the flash, **with one USB cable, without a debug probe, without OpenOCD and without ESP-IDF**.
 
 > **First start:** Plug the board in, open **Board > Board Manager** and click **Prepare Board...**: then the
-> Asmonite console is on the board, and F9 runs programs there. All about the Board Manager:
+> Asmonite console is on the board, and Asmonite runs programs there (F9). All about the Board Manager:
 > [board-manager.md](board-manager.md).
 
 > **The examples of this page:** the examples in C are released ([examples/README.md](../../examples/README.md)). Those
@@ -44,10 +44,11 @@ _start:
     ...
 ```
 
-When the console of Asmonite is on the board (Prepare Board in the Board Manager) and the program has no breakpoint, F9 puts it into
-the RAM over the console and starts it, without the download mode and without a reset; the tab Serial shows its output
-(see [boards.md](boards.md)). F9 first replaces a console of an older version of Asmonite by itself (about 2 seconds;
-the files and the network of the board stay), and another WiFi package as well.
+When the console of Asmonite is on the board (Prepare Board in the Board Manager) and the program has no breakpoint,
+Asmonite puts it into the RAM over the console (F9) and starts it, without the download mode and without a reset; the
+tab Serial shows its output (see [boards.md](boards.md)). When it runs a program (F9), Asmonite first replaces a console
+of an older version by itself (about 2 seconds; the files and the network of the board stay), and another WiFi package
+as well.
 
 With a breakpoint, F7 or F8 the debugger starts. When the console is there, it needs no reset either: Asmonite
 connects to the USB JTAG as it is, the console calls its host `dbg_host` as a program, and the core halts there; the
@@ -55,7 +56,7 @@ debugger loads the program over JTAG and starts it from there. After the end of 
 exception that the console catches) or Stop the console is active again; the next session begins after half a second.
 Without a console on the board, and for a program for the flash, the way over the boot ROM holds:
 
-Press F9 (run) or F7 (step into). The debugger resets the chip into the download mode of its boot ROM over the USB
+Run (F9) or a single step (F7): the debugger resets the chip into the download mode of its boot ROM over the USB
 serial port (the lines DTR and RTS, as esptool does), stops core 0 there, loads the program to `0x40378000` and runs it
 or stops at `_start`. Every session starts on the same clean chip this way: the core at 40 MHz, the watchdogs off, the
 peripherals as after a reset. Then: steps (F7, F8), breakpoints (F5), registers `a0` .. `a15`, `pc`, `ps`, `sar`,
@@ -90,11 +91,11 @@ normal window, which programs in C use and with which the WiFi runs: code `0x403
 .imagebase 0x40378000
 ```
 
-F9 or F7 now write the program into the flash at address 0, as an image of the boot ROM (one segment at
-`.imagebase`); the boot ROM loads it into the RAM at every start. The writing goes over the **serial port** of the chip
-(the COM port of the board); no terminal program may have that port open at that moment. Then the debugger puts the
-program into the RAM as the boot ROM does and runs it there, so breakpoints work as for a program in the RAM. After RST
-(or when the board is plugged in again) the boot ROM starts it from the flash by itself.
+Run (F9) or a single step (F7) now writes the program into the flash at address 0, as an image of the boot ROM (one
+segment at `.imagebase`); the boot ROM loads it into the RAM at every start. The writing goes over the **serial port**
+of the chip (the COM port of the board); no terminal program may have that port open at that moment. Then the debugger
+puts the program into the RAM as the boot ROM does and runs it there, so breakpoints work as for a program in the RAM.
+After RST (or when the board is plugged in again) the boot ROM starts it from the flash by itself.
 
 This replaces the firmware that was in the flash before.
 
@@ -127,13 +128,13 @@ the example takes `0x6F0000` off the address of its text before it reads it.
 
 cBelle (the same compiler as for the ESP32) compiles a program in C with `#pragma target esp32s3` into the code for the
 RAM from `0x40378000` on (up to 96 KB) and the data from `0x3FCA0000` on (up to 60 KB, the same RAM over the data bus,
-behind the code; bytes work there; above it the stack and the WiFi). F9 loads it over the USB JTAG and debugs it **in
-its source**: breakpoints, F7/F8 line by line, variables under the mouse and in the window Watch. Functions of the boot
-ROM are made known with `#pragma at` and their address as on the ESP32; on the S3 they are elsewhere (`ets_delay_us` at
-`0x40000600`, on the ESP32 at `0x40008534`; `esp32s3.rom.ld` of ESP-IDF). `#include "console.c"` and `wifi.c` come from
-`cBelle/lib/esp32s3/`, the text goes over the USB port of the chip. The examples in `examples/common/` run here too, for
-example `hello.c` and `scan.c` (the WiFi networks nearby, see [The WiFi](#the-wifi)); `examples/esp32s3/` has
-clockspeed, setclock and telnetd.
+behind the code; bytes work there; above it the stack and the WiFi). Asmonite loads it over the USB JTAG (F9) and debugs
+it **in its source**: breakpoints, F7/F8 line by line, variables under the mouse and in the window Watch. Functions of
+the boot ROM are made known with `#pragma at` and their address as on the ESP32; on the S3 they are elsewhere
+(`ets_delay_us` at `0x40000600`, on the ESP32 at `0x40008534`; `esp32s3.rom.ld` of ESP-IDF). `#include "console.c"` and
+`wifi.c` come from `cBelle/lib/esp32s3/`, the text goes over the USB port of the chip. The examples in
+`examples/common/` run here too, for example `hello.c` and `scan.c` (the WiFi networks nearby, see [The
+WiFi](#the-wifi)); `examples/esp32s3/` has clockspeed, setclock and telnetd.
 
 ## The console and its files
 
@@ -153,8 +154,9 @@ plugged in, it is chosen in the list on the left:
   as on the ESP32, and so **Project > Compile and Upload** and **Debug > Upload and Run** for a program with
   `.target esp32s3` or `target "esp32s3"`.
 - A program from the console may use all of the RAM of the programs: code `0x40378000 .. 0x403BFFFF`, data in the
-  same RAM over the data bus `0x3FC88000 .. 0x3FCCFFFF`; a program for F9 fits as it is. The console itself lies
-  above it (code from `0x403C0000`, data from `0x3FCD8000`). With the WiFi the upper part of it belongs to the WiFi.
+  same RAM over the data bus `0x3FC88000 .. 0x3FCCFFFF`; a program that Asmonite runs in the RAM (F9) fits as it is. The
+  console itself lies above it (code from `0x403C0000`, data from `0x3FCD8000`). With the WiFi the upper part of it
+  belongs to the WiFi.
 - **Install WiFi** writes the WiFi package anew (seldom needed, see [The WiFi](#the-wifi)).
 - **When a program ends, the console is active again**, as on the ESP32: `retw` (it says `Program ended (code n)`),
   `exit(code)` by `callx8` to `0x403C0800`, an exception or a `break` (`Program stopped: …`), or **Ctrl+C** (the
@@ -178,9 +180,10 @@ service (`wlan/wlansvc_s3.asm`) runs on **core 1** while a program or the consol
 core 0 only, the WiFi goes on.
 
 1. The **WiFi package** lies in the flash from `0x100000` to `0x1FFFFF`, as on the ESP32: the library, a head at
-   `0x1F0000`, behind it the parts of `wlan.rom` for the RAM and `wlansvc`. When F9 starts a program with `wifi.c` (also
-   through `net.c`), Asmonite writes the package over the console if it is missing or does not match (about 300
-   KB, about 8 seconds). Prepare Board puts it there as well, **Install WiFi** in the Board Manager does it by hand.
+   `0x1F0000`, behind it the parts of `wlan.rom` for the RAM and `wlansvc`. When Asmonite runs (F9) a program with
+   `wifi.c` (also through `net.c`), Asmonite writes the package over the console if it is missing or does not match
+   (about 300 KB, about 8 seconds). Prepare Board puts it there as well, **Install WiFi** in the Board Manager does it
+   by hand.
 2. A program in C with `#include "wifi.c"` (from `cBelle/lib/esp32s3/`) loads the service itself from the package, by
    `run` in the console as under the debugger. `examples/common/scan.c` shows the networks nearby. While the console
    uses the flash, it parks core 1 as on the ESP32 ([esp32.md](esp32.md)): files can be written while the WiFi runs, a
@@ -210,7 +213,7 @@ The RAM with the WiFi (the code bus and the data bus are the same RAM, `0x6F0000
 take the **large window**: the code may reach up to `0x4039EFFF` (156 KB, over the window of the data up to the stack),
 the data lie from `0x3FCB0000` (up to 128 KB, the room of the service, of `wlan.rom` and of the heap). The console sees
 from the addresses that the program reaches into the room of the WiFi, stops the WiFi first and starts it again in the
-background when the program has ended; with F9, `run` and the debugger.
+background when the program has ended; on run (F9), with `run` and in the debugger.
 
 ## The examples
 
@@ -229,11 +232,11 @@ Technical Reference Manual.
 
 | Message or sign | What to do |
 |---|---|
-| "an Espressif chip is plugged in, but its firmware uses the USB port itself" | Hold BOOT, press RST, let go of BOOT; then F9 again |
+| "an Espressif chip is plugged in, but its firmware uses the USB port itself" | Hold BOOT, press RST, let go of BOOT; then run (F9) again |
 | "No ESP32-S3 with its USB JTAG (303A:1001) is plugged in" | The other USB port of the board (the one at the chip), or Debug targets > ESP32-S3 > Set up the USB JTAG |
-| "COM13 is open in another program" | Close the terminal, then F9 again |
+| "COM13 is open in another program" | Close the terminal, then run (F9) again |
 | The colours of the RGB example are wrong or white | The times of the WS2812 are in cycles: the program must run at 40 MHz (see above) |
-| The board restarts every few seconds | A program in the flash that does not switch the watchdogs off; F9 with a program that does (the debugger gets the chip out of the loop) |
+| The board restarts every few seconds | A program in the flash that does not switch the watchdogs off; run (F9) a program that does (the debugger gets the chip out of the loop) |
 
 ## Limits
 

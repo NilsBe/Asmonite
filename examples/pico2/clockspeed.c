@@ -2,7 +2,7 @@
 // sets the clock of the Pico 2: each whole MHz from 48 to 150 (the console runs it at 48 MHz; 150 MHz is the most the
 // RP2350 is made for), else -1; 0 only asks. millis(), the terminal and the USB port go on right at each clock. At the
 // end the program sets the clock it found again (the console keeps the clock a program leaves).
-// Start it with F9, or upload it and type "clockspeed" in the console.
+// Run it (F9), or upload it and type "clockspeed" in the console.
 
 #pragma target pico2
 

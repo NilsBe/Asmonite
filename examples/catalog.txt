@@ -61,8 +61,8 @@ example args
   title.de: Die Argumente eines Programms
   title.en: The arguments of a program
   de: zeigt die Argumente, die das Programm bekommt: den Text hinter seinem Namen in der Konsole (`args eins zwei`)
-    oder bei F9 den Text aus *Run > Parameters*, ganz und Wort für Wort.
-  en: shows the arguments the program gets: the text behind its name in the console (`args one two`) or, with F9,
+    oder beim Starten (F9) den Text aus *Run > Parameters*, ganz und Wort für Wort.
+  en: shows the arguments the program gets: the text behind its name in the console (`args one two`) or, on run (F9),
     the text of *Run > Parameters*, whole and word by word.
 
 section net
@@ -377,10 +377,10 @@ example rgb
 section windows
   de: Für Windows
   en: For Windows
-  de.intro: F9 übersetzt die Datei mit cBelle zu einem Programm für Windows (x86) und startet es im Debugger; F8 geht
-    von Zeile zu Zeile.
-  en.intro: F9 translates the file with cBelle into a program for Windows (x86) and runs it in the debugger; F8 goes
-    from line to line.
+  de.intro: Asmonite übersetzt die Datei mit cBelle zu einem Programm für Windows (x86) und startet es im Debugger (F9);
+    F8 geht von Zeile zu Zeile.
+  en.intro: Asmonite translates the file with cBelle into a program for Windows (x86) and runs it in the debugger (F9);
+    F8 goes from line to line.
 
 example hello_windows
   files: windows_intel/hello.c
@@ -451,10 +451,10 @@ example wol_windows
 part asm
   de: In Assembler
   en: In assembly
-  de.intro: Strg+F9 assembliert eine Datei zum Programm daneben; Asmonite startet es im Debugger (F9), F5 setzt einen
-    Breakpoint, F8 und F7 gehen Schritt für Schritt.
-  en.intro: Ctrl+F9 assembles a file into the program next to it; Asmonite runs it in the debugger (F9), F5 sets a
-    breakpoint, F8 and F7 step.
+  de.intro: Assemblieren (Strg+F9) macht aus einer Datei das Programm daneben; Asmonite startet es im Debugger (F9),
+    F5 setzt einen Breakpoint, F8 und F7 gehen Schritt für Schritt.
+  en.intro: Assembling (Ctrl+F9) makes a file into the program next to it; Asmonite runs it in the debugger (F9), F5
+    sets a breakpoint, F8 and F7 step.
 
 section asm_boards
   de: Auf den Boards
@@ -618,6 +618,6 @@ example hello_exe
   title.de: Eine DOS-.EXE von Hand
   title.en: A DOS .EXE by hand
   de: „Hello, World!“ als DOS-Programm (.EXE): der Kopf der Datei von Hand geschrieben und erklärt, und was eine .EXE
-    von einer .COM unterscheidet; F9 startet es in QEMU mit FreeDOS (vorher einmal `qemu\run_freedos.bat`).
+    von einer .COM unterscheidet; Asmonite startet es in QEMU mit FreeDOS (F9; vorher einmal `qemu\run_freedos.bat`).
   en: "Hello, World!" as a DOS program (.EXE): the header of the file written by hand and explained, and how an .EXE
-    differs from a .COM; F9 runs it in QEMU with FreeDOS (`qemu\run_freedos.bat` once first).
+    differs from a .COM; Asmonite runs it in QEMU with FreeDOS (F9; `qemu\run_freedos.bat` once first).

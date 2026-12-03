@@ -14,8 +14,8 @@ without W), each over the board's own USB cable. For each board it shows only wh
 2. **Click "Prepare Board...".** Asmonite writes its console to the flash of the board, creates a file system if
    there is none, and brings the WiFi package along on an ESP board. On the ESP32 this takes about half a minute. If
    an ESP32 does not go into its download mode by itself, Asmonite asks for **BOOT** to be held.
-3. **Done.** The Board Manager now shows the files on the board. From now on F9 runs programs on the board, and the
-   debugger works over the same cable.
+3. **Done.** The Board Manager now shows the files on the board. From now on Asmonite runs programs on the board (F9),
+   and the debugger works over the same cable.
 
 The console stays in the flash and is active again after every reset. When a newer Asmonite brings a newer console,
 the line *Console* says so; **Prepare Board...** then writes it again, and the files are kept.
@@ -72,13 +72,13 @@ A right-click on a file shows what can be done with it:
 Files dragged from the Explorer onto the window are uploaded to the board. **Examples...** opens an example for the
 board chosen: from `examples\common` (for every board), from the folder of the board, or the overview of the
 examples. Asmonite opens it in the editor and, for C, sets **Project > Target** to the board of the tab
-Serial: F9 then runs it there.
+Serial: run (F9), it then runs there.
 
 From the editor, programs get onto the board like this:
 
 | In the editor | What happens |
 |---|---|
-| F9 | the program runs in the RAM of the board, without a file |
+| Run (F9) | the program runs in the RAM of the board, without a file |
 | **Project > Compile and Upload** (Ctrl+Shift+F9) | the program goes onto the board as a file (the name of the source without its extension) |
 | **Debug > Upload and Run** (Shift+F9) | the same, then the console starts it |
 

@@ -2,8 +2,8 @@
 // server by DNS, opens a TCP connection to its port 80 and asks for a page, as a browser does. It shows what comes
 // back: the status line and the header lines of the answer, then the title of the page, how many bytes came and how
 // long it took. The same source for the ESP32, the ESP32-S3, the ESP32-C3, the ESP32-S31, the Pico W and the Pico 2 W:
-// include "tcp.c" takes the TCP of cBelle (and with it net.c, the small IP stack) from cBelle\lib. Start it with
-// F9, or upload it and type "httpget" in the console (an argument can only be given there).
+// include "tcp.c" takes the TCP of cBelle (and with it net.c, the small IP stack) from cBelle\lib. Run it (F9),
+// or upload it and type "httpget" in the console (an argument can only be given there).
 //
 // "httpget" in the console asks example.com for "/"; with an argument that address: "httpget example.com/index.html",
 // "httpget http://192.168.1.20:8080/status". Only http: an address with https:// is for httpsget.c (TLS 1.3); many

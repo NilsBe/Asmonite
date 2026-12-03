@@ -3,7 +3,7 @@
 // crystal (less current; not while the WiFi runs: then cpu_clock gives -1, and "wlan off" in the console switches it
 // off); 0 only asks. millis() and the terminal go on right at each clock, down to 1 MHz: the USB port of the S31
 // does not run from the clock of the core. At the end the program sets the clock it found again (the console keeps
-// the clock a program leaves). Start it with F9, or upload it and type "clockspeed" in the console.
+// the clock a program leaves). Run it (F9), or upload it and type "clockspeed" in the console.
 
 #pragma target esp32s31
 

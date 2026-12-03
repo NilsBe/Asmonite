@@ -7,7 +7,7 @@
 // The program does not answer the pings itself: the WiFi service of the board (on the Picos its console) does, whatever
 // a program does, and counts them; wifi_pings() gives that count, and the program flashes the LED when it grows. The
 // same source for the ESP32, the ESP32-S3, the ESP32-C3, the ESP32-S31, the Pico W and the Pico 2 W: set LED_PIN for
-// your board below (as in blink.c), then start it with F9.
+// your board below (as in blink.c), then run it (F9).
 
 #include "console.c"
 #include "net.c"

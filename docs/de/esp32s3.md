@@ -5,7 +5,7 @@ und JTAG-Debugger ist, wie der ESP32-C3. Asmonite assembliert Xtensa-Code (`.arc
 von Kern 0 und schreibt es in den Flash, **mit einem USB-Kabel, ohne Debug-Probe, ohne OpenOCD und ohne ESP-IDF**.
 
 > **Erster Start:** Board einstecken, **Board > Board Manager** öffnen und **Prepare Board...** klicken: Dann
-> ist die Konsole von Asmonite auf dem Board, und F9 startet Programme dort. Alles über den Board Manager:
+> ist die Konsole von Asmonite auf dem Board, und Asmonite startet Programme dort (F9). Alles über den Board Manager:
 > [board-manager.md](board-manager.md).
 
 > **Die Beispiele dieser Seite:** Die Beispiele in C sind freigegeben
@@ -46,10 +46,11 @@ _start:
     ...
 ```
 
-Ist die Konsole von Asmonite auf dem Board (Prepare Board im Board Manager) und hat das Programm keinen Breakpoint, bringt F9 es
-über die Konsole ins RAM und startet es, ohne Download-Modus und ohne Reset; die Ausgabe zeigt der Reiter Serial (siehe
-[boards.md](boards.md)). Eine Konsole von einer älteren Version von Asmonite ersetzt F9 vorher von selbst (etwa
-2 Sekunden, die Dateien und das Netz des Boards bleiben), ebenso ein anderes WLAN-Paket.
+Ist die Konsole von Asmonite auf dem Board (Prepare Board im Board Manager) und hat das Programm keinen Breakpoint,
+bringt Asmonite es beim Starten (F9) über die Konsole ins RAM und startet es, ohne Download-Modus und ohne Reset; die
+Ausgabe zeigt der Reiter Serial (siehe [boards.md](boards.md)). Eine Konsole von einer älteren Version von Asmonite
+ersetzt Asmonite beim Starten (F9) vorher von selbst (etwa 2 Sekunden, die Dateien und das Netz des Boards bleiben),
+ebenso ein anderes WLAN-Paket.
 
 Mit einem Breakpoint, mit F7 oder F8 startet der Debugger. Ist die Konsole da, geht auch er ohne Reset: Asmonite
 verbindet sich mit dem USB-JTAG, wie er ist, die Konsole ruft ihren Gastgeber `dbg_host` auf wie ein Programm, und der
@@ -58,7 +59,7 @@ Kern hält dort an; der Debugger lädt das Programm über JTAG und startet es vo
 nächste Sitzung beginnt nach einer halben Sekunde. Ohne Konsole auf dem Board, und für ein Programm für den Flash,
 gilt der Weg über das Boot-ROM:
 
-F9 (Ausführen) oder F7 (Step into) drücken. Der Debugger setzt den Chip über den USB-Seriell-Port in den Download-Modus
+Starten (F9) oder ein Einzelschritt (F7): Der Debugger setzt den Chip über den USB-Seriell-Port in den Download-Modus
 seines Boot-ROMs zurück (mit den Leitungen DTR und RTS, wie esptool), hält Kern 0 dort an, lädt das Programm nach
 `0x40378000` und lässt es laufen oder hält bei `_start`. So beginnt jede Sitzung mit demselben sauberen Chip: der Kern
 mit 40 MHz, die Watchdogs aus, die Peripherie wie nach einem Reset. Dann: Schritte (F7, F8), Breakpoints (F5), die
@@ -94,11 +95,12 @@ Daten `0x3FCA0000 .. 0x3FCAFFFF` (64 KB, der Stack in den oberen 4 KB), siehe [D
 .imagebase 0x40378000
 ```
 
-F9 oder F7 schreiben das Programm jetzt in den Flash an die Adresse 0, als Image des Boot-ROMs (ein Segment bei
-`.imagebase`); das Boot-ROM lädt es bei jedem Start ins RAM. Das Schreiben geht über den **seriellen Port** des Chips
-(den COM-Port des Boards); kein Terminalprogramm darf diesen Port in dem Moment offen haben. Danach legt der Debugger
-das Programm so ins RAM, wie es das Boot-ROM tut, und lässt es dort laufen; Breakpoints gehen also wie bei einem
-Programm im RAM. Nach RST (oder wenn das Board wieder angesteckt wird) startet das Boot-ROM es von selbst aus dem Flash.
+Starten (F9) oder ein Einzelschritt (F7) schreibt das Programm jetzt in den Flash an die Adresse 0, als Image des
+Boot-ROMs (ein Segment bei `.imagebase`); das Boot-ROM lädt es bei jedem Start ins RAM. Das Schreiben geht über den
+**seriellen Port** des Chips (den COM-Port des Boards); kein Terminalprogramm darf diesen Port in dem Moment offen
+haben. Danach legt der Debugger das Programm so ins RAM, wie es das Boot-ROM tut, und lässt es dort laufen; Breakpoints
+gehen also wie bei einem Programm im RAM. Nach RST (oder wenn das Board wieder angesteckt wird) startet das Boot-ROM es
+von selbst aus dem Flash.
 
 Das ersetzt die Firmware, die vorher im Flash war.
 
@@ -131,13 +133,13 @@ Beispiel zieht `0x6F0000` von der Adresse seines Textes ab, bevor es ihn liest.
 
 Ein Programm in C mit `#pragma target esp32s3` übersetzt cBelle (derselbe Compiler wie für den ESP32) in den Code für
 das RAM ab `0x40378000` (bis 96 KB) und die Daten ab `0x3FCA0000` (bis 60 KB, dasselbe RAM über den Datenbus, hinter dem
-Code; dort gehen auch Bytes; darüber der Stack und das WLAN). F9 lädt es über den USB-JTAG und debuggt es **im
-Quelltext**: Breakpoints, F7/F8 Zeile für Zeile, Variablen unter der Maus und im Fenster Watch. Funktionen des Boot-ROMs
-werden wie beim ESP32 mit `#pragma at` und ihrer Adresse bekannt gemacht; sie liegen beim S3 woanders (`ets_delay_us`
-bei `0x40000600`, beim ESP32 bei `0x40008534`; `esp32s3.rom.ld` von ESP-IDF). `#include "console.c"` und `wifi.c` kommen
-aus `cBelle/lib/esp32s3/`, der Text geht über den USB-Anschluss des Chips. Die Beispiele in `examples/common/` laufen
-auch hier, zum Beispiel `hello.c` und `scan.c` (die WLAN-Netze in der Nähe, siehe [Das WLAN](#das-wlan));
-`examples/esp32s3/` hat clockspeed, setclock und telnetd.
+Code; dort gehen auch Bytes; darüber der Stack und das WLAN). Asmonite lädt es über den USB-JTAG (F9) und debuggt es
+**im Quelltext**: Breakpoints, F7/F8 Zeile für Zeile, Variablen unter der Maus und im Fenster Watch. Funktionen des
+Boot-ROMs werden wie beim ESP32 mit `#pragma at` und ihrer Adresse bekannt gemacht; sie liegen beim S3 woanders
+(`ets_delay_us` bei `0x40000600`, beim ESP32 bei `0x40008534`; `esp32s3.rom.ld` von ESP-IDF). `#include "console.c"` und
+`wifi.c` kommen aus `cBelle/lib/esp32s3/`, der Text geht über den USB-Anschluss des Chips. Die Beispiele in
+`examples/common/` laufen auch hier, zum Beispiel `hello.c` und `scan.c` (die WLAN-Netze in der Nähe, siehe [Das
+WLAN](#das-wlan)); `examples/esp32s3/` hat clockspeed, setclock und telnetd.
 
 ## Die Konsole und ihre Dateien
 
@@ -157,8 +159,9 @@ mehrere Boards angesteckt, wird es links in der Liste gewählt:
   wie beim ESP32, ebenso **Project > Compile and Upload** und **Debug > Upload and Run** für ein Programm mit
   `.target esp32s3` oder `target "esp32s3"`.
 - Ein Programm aus der Konsole darf das ganze RAM der Programme nutzen: Code `0x40378000 .. 0x403BFFFF`, Daten im
-  selben RAM über den Datenbus `0x3FC88000 .. 0x3FCCFFFF`; ein Programm für F9 passt unverändert. Die Konsole selbst
-  liegt darüber (Code ab `0x403C0000`, Daten ab `0x3FCD8000`). Mit dem WLAN gehört der obere Teil davon dem WLAN.
+  selben RAM über den Datenbus `0x3FC88000 .. 0x3FCCFFFF`; ein Programm, das Asmonite im RAM startet (F9), passt
+  unverändert. Die Konsole selbst liegt darüber (Code ab `0x403C0000`, Daten ab `0x3FCD8000`). Mit dem WLAN gehört der
+  obere Teil davon dem WLAN.
 - **Install WiFi** schreibt das WLAN-Paket neu (selten nötig, siehe [Das WLAN](#das-wlan)).
 - **Wenn ein Programm endet, ist die Konsole wieder aktiv**, wie beim ESP32: `retw` (Meldung `Program ended (code n)`),
   `exit(code)` mit `callx8` auf `0x403C0800`, eine Ausnahme bzw. ein `break` (`Program stopped: …`) oder **Ctrl+C**
@@ -183,9 +186,9 @@ Ein Dienst (`wlan/wlansvc_s3.asm`) läuft auf **Kern 1**, während ein Programm 
 Debugger hält nur Kern 0 an, das WLAN läuft weiter.
 
 1. Das **WLAN-Paket** liegt wie beim ESP32 im Flash von `0x100000` bis `0x1FFFFF`: die Bibliothek, bei `0x1F0000` ein
-   Kopf, dahinter die Teile von `wlan.rom` für das RAM und `wlansvc`. Startet F9 ein Programm mit `wifi.c` (auch
-   über `net.c`), schreibt Asmonite das Paket über die Konsole, wenn es fehlt oder nicht passt (rund 300 KB, etwa 8
-   Sekunden). Prepare Board legt es gleich mit an, **Install WiFi** im Board Manager tut es von Hand.
+   Kopf, dahinter die Teile von `wlan.rom` für das RAM und `wlansvc`. Startet Asmonite (F9) ein Programm mit `wifi.c`
+   (auch über `net.c`), schreibt Asmonite das Paket über die Konsole, wenn es fehlt oder nicht passt (rund 300 KB, etwa
+   8 Sekunden). Prepare Board legt es gleich mit an, **Install WiFi** im Board Manager tut es von Hand.
 2. Ein Programm in C mit `#include "wifi.c"` (aus `cBelle/lib/esp32s3/`) lädt den Dienst selbst aus dem Paket, mit `run`
    in der Konsole wie unter dem Debugger. `examples/common/scan.c` zeigt die Netze in der Nähe. Während die Konsole den
    Flash benutzt, parkt sie Kern 1 wie beim ESP32 ([esp32.md](esp32.md)): Dateien lassen sich bei laufendem WLAN
@@ -217,7 +220,7 @@ Das RAM mit dem WLAN (Code- und Datenbus sind dasselbe RAM, `0x6F0000` auseinand
 **große Fenster** nehmen: Der Code darf bis `0x4039EFFF` reichen (156 KB, über das Datenfenster bis zum Stack), die
 Daten liegen ab `0x3FCB0000` (bis 128 KB, der Bereich des Dienstes, von `wlan.rom` und des Heaps). Die Konsole erkennt
 an den Adressen, dass das Programm in den Bereich des WLAN reicht, hält das WLAN vorher an und startet es nach dem Ende
-des Programms im Hintergrund wieder; mit F9, `run` und dem Debugger.
+des Programms im Hintergrund wieder; beim Starten (F9), mit `run` und im Debugger.
 
 ## Die Beispiele
 
@@ -236,11 +239,11 @@ Technical Reference Manual.
 
 | Meldung oder Zeichen | Was tun |
 |---|---|
-| „an Espressif chip is plugged in, but its firmware uses the USB port itself“ | BOOT halten, RST drücken, BOOT loslassen; dann noch einmal F9 |
+| „an Espressif chip is plugged in, but its firmware uses the USB port itself“ | BOOT halten, RST drücken, BOOT loslassen; dann noch einmal starten (F9) |
 | „No ESP32-S3 with its USB JTAG (303A:1001) is plugged in“ | Den anderen USB-Anschluss des Boards nehmen (den am Chip), oder Debug targets > ESP32-S3 > Set up the USB JTAG |
-| „COM13 is open in another program“ | Das Terminal schließen, dann noch einmal F9 |
+| „COM13 is open in another program“ | Das Terminal schließen, dann noch einmal starten (F9) |
 | Die Farben des RGB-Beispiels stimmen nicht oder sind weiß | Die Zeiten der WS2812 sind in Takten gerechnet: Das Programm muss mit 40 MHz laufen (siehe oben) |
-| Das Board startet alle paar Sekunden neu | Ein Programm im Flash, das die Watchdogs nicht abschaltet; F9 mit einem Programm, das es tut (der Debugger holt den Chip aus der Schleife) |
+| Das Board startet alle paar Sekunden neu | Ein Programm im Flash, das die Watchdogs nicht abschaltet; ein Programm starten (F9), das es tut (der Debugger holt den Chip aus der Schleife) |
 
 ## Grenzen
 

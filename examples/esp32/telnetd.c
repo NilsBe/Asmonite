@@ -2,8 +2,8 @@
 // address by DHCP and waits on TCP port 23 for a telnet client: "telnet <address>" or "telnet <name>.local" (Windows:
 // the feature "Telnet Client", or PuTTY with the connection type Telnet). One client at a time; "help" lists the
 // commands: the files of the board (ls, cat, hex, df), the memory (mem), the network (ip, ping, dns), the LED, uptime,
-// a reset. With passwd set in the console it asks for the password (the third wrong one ends the connection). Start it
-// with F9, or upload it and type "telnetd" in the console; with "boot telnetd" there it starts after every reset.
+// a reset. With passwd set in the console it asks for the password (the third wrong one ends the connection). Run it
+// (F9), or upload it and type "telnetd" in the console; with "boot telnetd" there it starts after every reset.
 // Without the network or an address it tries again every 10 seconds (after a power cut the router may start slower
 // than the board), also after a loss of the WiFi. It runs until Ctrl+C (Stop in the tab Serial of Asmonite).
 // telnetd is a program for one board (its files, memory and LED are reached in the way of that chip): this one is for

@@ -5,7 +5,7 @@ Deutsch | [English](README.md)
 **Die Multitarget-Programmierumgebung für Mikrocontroller, für Windows.** Drei Architekturen, viele Boards, ein
 Werkzeug. **Program. Upload. Run and test.**
 
-Asmonite übersetzt Programme in **C** oder **Assembler** für das Board am USB-Kabel und startet sie dort mit F9. Der
+Asmonite übersetzt Programme in **C** oder **Assembler** für das Board am USB-Kabel und startet sie dort (F9). Der
 Debugger arbeitet direkt auf dem Board: Breakpoints, Einzelschritt (Step into), Step over und Run to Cursor, im
 C-Quelltext wie im Assembler. Dasselbe C-Programm läuft auf jedem dieser Boards. Die Konsole von Asmonite auf dem
 Board stellt das WLAN bereit: Ping, DHCP, `name.local`, auch während ein Programm läuft.
@@ -36,9 +36,9 @@ Kostenlos, eine kleine ZIP-Datei, nichts zu installieren. Aktuelle Version: **0.
   übersetzt in Millisekunden. Ein Programm für jedes Board: ohne Zeile `#pragma target` übersetzt Asmonite für das
   Board im Reiter Serial. Die Sprache: [asmonite.com/de/c.html](https://asmonite.com/de/c.html) und
   [cBelle/README.md](cBelle/README.md).
-- **Debuggen über das USB-Kabel**: F9 lädt das Programm hoch und startet es, dann Breakpoints, F7 / F8, bis zum
-  Cursor, Pause, die Variablen in Watch und unter der Maus; Register und Speicher bei Assembler. Ohne JTAG-Probe, ohne
-  BOOT-Taste, ohne Reset. Ausgabe und Stop im Reiter Serial.
+- **Debuggen über das USB-Kabel**: Asmonite lädt das Programm hoch und startet es (F9), dann Breakpoints, F7 / F8, bis
+  zum Cursor, Pause, die Variablen in Watch und unter der Maus; Register und Speicher bei Assembler. Ohne JTAG-Probe,
+  ohne BOOT-Taste, ohne Reset. Ausgabe und Stop im Reiter Serial.
 - **F1 erklärt die Zeile unter dem Cursor**: die Wörter und Operatoren von C und die Funktionen der Konsole, die
   Befehle von Xtensa, RISC-V und Arm mit Syntax, Flags und Beispiel. Auf Deutsch und Englisch.
 - **Die Konsole** auf dem Board ist eine kleine Shell, kein Interpreter: Dateien im Flash, Programme als Befehle mit
@@ -80,8 +80,8 @@ void main() {
 }
 ```
 
-Mit dem Board am USB-Kabel in Asmonite öffnen und **F9** drücken: Die LED blinkt. Einen Breakpoint auf eine Zeile
-setzen und wieder F9: Das Programm hält dort, F8 geht Zeile für Zeile weiter. Das ganze Beispiel:
+Mit dem Board am USB-Kabel in Asmonite öffnen und **starten (F9)**: Die LED blinkt. Einen Breakpoint auf eine Zeile
+setzen und wieder starten (F9): Das Programm hält dort, F8 geht Zeile für Zeile weiter. Das ganze Beispiel:
 [examples/common/blink.c](examples/common/blink.c).
 
 ## Außerdem in Asmonite

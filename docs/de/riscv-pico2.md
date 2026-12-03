@@ -6,8 +6,8 @@ danach lädt es die Programme über dieses Kabel, startet sie und geht Schritt f
 Befehlsreferenz ist die F1-Hilfe von Asmonite.
 
 > **Erster Start:** Board einstecken (einen Pico beim ersten Mal mit gedrückter Taste BOOTSEL), **Board > Board Manager** öffnen und **Prepare Board...** klicken: Dann
-> ist die Konsole von Asmonite auf dem Board, und F9 startet die Programme dort. Alles über den Board Manager:
-> [board-manager.md](board-manager.md).
+> ist die Konsole von Asmonite auf dem Board, und Asmonite startet die Programme dort (F9). Alles über den Board
+> Manager: [board-manager.md](board-manager.md).
 
 > **Die Beispiele dieser Seite:** Die Beispiele in C sind freigegeben
 > ([examples/README.de.md](../../examples/README.de.md)). Die in Assembler (`examples/<board>/…`) werden gerade noch
@@ -51,13 +51,13 @@ _start:
     pop  {r4, pc}       ; zurück zur Konsole
 ```
 
-- **F9** ohne Breakpoint: Asmonite assembliert das Programm, lädt es über das Kabel, und die Konsole startet es; der
-  Tab **Serial** zeigt, was es schreibt.
-- **F7** (Step into) oder F9 mit einem Breakpoint: dasselbe, aber der **Debug-Monitor** der Konsole hält es bei
-  `_start` an (oder am Breakpoint). **F7** geht einen Befehl weiter, **F8** über einen Aufruf hinweg (`bl`, `blx`),
-  **F4** läuft bis zum Cursor, **F5** setzt oder entfernt einen Breakpoint, **F9** läuft weiter, *Debug > Pause* hält
-  ein laufendes Programm an, **Strg+F2** (Stop) beendet es. Im Ausgabefenster steht „over the debug monitor of its
-  console“.
+- **Starten (F9)** ohne Breakpoint: Asmonite assembliert das Programm, lädt es über das Kabel, und die Konsole startet
+  es; der Tab **Serial** zeigt, was es schreibt.
+- **Debuggen**, ein Einzelschritt (F7) oder Starten (F9) mit einem Breakpoint: dasselbe, aber der **Debug-Monitor** der
+  Konsole hält es bei `_start` an (oder am Breakpoint). **F7** geht einen Befehl weiter, **F8** über einen Aufruf hinweg
+  (`bl`, `blx`), **F4** läuft bis zum Cursor, **F5** setzt oder entfernt einen Breakpoint, **Weiter (F9)** läuft weiter,
+  *Debug > Pause* hält ein laufendes Programm an, **Strg+F2** (Stop) beendet es. Im Ausgabefenster steht „over the debug
+  monitor of its console“.
 - Rechts stehen `r0` bis `r12`, `sp`, `lr`, `pc`, `xpsr` und seine Flags `N Z C V`; ein Doppelklick ändert einen
   Wert. Der Stack zeigt die Wörter ab `sp`; wo ein Wert in das Programm zeigt, nennt die Notiz das Label und die
   Zeile (so sind gesicherte Rücksprungadressen zu erkennen). Die Speicheransicht hat einen Schalter **Bytes / Code**:
@@ -136,11 +136,11 @@ mit `blx` dorthin; `r0` bis `r3` sind die Argumente, `r0` das Ergebnis, `r0` bis
 `examples/pico2/hello_console.asm` zeigt es. Dieselben Funktionen gibt es auch als Code zum Aufrufen bei
 `0x20079E00` (je 16 Bytes, in derselben Reihenfolge; der Pico: `0x20039E00`).
 
-**Programme in C:** `#pragma target pico2` (der Pico: `#pragma target pico`) und `#include "console.c"`; F9 startet sie
-über die Konsole, mit einem Breakpoint debuggen F9, F7 und F8 sie, mit den Variablen. Ein Programm ohne Zeile
-`#pragma target` übersetzt Asmonite für das Board unter **Project > Target**; so laufen auch die Beispiele in
-`examples/common/` hier, zum Beispiel `hello.c` und `blink.c`. Pico W und Pico 2 W haben ihre LED am WLAN-Chip: `led()` schaltet sie dort
-(der erste Aufruf startet den Chip, wie `wlan on`).
+**Programme in C:** `#pragma target pico2` (der Pico: `#pragma target pico`) und `#include "console.c"`; Asmonite
+startet sie über die Konsole (F9), mit einem Breakpoint lassen sie sich debuggen (F9, F7, F8), mit den Variablen. Ein
+Programm ohne Zeile `#pragma target` übersetzt Asmonite für das Board unter **Project > Target**; so laufen auch die
+Beispiele in `examples/common/` hier, zum Beispiel `hello.c` und `blink.c`. Pico W und Pico 2 W haben ihre LED am
+WLAN-Chip: `led()` schaltet sie dort (der erste Aufruf startet den Chip, wie `wlan on`).
 
 ## Das WLAN von Pico W und Pico 2 W
 

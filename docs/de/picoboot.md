@@ -48,12 +48,12 @@ _start:
     bx   lr
 ```
 
-Steht das Board in seinem USB-Boot, nehmen F9 (Ausführen) und F7 (Schritt hinein) diesen Weg von selbst; das
+Steht das Board in seinem USB-Boot, nehmen Starten (F9) und ein Einzelschritt (F7) diesen Weg von selbst; das
 Ausgabefenster sagt „in its USB boot (BOOTSEL), over its USB cable“. Das Programm kommt ins RAM
 bei `.imagebase` (ab `0x20000000` bis `0x2003F000`, 252 KB), wird zurückgelesen und startet bei `_start`; F7 hält dort
 an. Dann wie bei den anderen Boards: F7 und F8 gehen Zeile für Zeile, F8 geht über `bl`, F5 setzt einen Breakpoint,
-F9 läuft bis zum nächsten, die Register `r0` bis `r15` und `xPSR` zeigen den Stand, und das Speicherfenster liest das
-RAM und das ROM.
+Weiter (F9) läuft bis zum nächsten, die Register `r0` bis `r15` und `xPSR` zeigen den Stand, und das Speicherfenster
+liest das RAM und das ROM.
 
 Das Programm startet mit `sp` bei `0x2003F000` (sein Stack wächst von dort nach unten) und `lr` an der Endmarke des
 Debuggers: Es wird wie eine Funktion aufgerufen. Wenn es zurückkehrt (`bx lr`, oder `pop {..., pc}` nach einem
@@ -63,7 +63,7 @@ Debuggers: Es wird wie eine Funktion aufgerufen. Wenn es zurückkehrt (`bx lr`, 
 The program returned: r0 = 42 (0x2A), r1 = 0 (0x0)
 ```
 
-und das Board ist bereit für das nächste F9, weiter in seinem USB-Boot.
+und das Board ist bereit für den nächsten Start (F9), weiter in seinem USB-Boot.
 
 **Keine Pause.** Das Programm läuft, während das Boot-ROM auf es wartet: Ein laufendes Programm lässt sich nicht
 anhalten, und Stop lässt es weiterlaufen. Ein Breakpoint muss also gesetzt sein, bevor das Programm in eine Schleife

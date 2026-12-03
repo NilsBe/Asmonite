@@ -2,7 +2,7 @@
 // every UDP packet that comes to port 7777 back to its sender, as it came; it shows each one (its length, the sender,
 // its first bytes as text). The same source for the ESP32, the ESP32-S3, the ESP32-C3, the ESP32-S31, the Pico W and
 // the Pico 2 W: Asmonite translates it for the board of Project > Target, include "net.c" takes the small IP
-// stack of cBelle and the WiFi of that board from cBelle\lib. Start it with F9, or upload it and type "udpecho" in the
+// stack of cBelle and the WiFi of that board from cBelle\lib. Run it (F9), or upload it and type "udpecho" in the
 // console; it runs until Ctrl+C (Stop in the tab Serial of Asmonite).
 //
 // From a PC in the same network (the board shows its address), with Python:

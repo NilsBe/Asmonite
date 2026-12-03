@@ -9,7 +9,7 @@ program in C connects to a network, gets an address by DHCP and speaks UDP and T
 at a breakpoint.
 
 > **First start:** Plug the board in, open **Board > Board Manager** and click **Prepare Board...**: then the
-> Asmonite console is on the board, and F9 runs programs there. All about the Board Manager:
+> Asmonite console is on the board, and Asmonite runs programs there (F9). All about the Board Manager:
 > [board-manager.md](board-manager.md).
 
 > **The examples of this page:** the examples in C are released ([examples/README.md](../../examples/README.md)). Those
@@ -61,11 +61,12 @@ _start:
     ...
 ```
 
-When the console of Asmonite is on the board (Prepare Board in the Board Manager) and the program has no breakpoint, F9 puts it into
-the RAM over the console and starts it, without the download mode and without a reset; the tab Serial shows its output
-(see [boards.md](boards.md)). First Asmonite compares the console in the flash with its own: when it is another one (of
-an older version of Asmonite), it writes its own over the boot ROM (about 11 seconds; the files and the network of the
-board stay), the WiFi package too when the board has another one, and then starts the program.
+When the console of Asmonite is on the board (Prepare Board in the Board Manager) and the program has no breakpoint,
+Asmonite puts it into the RAM over the console (F9) and starts it, without the download mode and without a reset; the
+tab Serial shows its output (see [boards.md](boards.md)). First Asmonite compares the console in the flash with its own:
+when it is another one (of an older version of Asmonite), it writes its own over the boot ROM (about 11 seconds; the
+files and the network of the board stay), the WiFi package too when the board has another one, and then starts the
+program.
 
 With a breakpoint, F7 or F8 the debugger starts. When the console is there, it goes over the console too: Asmonite
 loads the debug monitor into the RTC FAST memory over the console, the console calls the program as `run` does, and
@@ -73,13 +74,13 @@ the monitor stops it at its entry. After the end of the program or Stop the cons
 (code n)", "Program stopped by the debugger."), without a reset and without the BOOT button; the next session begins
 after half a second. Without a console on the board, and for Write to Flash and Run, the way over the boot ROM holds:
 
-F9 (run) or F7 (single step) puts the chip into the download mode, the boot ROM loads Asmonite's debug monitor into
+Run (F9) or a single step (F7) puts the chip into the download mode, the boot ROM loads Asmonite's debug monitor into
 its RTC FAST memory and starts it, and the monitor loads the program at `.imagebase` and starts it at `_start`
 (without `_start`: at its first byte); F7 stops there. Then as with the other boards: F7 and F8 go line by line (also
-into and over `call8` and the other calls with register windows), F5 sets a breakpoint, F9 runs to the next one; the
-registers `a0` to `a15` of the window, `pc`, `ps`, `sar`, `windowbase`, `windowstart` and the loop registers are in the
-register window, the memory window reads the memory of the chip. When the program returns, the session ends and the
-output window shows its value. There are two ways:
+into and over `call8` and the other calls with register windows), F5 sets a breakpoint, Continue (F9) runs to the next
+one; the registers `a0` to `a15` of the window, `pc`, `ps`, `sar`, `windowbase`, `windowstart` and the loop registers
+are in the register window, the memory window reads the memory of the chip. When the program returns, the session ends
+and the output window shows its value. There are two ways:
 
 - **If `_start` begins with `entry`**, the program comes as the console calls it (`callx8`, with register windows).
   `retw` ends it, its value is `a2`. This is the way for programs that run over the console too and go back to it,
@@ -89,7 +90,7 @@ output window shows its value. There are two ways:
 
 **Debug > Pause** stops a running program where it is, also in an endless loop; **Stop** (Ctrl+F2) ends the session
 at once. For that Asmonite sends a byte over UART0: while the program runs, it raises an NMI in the monitor (see
-below). A running program does not disturb the next F9: it resets the chip anyway.
+below). A running program does not disturb the next run (F9): it resets the chip anyway.
 
 The program starts with `sp` (`a1`) at `0x3FFC0000` in the DRAM and `ps` = `0x00040025` (calls with register windows,
 interrupt level 5: only the debug exception and the NMI get through). An exception of the program (an illegal
@@ -149,12 +150,12 @@ The core runs at 40 MHz (the crystal), in the download mode and after a start fr
 .imagebase 0x40080000
 ```
 
-F9 or F7 write the program into the flash at the address `0x1000`, as an image of the boot ROM (chip id 0, a segment
-at `.imagebase` and one for `.data` if the program has it), over the boot ROM; then the debugger starts the monitor
-again, loads the program into the IRAM as the boot ROM does at every start, and debugs it there. After a reset (EN)
-the boot ROM starts it from the flash by itself. It replaces the firmware that was in the flash before (its bootloader
-is at `0x1000`). While the flash is written, no terminal may have the COM port open. An image that does not fit into
-the flash of the board Asmonite refuses.
+Run (F9) or a single step (F7) writes the program into the flash at the address `0x1000`, as an image of the boot ROM
+(chip id 0, a segment at `.imagebase` and one for `.data` if the program has it), over the boot ROM; then the debugger
+starts the monitor again, loads the program into the IRAM as the boot ROM does at every start, and debugs it there.
+After a reset (EN) the boot ROM starts it from the flash by itself. It replaces the firmware that was in the flash
+before (its bootloader is at `0x1000`). While the flash is written, no terminal may have the COM port open. An image
+that does not fit into the flash of the board Asmonite refuses.
 
 **Project > Write to Flash and Run (ESP32)** does the same for a program with `.target esp32` (without `flash`): so
 the same source goes into the RAM (F9) or into the flash without a change. As the program takes the place of the
@@ -195,10 +196,11 @@ the flash chip when it starts). Any terminal program works with it (`ls`, `cat`,
 with it:
 
 - **Prepare Board** writes the console into the flash (over the boot ROM), makes its file system when there
-  is none, and brings the WiFi package. F9 replaces a console of an older version of Asmonite by itself (see above).
-  With the console its help goes onto the board as the file `help.txt` (from `boards/esp32/help.txt`); `help` shows
-  it. Without it, after `format` for example, `help` shows a short list of the commands. Another `help.txt` uploaded
-  (Upload File...) changes the help on the board; the next update of the console writes the one of Asmonite again.
+  is none, and brings the WiFi package. When it runs a program (F9), Asmonite replaces a console of an older version by
+  itself (see above). With the console its help goes onto the board as the file `help.txt` (from
+  `boards/esp32/help.txt`); `help` shows it. Without it, after `format` for example, `help` shows a short list of the
+  commands. Another `help.txt` uploaded (Upload File...) changes the help on the board; the next update of the console
+  writes the one of Asmonite again.
 - The Board Manager shows the files of the board, above them what it knows about the board (chip, console, flash),
   and its network: whether the WiFi is off, connecting or connected, the address, the MAC and the name
   (`name.local`). Right after a reset the address is missing for a few seconds: **Refresh** reads it again.
@@ -219,8 +221,8 @@ with it:
   restarts again and again ("flash read err, 1000"; the S3 and the C3: "invalid header: 0xffffffff"): the Board
   Manager and the tab Serial say so, and Prepare Board makes it a board for Asmonite again.
 - **Install WiFi** writes the WiFi package anew (seldom needed, see below).
-- A program for F9 fits as it is: its code may take `0x40080000..0x40092FFF` (76 KB; a larger one up to `0x4009BFFF`,
-  then without the WiFi), its data `0x3FFB0000..0x3FFCFFFF`; the console lies above them.
+- A program that Asmonite runs in the RAM (F9) fits as it is: its code may take `0x40080000..0x40092FFF` (76 KB; a
+  larger one up to `0x4009BFFF`, then without the WiFi), its data `0x3FFB0000..0x3FFCFFFF`; the console lies above them.
 
 **When a program ends, the console is active again.** It calls the program with `callx8`, as the ROM calls a function,
 on the program's own stack (`sp` = `0x3FFC0000`, as under the debugger). A program that begins with `entry` ends in one
@@ -277,9 +279,9 @@ A program writes into the flash only through files, so it cannot damage the cons
 
 In C, `#include "console.c"` (`cBelle/lib/esp32/`) brings these functions, with `println`, `print_int` and
 the other output functions of `console_text.c` (`cBelle/lib/`). The example `examples/common/runs.c`
-counts in the file `runs.txt` how often it ran. The functions exist when the console starts the program: F9 without a
-breakpoint, `run` or a command. With a breakpoint it runs under the debugger; only `exit` is tried there so far. A
-program that starts from the flash by itself has no console; it has to write its text over UART0 itself.
+counts in the file `runs.txt` how often it ran. The functions exist when the console starts the program: run (F9)
+without a breakpoint, `run` or a command. With a breakpoint it runs under the debugger; only `exit` is tried there so
+far. A program that starts from the flash by itself has no console; it has to write its text over UART0 itself.
 
 The window has the serial port while it is open (the tab Serial lets it go). The console does not run under the
 debugger: the debug monitor takes every byte on UART0 as its pause. A board formatted before 0.12.0 keeps its file
@@ -289,7 +291,7 @@ system of 2 MB until the next Format.
 
 Asmonite compiles C with its own compiler cBelle (`cbelle.exe`, a subset of C without floating point). A program with
 `#pragma target esp32` becomes code for the IRAM and data for the DRAM, as an assembler program with
-`.target esp32`; F9 loads it and debugs it **in its source** (breakpoints, F7/F8 line by line, variables under the
+`.target esp32`; Asmonite loads it and debugs it **in its source** (breakpoints, F7/F8 line by line, variables under the
 mouse and in the window Watch), Project > Write to Flash and Run (ESP32) writes it into the flash.
 
 ```c
@@ -328,9 +330,9 @@ programs. **No ESP-IDF is needed for it.**
 
 **The WiFi package:** the library, the parts of `wlan.rom` for the RAM and `wlansvc` lie together in a fixed room of the
 flash, `0x100000` to `0x1FFFFF`, below the file system. At `0x1F0000` there is a head with a mark and, for each part,
-its place, length and CRC-32. **Nothing has to be done for it:** when F9 starts a program that uses `wifi.c` (also
-through `net.c`), Asmonite checks the head on the board and writes the package over the console when it is
-missing or another one than the one of this version of Asmonite (about 370 KB, about 13 seconds); F9 replaces another
+its place, length and CRC-32. **Nothing has to be done for it:** when Asmonite runs (F9) a program that uses `wifi.c`
+(also through `net.c`), Asmonite checks the head on the board and writes the package over the console when it is
+missing or another one than the one of this version of Asmonite (about 370 KB, about 13 seconds); it replaces another
 package also for programs without the WiFi. Prepare Board puts it there as well, **Install WiFi** in the Board Manager
 does the same by hand. When the WiFi runs on the second core, the console switches it off first itself; it starts again
 at the next start of the console or with `wlan on`.
@@ -382,12 +384,12 @@ password too: it keeps the curious out of a home network, it is not for access f
 later, telnetd ends the session and gets an address again after the new connection. It ends only when the board
 keeps no network (`wlan set`).
 
-**A program with WiFi:** open for example `examples/common/ntp.c` and press F9. The examples connect to the network of
-the board with `wifi_connect_saved()`, end with `wifi_done()` and return to the console: the connection of the console
-stays, the next example is in the network at once. The servers (`udpecho`, `webserver`, `telnetd`) run until Stop in
-the tab Serial (Ctrl+C) ends them. The program loads the service from the WiFi package itself at its first WiFi call
-(`wifi.c`), with F9 as with `run ntp` in the console or as the autostart. A program that wants to name its network
-itself calls `wifi_connect(name, password)`.
+**A program with WiFi:** open for example `examples/common/ntp.c` and run it (F9). The examples connect to the network
+of the board with `wifi_connect_saved()`, end with `wifi_done()` and return to the console: the connection of the
+console stays, the next example is in the network at once. The servers (`udpecho`, `webserver`, `telnetd`) run until
+Stop in the tab Serial (Ctrl+C) ends them. The program loads the service from the WiFi package itself at its first WiFi
+call (`wifi.c`), when run (F9) as with `run ntp` in the console or as the autostart. A program that wants to name its
+network itself calls `wifi_connect(name, password)`.
 
 **Writing files while the WiFi runs:** the code of the library and its interrupts run on the second core from the
 flash, through the cache. While the console erases, writes or reads the flash, the cache must not fetch from it. So
@@ -399,7 +401,7 @@ and for `file_write` of a program; a connection stays up. If the second core doe
 **A large program without the WiFi:** beside the WiFi a program has 76 KB for its code; cBelle stays in this
 window. A program in assembly may take the **large window** up to `0x4009BFFF` (112 KB). The console sees from the
 addresses of the program that it reaches into the room of the WiFi, stops the WiFi first and starts it again in the
-background when the program has ended. This holds for F9, `run` and the debugger.
+background when the program has ended. This holds for run (F9), `run` and the debugger.
 
 **Debugging while the WiFi runs:** the service and the WiFi run on the **second core** of the ESP32, the program on the
 first. The debugger stops the first one only: while the program stands at a breakpoint, the station stays connected,
@@ -517,10 +519,10 @@ depending on the module, PSRAM in which even code can run there.
 |---|---|
 | "No board with an ESP32 is plugged in" | The USB cable (some carry power only), the driver of the USB serial chip |
 | "… does not go into the download mode by itself: hold the BOOT button" | Hold BOOT down until the program runs |
-| "COM14 is open in another program" | Close the terminal, then F9 again |
+| "COM14 is open in another program" | Close the terminal, then run (F9) again |
 | "The Asmonite console does not respond" (Board Manager) | A program runs (Reset), or the console is not in the flash (Prepare Board) |
 | "flash read err, 1000" at the COM port | The flash is empty (a new or erased board): Prepare Board in the Board Manager |
-| "wifi_connect: error 2041 (the WiFi package is not on the board …)" | Start the program with F9 (Asmonite writes the package), or Install WiFi in the Board Manager |
+| "wifi_connect: error 2041 (the WiFi package is not on the board …)" | Run the program (F9; Asmonite writes the package), or Install WiFi in the Board Manager |
 | "the board keeps no WiFi network" | `wlan set` in the console (in the tab Serial) |
 | "… the access point said no" / "no answer of the access point" | The password (`wlan set` again), the name of the network, a network on 2.4 GHz in reach |
 | The board starts again every few seconds | A program in the flash that does not switch the watchdogs off |

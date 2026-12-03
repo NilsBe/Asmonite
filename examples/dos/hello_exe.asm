@@ -14,7 +14,7 @@
 ; labels are counted from the start of the image. The file is padded to 512
 ; bytes (one page), so the sizes in the header are constants.
 ;
-; Asmonite: F9 runs it in QEMU with FreeDOS. The output file is hello_asm.exe
+; Asmonite runs it in QEMU with FreeDOS (F9). The output file is hello_asm.exe
 ; (named by ".output"; without it ".format binary" with the 'MZ' signature gets the
 ; extension .exe of the source name).
 

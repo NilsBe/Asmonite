@@ -16,6 +16,15 @@ vorhandene Quelltexte bedeuten; solche Änderungen stehen unter „Geändert“ 
   ohne Vorzeichen und `&`; jeder Block, der läuft, schreibt eine Zeile mit `printf`, die Summe 31 ist der Exit-Code;
   auf einem Windows-on-ARM-Rechner ausprobiert. **`if_arm32`** macht dasselbe in Thumb-2 (32 Bit).
 
+### Geändert
+- **Die Doku nennt die Handlung, die Taste steht in Klammern dahinter**: „starten (F9)“, „ein Einzelschritt (F7)“,
+  „Weiter (F9)“, „debuggen“ statt „F9 drücken“ oder „F9 lädt …“ (Doku, READMEs, die C-Hilfe, die Beispiele, die
+  README der ZIP-Datei).
+
+### Behoben
+- **DismoniteC `-o out.asm`** mit einem Dateinamen ohne Ordner brach mit „Unable to create directory“ ab, wenn die
+  Datei noch nicht da war; sie wird jetzt in den aktuellen Ordner geschrieben.
+
 ## 0.19.0 – 2026-12-02
 
 ### Kurz gesagt

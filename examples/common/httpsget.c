@@ -3,7 +3,7 @@
 // handshake with it and asks for a page through it. It shows how long the handshake took, the status line and the
 // header lines of the answer, the title of the page, how many bytes came and how long it all took. The same source
 // for the ESP32, the ESP32-S3, the ESP32-C3, the ESP32-S31, the Pico W and the Pico 2 W: include "tls.c" takes
-// the TLS of cBelle (and with it TCP, SHA-256, ChaCha20-Poly1305 and X25519) from cBelle\lib. Start it with F9, or
+// the TLS of cBelle (and with it TCP, SHA-256, ChaCha20-Poly1305 and X25519) from cBelle\lib. Run it (F9), or
 // upload it and type "httpsget" in the console (an argument can only be given there).
 //
 // "httpsget" in the console asks example.com for "/"; with an argument that address: "httpsget www.google.com/",

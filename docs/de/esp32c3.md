@@ -5,7 +5,7 @@ Port und JTAG-Debugger ist. Asmonite nutzt beides: Es debuggt ein Programm im RA
 Flash, **mit einem USB-Kabel, ohne Debug-Probe, ohne OpenOCD und ohne ESP-IDF**.
 
 > **Erster Start:** Board einstecken, **Board > Board Manager** öffnen und **Prepare Board...** klicken: Dann
-> ist die Konsole von Asmonite auf dem Board, und F9 startet Programme dort. Alles über den Board Manager:
+> ist die Konsole von Asmonite auf dem Board, und Asmonite startet Programme dort (F9). Alles über den Board Manager:
 > [board-manager.md](board-manager.md).
 
 > **Die Beispiele dieser Seite:** Die Beispiele in C sind freigegeben
@@ -43,7 +43,7 @@ _start:
     ...
 ```
 
-Mit F9 (Ausführen) oder F7 (Einzelschritt) setzt der Debugger den Chip zurück und hält ihn sofort an, bevor die
+Beim Starten (F9) oder einem Einzelschritt (F7) setzt der Debugger den Chip zurück und hält ihn sofort an, bevor die
 Firmware im Flash startet, lädt das Programm nach `0x40380000` und hält bei `_start`. Dann gehen: Schritte (F7, F8),
 Breakpoints (F5; der Kern hat Hardware-Breakpoints dafür), die Register `x0` .. `x31` und `pc`, der Speicher. Nach
 einem Reset (die RESET-Taste) läuft wieder die Firmware des Flash.
@@ -60,10 +60,10 @@ nächsten Reset nichts mehr ins RAM des Codes schreiben. Angehalten, bevor die F
 .imagebase 0x40380000
 ```
 
-F9 oder F7 schreiben das Programm jetzt in den Flash an Adresse 0, als Image des Boot-ROM: Das Boot-ROM lädt es bei
-jedem Start ins RAM nach `0x40380000`. Geschrieben wird über den **seriellen Port** des Chips (den COM-Port des Boards),
-mit dem Protokoll seines Boot-ROM; in diesem Moment darf kein Terminalprogramm (PuTTY o. ä.) den Port offen haben
-(der Reiter Serial von Asmonite gibt ihn von selbst frei).
+Starten (F9) oder ein Einzelschritt (F7) schreibt das Programm jetzt in den Flash an Adresse 0, als Image des Boot-ROM:
+Das Boot-ROM lädt es bei jedem Start ins RAM nach `0x40380000`. Geschrieben wird über den **seriellen Port** des Chips
+(den COM-Port des Boards), mit dem Protokoll seines Boot-ROM; in diesem Moment darf kein Terminalprogramm (PuTTY o. ä.)
+den Port offen haben (der Reiter Serial von Asmonite gibt ihn von selbst frei).
 Danach lässt der Debugger das Boot-ROM das Programm starten und hält bei `_start` – das Programm ist also genau so
 zu sehen, wie es auch ohne Debugger startet. Es startet außerdem nach jedem Reset von selbst.
 
@@ -98,7 +98,7 @@ Unter dem Debugger zeigt sie der Reiter **Serial** neben dem Ausgabefenster: Er 
 COM-Port, wenn der Debugger das Programm geladen hat. Der Debugger hat den JTAG desselben USB-Anschlusses, der
 serielle Port bleibt frei; nur der Reset ins Boot-ROM und das Schreiben des Flash gehen über ihn, deshalb gibt der
 Reiter ihn beim Start der Sitzung frei. Connect und Disconnect bleiben benutzbar. (Ein Terminal eines anderen
-Programms muss vor F9 geschlossen sein.)
+Programms muss vor dem Starten (F9) geschlossen sein.)
 
 Der RISC-V-Kern des C3 liest und schreibt Bytes auch unter der IRAM-Adresse des Programms (`lbu`, `sb`): Die Texte der
 Beispiele stehen neben ihrem Code.
@@ -144,12 +144,12 @@ dafür keinen Platz hat; dort wird die Adresse nur erneuert, während die Konsol
 
 Asmonite übersetzt C mit seinem eigenen Compiler cBelle (`cbelle.exe`, eine Teilmenge von C ohne Gleitkomma;
 [cBelle/README.md](../../cBelle/README.md)). Ein Programm mit `#pragma target esp32c3` (oder ohne Zeile `#pragma
-target`, wenn **Project > Target** auf dem C3 steht) wird zu Code für das RAM der Programme ab `0x40380000`; F9, F7
-und F8 laden es über den USB-JTAG und debuggen es **in seinem Quelltext**: Breakpoints, ein F8 je Zeile, die Variablen
-unter der Maus und im Fenster Watch. Die Konsole startet es (der Stack der Programme, Strg+C, `exit`; seine Ausgabe und
-„Program ended“ im Reiter Serial) und ist danach wieder am Prompt. Damit sie dabei nicht mitten in ihrem WLAN-Dienst
-unterbrochen wird, hält sie für den Debugger selbst an einer sicheren Stelle an (Konsole 7; eine ältere ersetzt
-**Prepare Board**). Compile and Upload legt das Programm als Datei auf das Board.
+target`, wenn **Project > Target** auf dem C3 steht) wird zu Code für das RAM der Programme ab `0x40380000`; Asmonite
+lädt es über den USB-JTAG und debuggt es **in seinem Quelltext** (F9, F7, F8): Breakpoints, ein F8 je Zeile, die
+Variablen unter der Maus und im Fenster Watch. Die Konsole startet es (der Stack der Programme, Strg+C, `exit`; seine
+Ausgabe und „Program ended“ im Reiter Serial) und ist danach wieder am Prompt. Damit sie dabei nicht mitten in ihrem
+WLAN-Dienst unterbrochen wird, hält sie für den Debugger selbst an einer sicheren Stelle an (Konsole 7; eine ältere
+ersetzt **Prepare Board**). Compile and Upload legt das Programm als Datei auf das Board.
 
 `#include "console.c"` bringt die Funktionen der Konsole (aus `cBelle/lib/esp32c3/`), `wifi.c` das WLAN über den
 Dienst und `cpuclock.c` den Takt. Die Beispiele in `examples/common/` laufen auch hier; die mit WLAN (`scan`,
@@ -157,19 +157,19 @@ Dienst und `cpuclock.c` den Takt. Die Beispiele in `examples/common/` laufen auc
 kommt vom WLAN-Dienst. `httpsget` ist für den C3 noch zu groß. Dazu kommen `examples/esp32c3/clockspeed.c` und
 `setclock.c` (der Takt, [takt.md](takt.md)).
 
-F9 führt ein Assembler-Programm weiter wie oben über den USB-JTAG aus: Ein Programm im RAM hält die Konsole bis zum nächsten
-Reset an; ein Programm für das Flash (`.target esp32c3 flash`) tritt an ihre Stelle (Prepare Board bringt sie
-zurück; die Dateien bleiben).
+Ein Assembler-Programm startet Asmonite (F9) weiter wie oben über den USB-JTAG: Ein Programm im RAM hält die Konsole bis
+zum nächsten Reset an; ein Programm für das Flash (`.target esp32c3 flash`) tritt an ihre Stelle (Prepare Board bringt
+sie zurück; die Dateien bleiben).
 
 ## Wenn etwas nicht geht
 
 | Meldung oder Zeichen | Was tun |
 |---|---|
 | „the ESP32-C3 is plugged in, but ... has not given its USB JTAG an interface“ | Debug targets > ESP32-C3 > Set up the USB JTAG (einmal je Board) |
-| „COM8 is open in another program“ | Das Terminal (PuTTY …) schließen, dann noch einmal F9 |
+| „COM8 is open in another program“ | Das Terminal (PuTTY …) schließen, dann noch einmal starten (F9) |
 | „the core of the ESP32-C3 hangs“ | RESET am Board drücken, dann noch einmal |
-| Das Board startet alle paar Sekunden neu, der COM-Port kommt und geht, ein Terminal zeigt `invalid header: 0xffffffff`; F9 meldet „does not answer over USB JTAG: … (error 31)“ | Der Flash ist leer (Erase Flash im Board Manager, oder ein Schreiben wurde nicht fertig): BOOT halten, RESET drücken (oder das Board anstecken), BOOT loslassen, dann F9; ein Programm für den Flash beendet das |
-| Das Board antwortet gar nicht | BOOT halten, RESET drücken, BOOT loslassen: Der Chip wartet in seinem Boot-ROM; dann F9 |
+| Das Board startet alle paar Sekunden neu, der COM-Port kommt und geht, ein Terminal zeigt `invalid header: 0xffffffff`; beim Starten (F9) kommt „does not answer over USB JTAG: … (error 31)“ | Der Flash ist leer (Erase Flash im Board Manager, oder ein Schreiben wurde nicht fertig): BOOT halten, RESET drücken (oder das Board anstecken), BOOT loslassen, dann starten (F9); ein Programm für den Flash beendet das |
+| Das Board antwortet gar nicht | BOOT halten, RESET drücken, BOOT loslassen: Der Chip wartet in seinem Boot-ROM; dann starten (F9) |
 | Nichts auf dem COM-Port | Ist das Programm für den USB-Port (`blink_ram.asm`) oder für UART0 (`hello_uart_ram.asm`)? |
 
 ## Grenzen

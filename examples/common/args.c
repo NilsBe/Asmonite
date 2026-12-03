@@ -1,8 +1,8 @@
 // Args: shows the arguments the program gets. That is the text behind its name in the console ("args one two"), or
-// with F9 the text of Run > Parameters in Asmonite. args() gives it as one text ("" without one); the program shows it
+// on a run (F9) the text of Run > Parameters. args() gives it as one text ("" without one); the program shows it
 // whole, then word by word. The same source for every board with the console (the ESP32, the ESP32-S3, the
 // ESP32-C3, the ESP32-S31, the Pico and the Pico 2, also with WiFi): it has no line #pragma target, so Asmonite
-// translates it for the board of Project > Target (Windows too). Start it with F9.
+// translates it for the board of Project > Target (Windows too). Run it (F9).
 // expect-output: no arguments: set some in Run > Parameters, or type them behind the name in the console (args one two)
 #include "console.c"
 

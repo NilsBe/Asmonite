@@ -1,6 +1,6 @@
 // RGB: the RGB LED of the ESP32-S3 board (a WS2812 at GPIO 48, as on the ESP32-S3 DevKitC): red, green and blue,
 // half a second each, then once around the colour wheel; three rounds, then the LED goes off and the program ends
-// (back to the console). Start it with F9. A board with its WS2812 at another pin: set RGB_PIN below.
+// (back to the console). Run it (F9). A board with its WS2812 at another pin: set RGB_PIN below.
 //
 // A WS2812 takes 24 bits (green, red, blue, the high bit first): a 0 is high for 0.35 us, a 1 for 0.7 us, each bit
 // 1.25 us; low for more than 50 us takes the colour. Such short times are a job for the RMT (Remote Control

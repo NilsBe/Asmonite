@@ -6,8 +6,8 @@
 ;      targets > ESP32-C3 > "Set up the USB JTAG")
 ;   2. press F7: the debugger resets the chip and halts it, the program goes into the RAM at 0x40380000 and the
 ;      debugger stops at _start
-;   3. F7 goes one instruction on (into a subroutine too), F8 goes over a call; F5 on a line sets a breakpoint, F9
-;      runs to it. The register window shows x0 to x31 (with their names: ra, sp, t0, a0 ...) and pc.
+;   3. F7 goes one instruction on (into a subroutine too), F8 goes over a call; F5 on a line sets a breakpoint, Continue
+;      (F9) runs to it. The register window shows x0 to x31 (with their names: ra, sp, t0, a0 ...) and pc.
 ;   4. at the end the program waits in a loop at done: Debug > Pause stops it there (a0 = 120, the result),
 ;      Ctrl+F2 ends the session. The flash is not touched: after a reset the program of the board runs again.
 ;

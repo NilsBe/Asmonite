@@ -3,8 +3,8 @@
 ;
 ;   1. plug in the board (with the console of Asmonite on it, or without: then the boot ROM loads the program)
 ;   2. press F7: the program goes into the RAM at 0x40080000 and the debugger stops at _start
-;   3. F7 goes one instruction on (into a subroutine too), F8 goes over a call; F5 on a line sets a breakpoint, F9
-;      runs to it. The register window shows a0 to a15, pc, sar and the loop registers lbeg, lend and lcount.
+;   3. F7 goes one instruction on (into a subroutine too), F8 goes over a call; F5 on a line sets a breakpoint, Continue
+;      (F9) runs to it. The register window shows a0 to a15, pc, sar and the loop registers lbeg, lend and lcount.
 ;   4. at the end retw goes back to the console: the output window shows a2, the result (120)
 ;
 ; The registers: a0 to a15 are the 16 registers a program sees. a0 holds the return address of a call, a1 is the

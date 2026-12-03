@@ -10,7 +10,7 @@
 // What is measured is the board and the code cBelle makes for it together: a C compiler would be faster everywhere.
 // On the PC (Windows) the tasks take less than the 16 ms steps of its millis(): the times there say little.
 // The same source for every board (no line #pragma target), and for Windows too: the PC as a yardstick. A smaller time
-// is faster. Start it with F9, or upload it and type "bench" in the console.
+// is faster. Run it (F9), or upload it and type "bench" in the console.
 
 #include "console.c"
 

@@ -3,7 +3,7 @@
 // with the time it took, at the end the count and the times as the ping of a PC does. The same source for the ESP32,
 // the ESP32-S3, the ESP32-C3, the ESP32-S31, the Pico W and the Pico 2 W: it has no line #pragma target, so Asmonite
 // translates it for the board of Project > Target (the board in the tab Serial), and include "net.c" takes the
-// small IP stack of cBelle and the WiFi of that board from cBelle\lib. Start it with F9, or upload it and type "ping"
+// small IP stack of cBelle and the WiFi of that board from cBelle\lib. Run it (F9), or upload it and type "ping"
 // in the console (an argument can only be given there).
 //
 // With an argument it pings that host instead: "ping 192.168.1.20" (an address) or "ping example.com" (a name, by DNS)

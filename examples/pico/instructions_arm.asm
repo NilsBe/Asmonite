@@ -6,7 +6,7 @@
 ;   2. press F7: the debugger goes over the debug monitor of the console, the program goes into the RAM at
 ;      0x20000000 and the debugger stops at _start
 ;   3. F7 goes one instruction on (into a subroutine too), F8 goes over a call (bl, blx); F5 on a line sets a
-;      breakpoint, F9 runs to it. The register window shows r0 to r12, sp, lr, pc and the flags N Z C V.
+;      breakpoint, Continue (F9) runs to it. The register window shows r0 to r12, sp, lr, pc and the flags N Z C V.
 ;   4. at the end the program goes back to the console: "Program ended (code 120)", r0 is the result
 ;
 ; The Cortex-M0+ knows Thumb-1: almost only instructions of 16 bits. Most of them work on r0 to r7 only and set the

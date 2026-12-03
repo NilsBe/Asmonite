@@ -57,20 +57,21 @@ laufendes Programm bekäme es sonst als Eingabe. Ging eine Debug-Sitzung auf dem
 auf dem Board), setzt der Reiter das Board danach zurück; über die Konsole ist sie ohnehin wieder aktiv. **Stop**
 schickt Ctrl+C: Die Konsole beendet das Programm, das sie gestartet hat.
 
-**F9 über die Konsole (ESP32, ESP32-S3):** Ist der Reiter mit dem Board des Programms verbunden (`target "esp32"` bzw.
-`.target esp32`, für das S3 `esp32s3`) und hat das Programm keinen Breakpoint, bringt F9 es über die Konsole ins RAM
-und startet es dort: ohne Download-Modus, ohne BOOT-Taste, ohne Reset. Was es schreibt, erscheint im Reiter, Stop
-beendet es, und die Konsole meldet sein Ende. Läuft gerade ein Programm, beendet F9 es zuerst mit Ctrl+C. Mit einem
-Breakpoint startet F9 den Debugger wie bisher; ein Programm für den Flash (`.target esp32 flash`) ebenso. Ist das
-Programm für ein Board, heißt F9 im Menü Debug darum **Run in RAM / Continue**: Nach einem Reset ist das Programm weg.
+**Starten (F9) über die Konsole (ESP32, ESP32-S3):** Ist der Reiter mit dem Board des Programms verbunden (`target
+"esp32"` bzw. `.target esp32`, für das S3 `esp32s3`) und hat das Programm keinen Breakpoint, bringt Asmonite es beim
+Starten (F9) über die Konsole ins RAM und startet es dort: ohne Download-Modus, ohne BOOT-Taste, ohne Reset. Was es
+schreibt, erscheint im Reiter, Stop beendet es, und die Konsole meldet sein Ende. Läuft gerade ein Programm, beendet
+Asmonite es zuerst mit Ctrl+C. Mit einem Breakpoint debuggt Asmonite das Programm wie bisher; ein Programm für den Flash
+(`.target esp32 flash`) ebenso. Ist das Programm für ein Board, heißt der Befehl (F9) im Menü Debug darum **Run in RAM /
+Continue**: Nach einem Reset ist das Programm weg.
 
 **Als Datei auf das Board (ESP32, ESP32-S3, ESP32-C3, Pico, Pico 2):** **Project > Compile and Upload**
 (Ctrl+Shift+F9; bei Assembler **Assemble and Upload**) übersetzt das Programm im Editor und legt es über die Konsole
 als Datei in den Flash des Boards im Reiter Serial, unter dem Namen der Quelle ohne Endung (`blink.c` wird
 `blink`; eine Datei dieses Namens wird ersetzt). **Debug > Upload and Run** (Shift+F9) tut dasselbe und lässt die
 Konsole das Programm danach aus der Datei starten. Es bleibt nach einem Reset auf dem Board: `run blink` in der
-Konsole startet es wieder, **Autostart** im Board Manager nach jedem Reset. Wie bei F9 beendet Asmonite ein laufendes
-Programm vorher mit Ctrl+C und bringt eine Konsole einer anderen Version zuerst auf den Stand.
+Konsole startet es wieder, **Autostart** im Board Manager nach jedem Reset. Wie beim Starten (F9) beendet Asmonite ein
+laufendes Programm vorher mit Ctrl+C und bringt eine Konsole einer anderen Version zuerst auf den Stand.
 
 **Updates von selbst:** Vor dem Start vergleicht Asmonite die Konsole im Flash mit seiner eigenen (über ihre CRC-32,
 in wenigen Millisekunden). Stammt sie von einer anderen Version von Asmonite, schreibt es seine eigene über das
@@ -79,10 +80,10 @@ Dateien und das Netz des Boards bleiben.
 
 **Keine Konsole:** Der Kopf des Reiters sagt es, wenn das Boot-ROM kein Programm im Flash findet (ein leeres Board)
 oder nach dem Start drei Sekunden lang keine Konsole grüßt (eine andere Firmware wie MicroPython, ein Programm von
-Write to Flash and Run), und zeigt den Knopf **Prepare Board**. Antwortet bei F9 keine Konsole, fragt Asmonite nach:
-Prepare Board, oder das Programm wie bisher mit dem Debugger starten. Prepare Board (auch im Board Manager) schreibt die
-Konsole über das Boot-ROM in den Flash und legt ihr Dateisystem an, wenn noch keins da ist; Dateien der Konsole
-bleiben.
+Write to Flash and Run), und zeigt den Knopf **Prepare Board**. Antwortet beim Starten (F9) keine Konsole, fragt
+Asmonite nach: Prepare Board, oder das Programm wie bisher mit dem Debugger starten. Prepare Board (auch im Board
+Manager) schreibt die Konsole über das Boot-ROM in den Flash und legt ihr Dateisystem an, wenn noch keins da ist;
+Dateien der Konsole bleiben.
 
 Die Boards mit serieller Ausgabe haben ein Beispiel, das auf diesem Weg „Hello, world!“ schreibt: `examples/esp32/hello_uart_ram.asm`,
 `examples/esp32s3/hello_usb_ram.asm`, `examples/esp32c3/blink_ram.asm` (eine Zeile bei jedem Wechsel der LEDs),
@@ -107,8 +108,8 @@ jedem Board dasselbe, soweit seine Hardware es hergibt.
 | die Adresse per DHCP: auch während eines Programms erneuert | – (am Prompt) | – | – (am Prompt) | ✓ | ✓ |
 | `name.local` (mDNS) | ✓ (am Prompt) | ✓ (am Prompt) | ✓ (W, Klon: auch während ein Programm läuft) | ✓ (der WLAN-Dienst: auch während ein Programm läuft) | ✓ (wie beim C3) |
 | `led(an)` für Programme (die Konsole) | – (Programme schalten GPIO 2) | – (Programme: die RGB-LED an GPIO 48) | ✓ | – | – (`rgb(60, farbe)`: die RGB-LED) |
-| C: F9 (über die Konsole), `gpio_output`, `gpio_write` | ✓ | ✓ | ✓ | ✓ | ✓ |
-| C: F9 mit Breakpoint, F7, F8, die Variablen | ✓ | ✓ | ✓ | ✓ | ✓ |
+| C: starten (F9) über die Konsole, `gpio_output`, `gpio_write` | ✓ | ✓ | ✓ | ✓ | ✓ |
+| C: debuggen (Breakpoints, F7, F8), die Variablen | ✓ | ✓ | ✓ | ✓ | ✓ |
 | C: Netzwerkprogramme (`ping`, `dns`, `ntp`, `httpget` …) | ✓ | ✓ | ✓ (W) | ✓ | ✓ |
 | C: der Takt des Kerns (`cpu_clock`, `cpu_clock_khz`; [takt.md](takt.md)) | ✓ (5 kHz … 240 MHz) | ✓ (10 … 240 MHz) | ✓ (1 kHz … 133 bzw. 150 MHz) | ✓ (10 … 160 MHz) | ✓ (156 kHz … 320 MHz) |
 | C: `telnetd` | ✓ | ✓ | ✓ (W) | – | – |

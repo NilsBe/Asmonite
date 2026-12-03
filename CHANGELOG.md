@@ -15,6 +15,14 @@ existing sources mean; such changes are listed under "Changed" and marked **(sou
   compares and `&`; each block that runs prints a line with `printf`, the sum 31 is the exit code; tried on a
   Windows on ARM computer. **`if_arm32`** does the same in Thumb-2 (32 bit).
 
+### Changed
+- **The docs name the action, the key follows in brackets**: "run (F9)", "a single step (F7)", "Continue (F9)",
+  "debug" instead of "press F9" or "F9 loads ..." (docs, READMEs, the C help, the examples, the readme of the ZIP).
+
+### Fixed
+- **DismoniteC `-o out.asm`** with a file name without a folder stopped with "Unable to create directory" when the
+  file did not exist yet; it is written into the current folder now.
+
 ## 0.19.0 – 2026-12-02
 
 ### In short

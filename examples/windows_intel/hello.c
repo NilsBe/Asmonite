@@ -1,4 +1,4 @@
-// Hello, world! in C. F9 in Asmonite translates it with cBelle and runs it; F8 goes from line to line.
+// Hello, world! in C. Asmonite translates it with cBelle and runs it (F9); a step (F8) goes from line to line.
 // expect-output: Hello, world!
 
 unsigned GetStdHandle(int n);

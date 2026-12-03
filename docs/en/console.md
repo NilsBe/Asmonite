@@ -6,8 +6,8 @@ shows a prompt `>` on its serial port, as a small computer would: it keeps files
 their names, connects to the WiFi and answers in the network. It stays in the flash, and it is active again after
 every program and every reset. It is small: about 16 KB on the ESP32.
 
-Asmonite itself works through it: F9 loads a program into the RAM of the board through the console, the debugger
-stops it there, and the Board Manager shows the files and the WiFi by asking the console.
+Asmonite itself works through it: to run a program (F9) it loads it into the RAM of the board through the console, the
+debugger stops it there, and the Board Manager shows the files and the WiFi by asking the console.
 
 ## A session
 
@@ -121,7 +121,7 @@ A program writes into the flash only through files. It cannot damage the console
 
 | Survives | Is gone |
 |---|---|
-| the files, the console itself | a program F9 loaded into the RAM |
+| the files, the console itself | a program Asmonite loaded into the RAM to run it (F9) |
 | the autostart program (`boot`) | the clock set by `setclock` (back to the start clock) |
 | the WiFi network and its password, the name of the board | what a program did not write into a file |
 

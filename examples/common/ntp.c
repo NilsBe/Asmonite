@@ -4,7 +4,7 @@
 // time of Central Europe (CET, in summer CEST: from the last Sunday of March to the last Sunday of October, 01:00 UTC
 // each, as in all of the EU), and how long the answer took. The same source for the ESP32, the ESP32-S3, the ESP32-C3,
 // the ESP32-S31, the Pico W and the Pico 2 W: Asmonite translates it for the board of Project > Target, include
-// "net.c" takes the small IP stack of cBelle and the WiFi of that board from cBelle\lib. Start it with F9, or
+// "net.c" takes the small IP stack of cBelle and the WiFi of that board from cBelle\lib. Run it (F9), or
 // upload it and type "ntp" in the console; "ntp pool.ntp.org" there asks another time server.
 //
 // NTP: the question is 48 bytes, the first one 0x23 (no leap second warning, version 4, mode 3: a client), the rest 0.

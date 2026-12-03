@@ -382,8 +382,8 @@ und mit dem Maßstab: den Compiler kürzer oder klarer machen oder fast nichts k
   Funktionen der Konsole mit `callx8`, die Division mit `quos` und `rems`. Die Datei: der Code für den IRAM ab
   0x40080000, die Daten für den DRAM ab 0x3FFB0000, die Map mit zwei Zeilen `load`. Auf dem Board geprüft:
   `board_test` gibt die 35 Zeilen von Windows; `hello`, `bench`, die Tests von SHA-256, ChaCha20, X25519 und TLS
-  sowie `dhcp`, `dns`, `ntp` und `ping` (WLAN, Netz) geben dasselbe wie ihre Fassungen von aBelle. In der IDE (F9,
-  F7/F8 mit `#pragma target esp32`) noch nicht ausprobiert.
+  sowie `dhcp`, `dns`, `ntp` und `ping` (WLAN, Netz) geben dasselbe wie ihre Fassungen von aBelle. In der IDE (starten
+  und debuggen mit `#pragma target esp32`) noch nicht ausprobiert.
 - **`check.sh` (Linux)** prüft die Fehlerfälle in `errors\` und `imports.c` nicht; beides läuft nur auf Windows.
 - **clang:** `-pedantic` meldet `-Wstrict-prototypes` für `int f()` ohne `void` (gcc nicht).
 - **Erzeugter Code:** `/` und `%` durch andere Zahlen als Zweierpotenzen als Multiplikation mit einer „magischen

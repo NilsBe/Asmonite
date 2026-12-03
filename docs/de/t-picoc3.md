@@ -28,10 +28,11 @@ seinen USB-Boot, [esp32c3.md](esp32c3.md) für den ESP32-C3.
 ## Die Seite des RP2040
 
 Drehe den Stecker, bis die LED blau ist. Für eine Sitzung muss der RP2040 in seinem **USB-Boot** sein: **BOOT**
-halten, **RUN** drücken, BOOT loslassen; Windows zeigt das Laufwerk `RPI-RP2`. Dann F9 oder F7 wie bei einem Pico über
-seinen USB-Boot ([picoboot.md](picoboot.md)): Asmonite lädt das Programm ins RAM bei `0x20000000` und debuggt es über das
-Boot-ROM. Ein laufendes Programm lässt sich so nicht anhalten: Setze einen Breakpoint, bevor es in eine Schleife
-läuft. Ein Programm, das zurückkehrt (`bx lr`), beendet die Sitzung, und das Board ist bereit für das nächste F9.
+halten, **RUN** drücken, BOOT loslassen; Windows zeigt das Laufwerk `RPI-RP2`. Dann starten (F9) oder ein Einzelschritt
+(F7) wie bei einem Pico über seinen USB-Boot ([picoboot.md](picoboot.md)): Asmonite lädt das Programm ins RAM bei
+`0x20000000` und debuggt es über das Boot-ROM. Ein laufendes Programm lässt sich so nicht anhalten: Setze einen
+Breakpoint, bevor es in eine Schleife läuft. Ein Programm, das zurückkehrt (`bx lr`), beendet die Sitzung, und das Board
+ist bereit für den nächsten Start (F9).
 
 Die Pins des Boards (aus der Dokumentation von LilyGO, mit den Beispielen geprüft):
 
@@ -58,9 +59,10 @@ nicht; es lässt sich auf dem Display anzeigen oder an einem Breakpoint im Speic
 ## Die Seite des ESP32-C3
 
 Drehe den Stecker, bis die LED grün ist. Richte seinen USB-JTAG einmal ein (*Debug targets > ESP32-C3 > Set up the
-USB JTAG*); dann geht alles wie in [esp32c3.md](esp32c3.md): F7 und F9, Breakpoints, Schritte, Pause, ein Programm im
-RAM oder im Flash. Der Reiter Serial zeigt, was das Programm über den USB-Anschluss des Chips schreibt (das Peripheral
-USB Serial/JTAG); er verbindet sich von selbst mit dem COM-Port, wenn der Debugger das Programm geladen hat.
+USB JTAG*); dann geht alles wie in [esp32c3.md](esp32c3.md): starten (F9) und debuggen, Breakpoints, Schritte, Pause,
+ein Programm im RAM oder im Flash. Der Reiter Serial zeigt, was das Programm über den USB-Anschluss des Chips schreibt
+(das Peripheral USB Serial/JTAG); er verbindet sich von selbst mit dem COM-Port, wenn der Debugger das Programm geladen
+hat.
 
 Nur drei GPIOs des ESP32-C3 kommen an die Stiftleiste, und er spricht über einen UART mit dem RP2040: Die Beispiele
 in `examples/esp32c3/`, die Pins ansteuern (die LEDs an GPIO 12 und 13, die RGB-LED an GPIO 8), sind für andere

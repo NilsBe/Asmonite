@@ -2,7 +2,7 @@
 // sets the clock: 80, 160 or 240 MHz from the PLL, 40, 20, 10, 8, 5, 4, 2 or 1 MHz from the crystal (less current; not
 // while the WiFi runs: then cpu_clock gives -1, and "wlan off" in the console switches it off); 0 only asks. millis()
 // and the terminal go on right at each clock. At the end the program sets the clock it found again (the console keeps
-// the clock a program leaves). Start it with F9, or upload it and type "clockspeed" in the console.
+// the clock a program leaves). Run it (F9), or upload it and type "clockspeed" in the console.
 
 #pragma target esp32
 

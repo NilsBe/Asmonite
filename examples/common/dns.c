@@ -4,7 +4,7 @@
 // has a CNAME before its address (www.wikipedia.org), one does not exist (.invalid is never a real name). The same
 // source for the ESP32, the ESP32-S3, the ESP32-C3, the ESP32-S31, the Pico W and the Pico 2 W: Asmonite translates it
 // for the board of Project > Target, include "net.c" takes the small IP stack of cBelle and the WiFi of that
-// board from cBelle\lib. Start it with F9, or upload it and type "dns" in the console; "dns asmonite.com" there asks
+// board from cBelle\lib. Run it (F9), or upload it and type "dns" in the console; "dns asmonite.com" there asks
 // for that name only.
 //
 // How a question looks (dns_lookup of net.c): a UDP packet to port 53 with a number, the flag "recursion desired"

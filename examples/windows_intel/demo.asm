@@ -1,5 +1,5 @@
 ; Asmonite demo: counts from 1 to 5 and prints a line for each number.
-; F9 runs it in the debugger, F5 sets a breakpoint, F8/F7 step.
+; Asmonite runs it in the debugger (F9); a breakpoint (F5), steps (F8/F7).
 
 .arch i386
 .format pe console

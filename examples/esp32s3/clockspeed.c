@@ -3,7 +3,7 @@
 // not while the WiFi runs: then cpu_clock gives -1, and "wlan off" in the console switches it off); 0 only asks. Not
 // below 10 MHz: the USB port of the chip, the console, stops working there. millis() and the terminal go on right at
 // each clock. At the end the program sets the clock it found again (the console keeps the clock a program leaves).
-// Start it with F9, or upload it and type "clockspeed" in the console.
+// Run it (F9), or upload it and type "clockspeed" in the console.
 
 #pragma target esp32s3
 

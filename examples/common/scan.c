@@ -2,7 +2,7 @@
 // with its signal (dBm), its channel, how it is protected (open, WPA2, WPA3, ...), its BSSID (the MAC of the access
 // point) and its name. The same source for the ESP32, the ESP32-S3, the ESP32-C3, the ESP32-S31, the Pico W and the
 // Pico 2 W: it has no line #pragma target, so Asmonite translates it for the board of Project > Target (the board in
-// the tab Serial), and include "wifi.c" takes the WiFi of that board from cBelle\lib. Start it with F9.
+// the tab Serial), and include "wifi.c" takes the WiFi of that board from cBelle\lib. Run it (F9).
 //
 // The board needs its WiFi: the WiFi package on an ESP32 board, the files of the WiFi chip on a Pico W (Prepare Board
 // in the Board Manager writes them; the first wifi_ call starts the WiFi). It needs no network: a scan only listens.

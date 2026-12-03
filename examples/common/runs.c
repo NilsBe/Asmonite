@@ -1,7 +1,7 @@
 // Runs: how often this program has run, kept in a file on the board. At each start it reads the number in the file
 // runs.txt, counts one more and writes it back; the file stays when the board is switched off. The same source for
 // every board (no line #pragma target): file_size, file_read and file_write of console.c use the file system of the
-// console of the board. Start it with F9 a few times, or upload it in the Board Manager and type "runs" in the
+// console of the board. Run it (F9) a few times, or upload it in the Board Manager and type "runs" in the
 // console. "cat runs.txt" in the console shows the file, "rm runs.txt" starts the count again. On Windows runs.txt is
 // in the current folder.
 // expect-output: runs.txt is not there yet: this is the first run.

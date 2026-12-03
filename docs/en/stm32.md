@@ -45,12 +45,12 @@ _start:
     ...
 ```
 
-F7 (step into) or F9 (run) loads the program into the RAM at `0x20000000` and stops at `_start` (without
+A single step (F7) or run (F9) loads the program into the RAM at `0x20000000` and stops at `_start` (without
 `_start`: at the first byte). Then F7 and F8 step line by line (*step over* knows `bl` and `blx`), F5 sets a
-breakpoint, F9 runs to the next one, **Debug > Pause** stops a running program where it is, Stop ends the session.
-The registers `R0` to `R12`, `SP`, `LR`, `PC`, `XPSR` with its flags show on the right. The stack pointer starts at
-the end of the RAM (`0x20005000`). In the RAM the debugger sets breakpoints as `bkpt` instructions (the memory view
-does not show them); after a reset the board runs the program of its flash again.
+breakpoint, Continue (F9) runs to the next one, **Debug > Pause** stops a running program where it is, Stop ends the
+session. The registers `R0` to `R12`, `SP`, `LR`, `PC`, `XPSR` with its flags show on the right. The stack pointer
+starts at the end of the RAM (`0x20005000`). In the RAM the debugger sets breakpoints as `bkpt` instructions (the memory
+view does not show them); after a reset the board runs the program of its flash again.
 
 The core runs from its internal 8 MHz oscillator (HSI) after a reset.
 
@@ -68,10 +68,10 @@ _start:
     ...
 ```
 
-A program for the flash starts with the vector table of the Cortex-M3. F7 or F9 write it over the probe, through the
-flash controller of the chip, only the pages of 1 KB that differ; then the chip is reset and the debugger stops at
-`_start` (F7) or lets it run (F9). In the flash it has 6 hardware breakpoints. After a reset or a power cycle the
-board starts the program by itself.
+A program for the flash starts with the vector table of the Cortex-M3. A single step (F7) or run (F9) writes it over the
+probe, through the flash controller of the chip, only the pages of 1 KB that differ; then the chip is reset and the
+debugger stops at `_start` (F7) or lets it run (F9). In the flash it has 6 hardware breakpoints. After a reset or a
+power cycle the board starts the program by itself.
 
 Before it writes anything, Asmonite reads the device id of the chip: on a board that is no STM32F103 (or a copy that
 answers with another id) it writes nothing and says why.

@@ -10,7 +10,8 @@ Pico 2, also with WiFi); Asmonite translates them for the board you use. What th
 `lib/<board>/` for one; in the ZIP it lies in `cBelle\lib` next to Asmonite.exe. `<board>/` holds programs for one
 board only, because they use its hardware (pins, sensors, its display); `windows_intel/` those for Windows.
 
-How to start one: F9 translates it for the board in the tab Serial and runs it; arguments go into Run > Parameters.
+How to start one: Run (F9) translates it for the board in the tab Serial and runs it; arguments go into Run >
+Parameters.
 Or upload it in the Board Manager (or Project > Compile and Upload) and type its name in the console of the board,
 the arguments after the name: `ping 192.168.1.20`, not `run ping 192.168.1.20`.
 
@@ -29,7 +30,7 @@ the debugger stops at a line of the source.
   (`file_size`, `file_read`, `file_write`); the number stays when the power is off. `cat runs.txt` in the console
   shows it, `rm runs.txt` starts again.
 - `common/args.c`: **The arguments of a program.** Shows the arguments the program gets: the text behind its name in
-  the console (`args one two`) or, with F9, the text of *Run > Parameters*, whole and word by word.
+  the console (`args one two`) or, on run (F9), the text of *Run > Parameters*, whole and word by word.
 
 ### The network, from the bottom up
 
@@ -131,8 +132,8 @@ Programs for one board, because they use its hardware: pins, sensors, its displa
 
 ### For Windows
 
-F9 translates the file with cBelle into a program for Windows (x86) and runs it in the debugger; F8 goes from line to
-line.
+Asmonite translates the file with cBelle into a program for Windows (x86) and runs it in the debugger (F9); F8 goes
+from line to line.
 
 - `windows_intel/hello.c`: **Hello, world for Windows.** Writes "Hello, world!" into the console window.
 - `windows_intel/printf.c`: **printf of the C runtime.** `printf` of `msvcrt.dll`, the C runtime of Windows: numbers,
@@ -152,8 +153,8 @@ line.
 
 ## In assembly
 
-Ctrl+F9 assembles a file into the program next to it; Asmonite runs it in the debugger (F9), F5 sets a breakpoint, F8
-and F7 step.
+Assembling (Ctrl+F9) makes a file into the program next to it; Asmonite runs it in the debugger (F9), F5 sets a
+breakpoint, F8 and F7 step.
 
 ### On the boards
 
@@ -212,8 +213,8 @@ and F7 step.
 ### For DOS
 
 - `dos/hello_exe.asm`: **A DOS .EXE by hand.** "Hello, World!" as a DOS program (.EXE): the header of the file
-  written by hand and explained, and how an .EXE differs from a .COM; F9 runs it in QEMU with FreeDOS
-  (`qemu\run_freedos.bat` once first).
+  written by hand and explained, and how an .EXE differs from a .COM; Asmonite runs it in QEMU with FreeDOS (F9;
+  `qemu\run_freedos.bat` once first).
 
 <!-- EXAMPLES_END -->
 

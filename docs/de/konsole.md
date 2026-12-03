@@ -6,8 +6,8 @@ seinem seriellen Port mit einem Prompt `>`, wie ein kleiner Rechner: Es hat Date
 ihren Namen, verbindet sich mit dem WLAN und antwortet im Netz. Die Konsole bleibt im Flash und ist nach jedem
 Programm und jedem Reset wieder aktiv. Sie ist klein: beim ESP32 etwa 16 KB.
 
-Asmonite selbst arbeitet über sie: F9 bringt ein Programm über die Konsole ins RAM des Boards, der Debugger hält es
-dort an, und der Board Manager zeigt die Dateien und das WLAN, indem er die Konsole fragt.
+Asmonite selbst arbeitet über sie: Beim Starten (F9) bringt es ein Programm über die Konsole ins RAM des Boards, der
+Debugger hält es dort an, und der Board Manager zeigt die Dateien und das WLAN, indem er die Konsole fragt.
 
 ## Eine Sitzung
 
@@ -122,7 +122,7 @@ In den Flash schreibt ein Programm nur über Dateien. Es kann weder die Konsole 
 
 | Bleibt | Ist weg |
 |---|---|
-| die Dateien, die Konsole selbst | ein Programm, das F9 ins RAM geladen hat |
+| die Dateien, die Konsole selbst | ein Programm, das Asmonite zum Starten (F9) ins RAM geladen hat |
 | das Programm im Autostart (`boot`) | der Takt von `setclock` (wieder der Takt beim Start) |
 | das WLAN-Netz und sein Passwort, der Name des Boards | was ein Programm nicht in eine Datei geschrieben hat |
 

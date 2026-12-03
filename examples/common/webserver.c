@@ -4,7 +4,7 @@
 // the same network shows them; the board can be found by its name too (mDNS: http://<name>.local/, the name of "name"
 // in the console). The same source for the ESP32, the ESP32-S3, the ESP32-C3, the ESP32-S31, the Pico W and the Pico
 // 2 W: Asmonite translates it for the board of Project > Target, include "tcp.c" takes the small IP stack of
-// cBelle with TCP and the WiFi of that board from cBelle\lib. Start it with F9, or upload it and type "webserver" in
+// cBelle with TCP and the WiFi of that board from cBelle\lib. Run it (F9), or upload it and type "webserver" in
 // the console; it runs until Ctrl+C (Stop in the tab Serial of Asmonite).
 //
 // A page: upload index.html (next to this file: a small one) with the Board Manager ("Upload File..."), then open the

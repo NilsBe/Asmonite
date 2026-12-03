@@ -2,7 +2,7 @@
 // sends the "magic packet" for a PC to all of the network (a UDP broadcast to port 9), three times. A PC whose network
 // card is set up for it starts from sleep or from off. The same source for the ESP32, the ESP32-S3, the ESP32-C3, the
 // ESP32-S31, the Pico W and the Pico 2 W: Asmonite translates it for the board of Project > Target, include
-// "net.c" takes the small IP stack of cBelle and the WiFi of that board from cBelle\lib. Start it with F9, or upload
+// "net.c" takes the small IP stack of cBelle and the WiFi of that board from cBelle\lib. Run it (F9), or upload
 // it and type "wol" in the console (an argument can only be given there).
 //
 // "wol" in the console wakes the PC of pc_mac() below (put the MAC of yours there), "wol 02:00:00:12:34:56" that MAC.

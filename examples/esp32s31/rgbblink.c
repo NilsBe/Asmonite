@@ -1,5 +1,5 @@
 // RGB blink: the RGB LED of the ESP32-S31 board (a WS2812 at GPIO 60) on and off, every half second, until you stop
-// the program (Ctrl+C in the console, or Stop in Asmonite). Start it with F9. rgb(pin, colour) is a function of the
+// the program (Ctrl+C in the console, or Stop in Asmonite). Run it (F9). rgb(pin, colour) is a function of the
 // console of the S31 (console.c): the colour as 0xRRGGBB, 0 turns the LED off. The plain blink for the LED of any
 // board is examples/common/blink.c.
 

@@ -6,7 +6,7 @@
 // with the chip of some 75000 cycles, at 100 kHz most of a second, at 1 kHz more than a minute; there an LED at a pin
 // of the Pico 2 (with a resistor of about 330 ohms to GND) blinks evenly down to 1 kHz.
 // At the end the program sets the clock it found again (the console keeps the clock a program leaves; below 1 MHz it
-// takes 48 MHz). Start it with F9, or upload it and type "slowclock" in the console.
+// takes 48 MHz). Run it (F9), or upload it and type "slowclock" in the console.
 
 #pragma target pico2
 

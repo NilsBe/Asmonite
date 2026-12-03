@@ -28,10 +28,10 @@ the details are in the guides of the two chips: [picoboot.md](picoboot.md) for t
 ## The RP2040 side
 
 Turn the plug until the LED is blue. For a session the RP2040 must be in its **USB boot**: hold **BOOT**, press
-**RUN**, let BOOT go; Windows shows the drive `RPI-RP2`. Then F9 or F7 as on a Pico over its USB boot
-([picoboot.md](picoboot.md)): Asmonite loads the program into the RAM at `0x20000000` and debugs it over the boot
+**RUN**, let BOOT go; Windows shows the drive `RPI-RP2`. Then run (F9) or a single step (F7) as on a Pico over its USB
+boot ([picoboot.md](picoboot.md)): Asmonite loads the program into the RAM at `0x20000000` and debugs it over the boot
 ROM. A running program cannot be paused that way: set a breakpoint before it runs into a loop. A program that
-returns (`bx lr`) ends the session, and the board is ready for the next F9.
+returns (`bx lr`) ends the session, and the board is ready for the next run (F9).
 
 The pins of the board (from the documentation of LilyGO, checked with the examples):
 
@@ -58,8 +58,8 @@ display instead, or looked at in the memory window at a breakpoint.
 ## The ESP32-C3 side
 
 Turn the plug until the LED is green. Set up its USB JTAG once (*Debug targets > ESP32-C3 > Set up the USB JTAG*);
-then everything works as in [esp32c3.md](esp32c3.md): F7 and F9, breakpoints, steps, pause, a program in the RAM
-or the flash. The tab Serial shows what the program writes to the USB port of the chip (the peripheral USB
+then everything works as in [esp32c3.md](esp32c3.md): run (F9) and debug, breakpoints, steps, pause, a program in the
+RAM or the flash. The tab Serial shows what the program writes to the USB port of the chip (the peripheral USB
 Serial/JTAG); it connects to the COM port by itself when the debugger has loaded the program.
 
 Only three GPIOs of the ESP32-C3 reach the pin header, and it talks to the RP2040 over a UART: the examples of

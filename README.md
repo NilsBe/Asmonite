@@ -5,7 +5,7 @@
 **The multitarget microcontroller programming environment for Windows.** Three architectures, many boards, one
 tool. **Program. Upload. Run and test.**
 
-Asmonite builds programs in **C** or **assembly** for the board on the USB cable and starts them there with F9. The
+Asmonite builds programs in **C** or **assembly** for the board on the USB cable and runs them there (F9). The
 debugger works right on the board: breakpoints, single step (step into), step over and run to cursor, in the C
 source as well as in assembly. The same C program runs on each of these boards. The Asmonite console on the board
 provides the WiFi: ping, DHCP, `name.local`, even while a program is running.
@@ -36,8 +36,8 @@ Free, one small ZIP, nothing to install. Current version: **0.19.0** | Website:
   floating point, compiled in milliseconds. One program for every board: without a line `#pragma target` Asmonite
   compiles for the board of the tab Serial. The language: [asmonite.com/en/c.html](https://asmonite.com/en/c.html)
   and [cBelle/README.md](cBelle/README.md) (in German).
-- **Debugging over the USB cable**: F9 uploads and starts the program, then breakpoints, F7 / F8, run to cursor,
-  pause, the variables in Watch and under the mouse; registers and memory for assembly. No JTAG probe, no BOOT
+- **Debugging over the USB cable**: Asmonite uploads and runs the program (F9), then breakpoints, F7 / F8, run to
+  cursor, pause, the variables in Watch and under the mouse; registers and memory for assembly. No JTAG probe, no BOOT
   button, no reset. Output and Stop in the tab Serial.
 - **F1 explains the line under the cursor**: the words and operators of C and the functions of the console, the
   instructions of Xtensa, RISC-V and Arm with syntax, flags and an example. In English and German.
@@ -80,8 +80,8 @@ void main() {
 }
 ```
 
-Open it in Asmonite with the board on the USB cable, press **F9**: the LED blinks. Set a breakpoint on a line and
-press F9 again: the program stops there, F8 goes on line by line. The full example:
+Open it in Asmonite with the board on the USB cable, **run it (F9)**: the LED blinks. Set a breakpoint on a line and
+run it again (F9): the program stops there, F8 goes on line by line. The full example:
 [examples/common/blink.c](examples/common/blink.c).
 
 ## Also in Asmonite

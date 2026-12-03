@@ -1,6 +1,6 @@
 // BME280: the temperature, the air pressure and the humidity of a Bosch BME280 at the I2C bus of the ESP32, every two
 // seconds, until you stop the program (Ctrl+C in the console, or Stop in Asmonite). A BMP280 (the same sensor without
-// humidity) works too. Start it with F9, or upload it and type "bme280" in the console; "bme280 5" reads five times and
+// humidity) works too. Run it (F9), or upload it and type "bme280" in the console; "bme280 5" reads five times and
 // ends.
 //
 // Wiring: SDA at GPIO 21, SCL at GPIO 22, VCC at 3.3 V, GND at GND. The sensor answers at the address 0x76 (its pin

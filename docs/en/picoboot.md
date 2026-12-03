@@ -43,11 +43,11 @@ _start:
     bx   lr
 ```
 
-When the board is in its USB boot, F9 (run) and F7 (step into) take that way by themselves; the output window says
+When the board is in its USB boot, run (F9) and a single step (F7) take that way by themselves; the output window says
 "in its USB boot (BOOTSEL), over its USB cable". The program goes into the RAM at `.imagebase`
 (from `0x20000000` up to `0x2003F000`, 252 KB), is read back and starts at `_start`; F7 stops there. Then as on the
-other boards: F7 and F8 step line by line, F8 steps over `bl`, F5 sets a breakpoint, F9 runs to the next one, the
-registers `r0` to `r15` and `xPSR` show the state, and the memory window reads the RAM and the ROM.
+other boards: F7 and F8 step line by line, F8 steps over `bl`, F5 sets a breakpoint, Continue (F9) runs to the next one,
+the registers `r0` to `r15` and `xPSR` show the state, and the memory window reads the RAM and the ROM.
 
 The program starts with `sp` at `0x2003F000` (its stack grows down from there) and `lr` at the end mark of the
 debugger: it is called like a function. When it returns (`bx lr`, or `pop {..., pc}` after a `push {..., lr}`), the
@@ -57,7 +57,7 @@ session ends and the output window shows
 The program returned: r0 = 42 (0x2A), r1 = 0 (0x0)
 ```
 
-and the board is ready for the next F9, still in its USB boot.
+and the board is ready for the next run (F9), still in its USB boot.
 
 **No pause.** The program runs while the boot ROM waits for it: a running program cannot be paused, and Stop lets it
 run on. So a breakpoint has to be set before the program runs into a loop. A program that never stops runs until RUN

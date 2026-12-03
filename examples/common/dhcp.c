@@ -4,7 +4,7 @@
 // the DHCP server and how long the address is lent (the lease), and the name the board told the router. The same
 // source for the ESP32, the ESP32-S3, the ESP32-C3, the ESP32-S31, the Pico W and the Pico 2 W: Asmonite translates it
 // for the board of Project > Target, include "net.c" takes the small IP stack of cBelle and the WiFi of that
-// board from cBelle\lib. Start it with F9, or upload it and type "dhcp" in the console.
+// board from cBelle\lib. Run it (F9), or upload it and type "dhcp" in the console.
 //
 // DHCP in four UDP messages (dhcp_run of net.c), the board from port 68 to the server's port 67, to all
 // (255.255.255.255: it has no address yet): DISCOVER ("who gives me an address?"), the OFFER of the server, REQUEST

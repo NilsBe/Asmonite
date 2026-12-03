@@ -10,8 +10,8 @@ Pico 2, auch mit WLAN); Asmonite übersetzt sie für das Board, das du benutzt. 
 `lib/<board>/` für eines; in der ZIP-Datei liegt sie in `cBelle\lib` neben Asmonite.exe. `<board>/` enthält Programme
 nur für ein Board, weil sie seine Hardware nutzen (Pins, Sensoren, sein Display); `windows_intel/` die für Windows.
 
-So startest du eines: F9 übersetzt es für das Board im Tab Serial und lässt es laufen; Argumente kommen in Run >
-Parameters. Oder du lädst es im Board Manager hoch (oder mit Project > Compile and Upload) und tippst seinen Namen in
+So startest du eines: Starten (F9) übersetzt es für das Board im Tab Serial und lässt es laufen; Argumente kommen
+in Run > Parameters. Oder du lädst es im Board Manager hoch (oder mit Project > Compile and Upload) und tippst seinen Namen in
 die Konsole des Boards, die Argumente nach dem Namen: `ping 192.168.1.20`, nicht `run ping 192.168.1.20`.
 
 <!-- EXAMPLES_BEGIN: made from catalog.txt by tools/examples_build.py, change it there -->
@@ -29,7 +29,8 @@ Ein Quelltext für jedes Board: cBelle übersetzt ihn für das Board von Project
   (`file_size`, `file_read`, `file_write`); die Zahl bleibt auch ohne Strom. `cat runs.txt` in der Konsole zeigt sie,
   `rm runs.txt` fängt neu an.
 - `common/args.c`: **Die Argumente eines Programms.** Zeigt die Argumente, die das Programm bekommt: den Text hinter
-  seinem Namen in der Konsole (`args eins zwei`) oder bei F9 den Text aus *Run > Parameters*, ganz und Wort für Wort.
+  seinem Namen in der Konsole (`args eins zwei`) oder beim Starten (F9) den Text aus *Run > Parameters*, ganz und
+  Wort für Wort.
 
 ### Das Netz, von unten nach oben
 
@@ -134,8 +135,8 @@ Programme für ein Board, weil sie seine Hardware nutzen: Pins, Sensoren, sein D
 
 ### Für Windows
 
-F9 übersetzt die Datei mit cBelle zu einem Programm für Windows (x86) und startet es im Debugger; F8 geht von Zeile
-zu Zeile.
+Asmonite übersetzt die Datei mit cBelle zu einem Programm für Windows (x86) und startet es im Debugger (F9); F8 geht
+von Zeile zu Zeile.
 
 - `windows_intel/hello.c`: **Hello, world für Windows.** Schreibt „Hello, world!“ in das Konsolenfenster.
 - `windows_intel/printf.c`: **printf aus der C-Laufzeit.** `printf` aus `msvcrt.dll`, der C-Laufzeit von Windows:
@@ -154,8 +155,8 @@ zu Zeile.
 
 ## In Assembler
 
-Strg+F9 assembliert eine Datei zum Programm daneben; Asmonite startet es im Debugger (F9), F5 setzt einen Breakpoint,
-F8 und F7 gehen Schritt für Schritt.
+Assemblieren (Strg+F9) macht aus einer Datei das Programm daneben; Asmonite startet es im Debugger (F9), F5 setzt
+einen Breakpoint, F8 und F7 gehen Schritt für Schritt.
 
 ### Auf den Boards
 
@@ -214,8 +215,8 @@ F8 und F7 gehen Schritt für Schritt.
 ### Für DOS
 
 - `dos/hello_exe.asm`: **Eine DOS-.EXE von Hand.** „Hello, World!“ als DOS-Programm (.EXE): der Kopf der Datei von
-  Hand geschrieben und erklärt, und was eine .EXE von einer .COM unterscheidet; F9 startet es in QEMU mit FreeDOS
-  (vorher einmal `qemu\run_freedos.bat`).
+  Hand geschrieben und erklärt, und was eine .EXE von einer .COM unterscheidet; Asmonite startet es in QEMU mit
+  FreeDOS (F9; vorher einmal `qemu\run_freedos.bat`).
 
 <!-- EXAMPLES_END -->
 

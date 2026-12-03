@@ -5,7 +5,7 @@
 // any clock is as many rounds as the clock has cycles in it. At each clock the LED blinks four times, once a second.
 // Not while the WiFi runs (it needs 80 MHz at least): "wlan off" in the console first, "wlan on" afterwards.
 // The line before each clock comes at 40 MHz, the line after it too. At the end the program sets the clock it found
-// again (the console keeps the clock a program leaves; below 1 MHz it takes 40 MHz). Start it with F9, or upload it
+// again (the console keeps the clock a program leaves; below 1 MHz it takes 40 MHz). Run it (F9), or upload it
 // and type "slowclock" in the console.
 
 #pragma target esp32

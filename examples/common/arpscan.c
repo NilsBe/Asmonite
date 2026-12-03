@@ -3,7 +3,7 @@
 // 15 ms, and lists each device that answers with its MAC. The same source for the ESP32, the ESP32-S3, the ESP32-C3,
 // the ESP32-S31, the Pico W and the Pico 2 W: it has no line #pragma target, so Asmonite translates it for the board of
 // Project > Target (the board in the tab Serial), and include "net.c" takes the small IP stack of cBelle and the
-// WiFi of that board from cBelle\lib. Start it with F9.
+// WiFi of that board from cBelle\lib. Run it (F9).
 //
 // ARP (address resolution protocol) asks all of the network "who has 192.168.1.20? tell 192.168.1.73"; the device
 // with this address answers with its MAC. Each device answers, even one that ignores pings, as long as it is awake (a

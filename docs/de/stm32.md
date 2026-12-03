@@ -47,9 +47,9 @@ _start:
     ...
 ```
 
-F7 (Einzelschritt) oder F9 (ausführen) lädt das Programm ins RAM bei `0x20000000` und hält bei `_start` (ohne
+Ein Einzelschritt (F7) oder Starten (F9) lädt das Programm ins RAM bei `0x20000000` und hält bei `_start` (ohne
 `_start`: beim ersten Byte). Dann gehen F7 und F8 Zeile für Zeile (*Step over* kennt `bl` und `blx`), F5 setzt einen
-Breakpoint, F9 läuft bis zum nächsten, **Debug > Pause** hält ein laufendes Programm an, wo es gerade ist, Stop
+Breakpoint, Weiter (F9) läuft bis zum nächsten, **Debug > Pause** hält ein laufendes Programm an, wo es gerade ist, Stop
 beendet die Sitzung. Rechts stehen die Register `R0` bis `R12`, `SP`, `LR`, `PC`, `XPSR` mit seinen Flags. Der
 Stackzeiger beginnt am Ende des RAM (`0x20005000`). Im RAM setzt der Debugger Breakpoints als `bkpt`-Befehle (die
 Speicheransicht zeigt sie nicht); nach einem Reset läuft wieder das Programm aus dem Flash.
@@ -70,10 +70,10 @@ _start:
     ...
 ```
 
-Ein Programm für den Flash beginnt mit der Vektortabelle des Cortex-M3. F7 oder F9 schreiben es über die Probe, mit
-dem Flash-Controller des Chips, nur die Seiten zu 1 KB, die sich unterscheiden; dann wird der Chip zurückgesetzt, und
-der Debugger hält bei `_start` (F7) oder lässt es laufen (F9). Im Flash hat er 6 Hardware-Breakpoints. Nach einem
-Reset oder dem Wiedereinschalten startet das Board das Programm von selbst.
+Ein Programm für den Flash beginnt mit der Vektortabelle des Cortex-M3. Ein Einzelschritt (F7) oder Starten (F9)
+schreibt es über die Probe, mit dem Flash-Controller des Chips, nur die Seiten zu 1 KB, die sich unterscheiden; dann
+wird der Chip zurückgesetzt, und der Debugger hält bei `_start` (F7) oder lässt es laufen (F9). Im Flash hat er
+6 Hardware-Breakpoints. Nach einem Reset oder dem Wiedereinschalten startet das Board das Programm von selbst.
 
 Bevor es etwas schreibt, liest Asmonite die Geräte-ID des Chips: Auf einem Board, das kein STM32F103 ist (oder einem
 Nachbau, der mit einer anderen ID antwortet), schreibt es nichts und sagt, warum.

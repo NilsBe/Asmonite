@@ -9,7 +9,7 @@ Flash und das **WLAN**: Ein Programm in C verbindet sich mit einem Netz, holt ei
 UDP und TCP, auch während der Debugger es an einem Breakpoint anhält.
 
 > **Erster Start:** Board einstecken, **Board > Board Manager** öffnen und **Prepare Board...** klicken: Dann
-> ist die Konsole von Asmonite auf dem Board, und F9 startet Programme dort. Alles über den Board Manager:
+> ist die Konsole von Asmonite auf dem Board, und Asmonite startet Programme dort (F9). Alles über den Board Manager:
 > [board-manager.md](board-manager.md).
 
 > **Die Beispiele dieser Seite:** Die Beispiele in C sind freigegeben
@@ -63,11 +63,12 @@ _start:
     ...
 ```
 
-Ist die Konsole von Asmonite auf dem Board (Prepare Board im Board Manager) und hat das Programm keinen Breakpoint, bringt F9 es
-über die Konsole ins RAM und startet es, ohne Download-Modus und ohne Reset; die Ausgabe zeigt der Reiter Serial (siehe
-[boards.md](boards.md)). Vorher vergleicht Asmonite die Konsole im Flash mit seiner eigenen: Ist sie eine andere (von
-einer älteren Version von Asmonite), schreibt es seine eigene über das Boot-ROM (etwa 11 Sekunden, die Dateien und das
-Netz des Boards bleiben), ebenso das WLAN-Paket, wenn das Board ein anderes hat, und startet das Programm dann.
+Ist die Konsole von Asmonite auf dem Board (Prepare Board im Board Manager) und hat das Programm keinen Breakpoint,
+bringt Asmonite es beim Starten (F9) über die Konsole ins RAM und startet es, ohne Download-Modus und ohne Reset; die
+Ausgabe zeigt der Reiter Serial (siehe [boards.md](boards.md)). Vorher vergleicht Asmonite die Konsole im Flash mit
+seiner eigenen: Ist sie eine andere (von einer älteren Version von Asmonite), schreibt es seine eigene über das Boot-ROM
+(etwa 11 Sekunden, die Dateien und das Netz des Boards bleiben), ebenso das WLAN-Paket, wenn das Board ein anderes hat,
+und startet das Programm dann.
 
 Mit einem Breakpoint, mit F7 oder F8 startet der Debugger. Ist die Konsole da, geht auch er über sie: Asmonite lädt den
 Debug-Monitor über die Konsole in den RTC-FAST-Speicher, die Konsole ruft das Programm auf wie bei `run`, und der
@@ -76,11 +77,11 @@ Monitor hält es am Einstieg an. Nach dem Ende des Programms oder nach Stop ist 
 beginnt nach einer halben Sekunde. Ohne Konsole auf dem Board, und bei Write to Flash and Run, gilt der Weg über das
 Boot-ROM:
 
-F9 (ausführen) oder F7 (Einzelschritt) setzt den Chip in den Download-Modus, das Boot-ROM lädt den Debug-Monitor von
+Starten (F9) oder ein Einzelschritt (F7) setzt den Chip in den Download-Modus, das Boot-ROM lädt den Debug-Monitor von
 Asmonite in den RTC-FAST-Speicher und startet ihn, und der Monitor lädt das Programm bei `.imagebase` und startet es bei
 `_start` (ohne `_start`: beim ersten Byte); F7 hält dort an. Dann wie bei den anderen Boards: F7 und F8 gehen Zeile für
-Zeile (auch in und über `call8` und die anderen Aufrufe mit Registerfenster), F5 setzt einen Breakpoint, F9 läuft bis
-zum nächsten; die Register `a0` bis `a15` des Fensters, `pc`, `ps`, `sar`, `windowbase`, `windowstart` und die
+Zeile (auch in und über `call8` und die anderen Aufrufe mit Registerfenster), F5 setzt einen Breakpoint, Weiter (F9)
+läuft bis zum nächsten; die Register `a0` bis `a15` des Fensters, `pc`, `ps`, `sar`, `windowbase`, `windowstart` und die
 Schleifenregister stehen im Fenster der Register, das Speicherfenster liest den Speicher des Chips. Wenn das Programm
 zurückkehrt, endet die Sitzung, und das Ausgabefenster zeigt seinen Wert. Es gibt zwei Arten:
 
@@ -92,8 +93,8 @@ zurückkehrt, endet die Sitzung, und das Ausgabefenster zeigt seinen Wert. Es gi
 
 **Debug > Pause** hält ein laufendes Programm an, wo es gerade ist, auch in einer Endlosschleife; **Stop** (Strg+F2)
 beendet die Sitzung sofort. Dafür schickt Asmonite ein Byte über UART0: Solange das Programm läuft, löst es
-im Monitor ein NMI aus (siehe unten). Ein laufendes Programm stört das nächste F9 nicht: Es setzt den Chip ohnehin
-zurück.
+im Monitor ein NMI aus (siehe unten). Ein laufendes Programm stört den nächsten Start (F9) nicht: Es setzt den Chip
+ohnehin zurück.
 
 Das Programm startet mit `sp` (`a1`) bei `0x3FFC0000` im DRAM und `ps` = `0x00040025` (Aufrufe mit Registerfenster,
 Interrupt-Stufe 5: nur die Debug-Ausnahme und NMI kommen durch). Eine Ausnahme des Programms (ein ungültiger Befehl, ein
@@ -154,12 +155,12 @@ Der Kern läuft mit 40 MHz (dem Quarz), im Download-Modus und nach einem Start a
 .imagebase 0x40080000
 ```
 
-F9 oder F7 schreiben das Programm in den Flash an die Adresse `0x1000`, als Image des Boot-ROMs (Chip-ID 0, ein
-Segment bei `.imagebase` und eins für `.data`, wenn das Programm es hat), über das Boot-ROM; dann startet der Debugger
-den Monitor neu, lädt das Programm ins IRAM, wie das Boot-ROM es bei jedem Start tut, und debuggt es dort. Nach einem
-Reset (EN) startet das Boot-ROM es von selbst aus dem Flash. Es ersetzt die Firmware, die vorher im Flash war (ihr
-Bootloader steht bei `0x1000`). Während der Flash geschrieben wird, darf kein Terminal den COM-Port offen haben. Ein
-Image, das nicht in den Flash des Boards passt, weist Asmonite ab.
+Starten (F9) oder ein Einzelschritt (F7) schreibt das Programm in den Flash an die Adresse `0x1000`, als Image des
+Boot-ROMs (Chip-ID 0, ein Segment bei `.imagebase` und eins für `.data`, wenn das Programm es hat), über das Boot-ROM;
+dann startet der Debugger den Monitor neu, lädt das Programm ins IRAM, wie das Boot-ROM es bei jedem Start tut, und
+debuggt es dort. Nach einem Reset (EN) startet das Boot-ROM es von selbst aus dem Flash. Es ersetzt die Firmware, die
+vorher im Flash war (ihr Bootloader steht bei `0x1000`). Während der Flash geschrieben wird, darf kein Terminal den
+COM-Port offen haben. Ein Image, das nicht in den Flash des Boards passt, weist Asmonite ab.
 
 **Project > Write to Flash and Run (ESP32)** tut dasselbe für ein Programm mit `.target esp32` (ohne `flash`): So
 geht derselbe Quelltext ohne Änderung in den RAM (F9) oder in den Flash. Weil das Programm dabei die Konsole ersetzt,
@@ -201,8 +202,8 @@ Start aus dem Flash-Chip). Jedes Terminalprogramm arbeitet mit ihr (`ls`, `cat`,
 arbeitet mit ihr:
 
 - **Prepare Board** schreibt die Konsole in den Flash (über das Boot-ROM), legt ihr Dateisystem an, wenn es
-  noch keins gibt, und bringt das WLAN-Paket mit. Eine Konsole von einer älteren Version von Asmonite ersetzt F9 von
-  selbst (siehe oben). Mit der Konsole kommt ihre Hilfe als Datei `help.txt` auf das Board (aus
+  noch keins gibt, und bringt das WLAN-Paket mit. Eine Konsole von einer älteren Version von Asmonite ersetzt Asmonite
+  beim Starten (F9) von selbst (siehe oben). Mit der Konsole kommt ihre Hilfe als Datei `help.txt` auf das Board (aus
   `boards/esp32/help.txt`); `help` zeigt sie. Fehlt sie, etwa nach `format`, zeigt `help` eine kurze Liste der
   Befehle. Eine andere `help.txt`, hochgeladen mit Upload File..., ändert die Hilfe auf dem Board; das nächste Update
   der Konsole schreibt wieder die von Asmonite.
@@ -228,8 +229,9 @@ arbeitet mit ihr:
   0xffffffff“): Board Manager und Reiter Serial sagen das, und Prepare Board macht daraus wieder ein Board für
   Asmonite.
 - **Install WiFi** schreibt das WLAN-Paket neu (selten nötig, siehe unten).
-- Ein Programm für F9 passt unverändert: Sein Code darf `0x40080000..0x40092FFF` belegen (76 KB; ein größeres bis
-  `0x4009BFFF`, dann ohne WLAN), seine Daten `0x3FFB0000..0x3FFCFFFF`; die Konsole liegt darüber.
+- Ein Programm, das Asmonite im RAM startet (F9), passt unverändert: Sein Code darf `0x40080000..0x40092FFF` belegen
+  (76 KB; ein größeres bis `0x4009BFFF`, dann ohne WLAN), seine Daten `0x3FFB0000..0x3FFCFFFF`; die Konsole liegt
+  darüber.
 
 **Wenn ein Programm endet, ist die Konsole wieder aktiv.** Sie ruft es mit `callx8` auf, wie das ROM eine Funktion
 aufruft, auf seinem eigenen Stack (`sp` = `0x3FFC0000`, wie unter dem Debugger). Ein Programm, das mit `entry` beginnt,
@@ -288,8 +290,8 @@ In den Flash schreibt ein Programm nur über Dateien. So kann es weder die Konso
 
 In C bringt `#include "console.c"` (`cBelle/lib/esp32/`) diese Funktionen, dazu `println`, `print_int` und
 die anderen Ausgaben von `console_text.c` (`cBelle/lib/`). Das Beispiel `examples/common/runs.c` zählt
-in der Datei `runs.txt`, wie oft es lief. Die Funktionen gibt es, wenn die Konsole das Programm startet: F9 ohne
-Breakpoint, `run` oder ein Befehl. Mit einem Breakpoint läuft es unter dem Debugger; dort ist bisher nur `exit`
+in der Datei `runs.txt`, wie oft es lief. Die Funktionen gibt es, wenn die Konsole das Programm startet: Starten (F9)
+ohne Breakpoint, `run` oder ein Befehl. Mit einem Breakpoint läuft es unter dem Debugger; dort ist bisher nur `exit`
 erprobt. Ein Programm, das allein aus dem Flash startet, hat keine Konsole; es muss seinen Text selbst über UART0
 schreiben.
 
@@ -301,8 +303,8 @@ wurde, behält sein Dateisystem von 2 MB bis zum nächsten Format.
 
 Asmonite übersetzt C mit seinem eigenen Compiler cBelle (`cbelle.exe`, eine Teilmenge von C ohne Gleitkomma). Ein
 Programm mit `#pragma target esp32` wird zu Code für das IRAM und Daten für das DRAM, genau wie ein
-Assemblerprogramm mit `.target esp32`; F9 lädt und debuggt es **in seinem Quelltext** (Breakpoints, F7/F8 Zeile für
-Zeile, Variablen unter der Maus und im Fenster Watch), Project > Write to Flash and Run (ESP32) schreibt es in den
+Assemblerprogramm mit `.target esp32`; Asmonite lädt und debuggt es **in seinem Quelltext** (Breakpoints, F7/F8 Zeile
+für Zeile, Variablen unter der Maus und im Fenster Watch), Project > Write to Flash and Run (ESP32) schreibt es in den
 Flash.
 
 ```c
@@ -341,12 +343,12 @@ und Programmen einfache Funktionen anbietet. **ESP-IDF braucht es dafür nicht.*
 
 **Das WLAN-Paket:** Die Bibliothek, die Teile von `wlan.rom` für das RAM und `wlansvc` liegen zusammen in einem festen
 Bereich des Flash, `0x100000` bis `0x1FFFFF`, unterhalb des Dateisystems. Bei `0x1F0000` steht ein Kopf mit einer
-Kennung und je Teil Ort, Länge und CRC-32. **Dafür ist nichts zu tun:** Startet F9 ein Programm, das `wifi.c`
+Kennung und je Teil Ort, Länge und CRC-32. **Dafür ist nichts zu tun:** Startet Asmonite (F9) ein Programm, das `wifi.c`
 benutzt (auch über `net.c`), prüft Asmonite den Kopf auf dem Board und schreibt das Paket über die Konsole, wenn es
 fehlt oder ein anderes ist als das dieser Version von Asmonite (rund 370 KB, etwa 13 Sekunden); ein anderes Paket
-ersetzt F9 auch bei Programmen ohne WLAN. Prepare Board legt es gleich mit an, **Install WiFi** im Board Manager tut
-dasselbe von Hand. Läuft das WLAN gerade auf dem zweiten Kern, schaltet die Konsole es vorher selbst ab; es startet beim
-nächsten Start der Konsole oder mit `wlan on` wieder.
+ersetzt es beim Starten (F9) auch bei Programmen ohne WLAN. Prepare Board legt es gleich mit an, **Install WiFi** im
+Board Manager tut dasselbe von Hand. Läuft das WLAN gerade auf dem zweiten Kern, schaltet die Konsole es vorher selbst
+ab; es startet beim nächsten Start der Konsole oder mit `wlan on` wieder.
 
 **Das Netz des Boards:** Einmal im Reiter Serial (oder in einem anderen Terminal) `wlan set` eingeben, dann den Namen
 des WLAN und sein Passwort (leer für ein offenes Netz, sonst WPA2, 2,4 GHz). Die Konsole zeigt das Passwort nicht
@@ -397,12 +399,12 @@ alle 10 Sekunden neu. Nach einem Stromausfall braucht der Router oft länger als
 einfach. Fällt das WLAN später weg, beendet telnetd die Sitzung und holt sich nach der neuen Verbindung wieder eine
 Adresse. Es endet nur, wenn das Board kein Netz kennt (`wlan set`).
 
-**Ein Programm mit WLAN:** zum Beispiel `examples/common/ntp.c` öffnen und F9 drücken. Die Beispiele verbinden sich mit
-`wifi_connect_saved()` mit dem Netz des Boards, enden mit `wifi_done()` und kehren zur Konsole zurück: Die Verbindung
-der Konsole bleibt, das nächste Beispiel ist sofort im Netz. Die Server (`udpecho`, `webserver`, `telnetd`) laufen, bis
-Stop im Reiter Serial sie beendet (Ctrl+C). Das Programm lädt den Dienst beim ersten WLAN-Aufruf selbst aus dem
-WLAN-Paket (`wifi.c`), mit F9 genauso wie mit `run ntp` in der Konsole oder als Autostart. Ein Programm, das sein Netz
-selbst nennen will, ruft `wifi_connect(name, passwort)` auf.
+**Ein Programm mit WLAN:** zum Beispiel `examples/common/ntp.c` öffnen und starten (F9). Die Beispiele verbinden sich
+mit `wifi_connect_saved()` mit dem Netz des Boards, enden mit `wifi_done()` und kehren zur Konsole zurück: Die
+Verbindung der Konsole bleibt, das nächste Beispiel ist sofort im Netz. Die Server (`udpecho`, `webserver`, `telnetd`)
+laufen, bis Stop im Reiter Serial sie beendet (Ctrl+C). Das Programm lädt den Dienst beim ersten WLAN-Aufruf selbst aus
+dem WLAN-Paket (`wifi.c`), beim Starten (F9) genauso wie mit `run ntp` in der Konsole oder als Autostart. Ein Programm,
+das sein Netz selbst nennen will, ruft `wifi_connect(name, passwort)` auf.
 
 **Dateien schreiben, während das WLAN läuft:** Der Code der Bibliothek und ihre Interrupts laufen auf dem zweiten
 Kern über den Cache aus dem Flash. Solange die Konsole den Flash löscht, beschreibt oder liest, darf der Cache dort
@@ -415,7 +417,7 @@ Fehler des Flash.
 **Ein großes Programm ohne WLAN:** Neben dem WLAN hat ein Programm 76 KB für seinen Code; cBelle bleibt in diesem
 Fenster. Ein Programm in Assembler darf das **große Fenster** bis `0x4009BFFF` (112 KB) nehmen. Die Konsole erkennt an
 den Adressen des Programms, dass es in den Bereich des WLAN reicht, hält das WLAN vorher an und startet es nach dem
-Ende des Programms im Hintergrund wieder. Das gilt für F9, `run` und den Debugger.
+Ende des Programms im Hintergrund wieder. Das gilt für das Starten (F9), `run` und den Debugger.
 
 **Debuggen, während das WLAN läuft:** Der Dienst und das WLAN laufen auf dem **zweiten Kern** des ESP32, das Programm
 auf dem ersten. Der Debugger hält nur den ersten an: Steht das Programm an einem Breakpoint, bleibt die Station
@@ -534,10 +536,10 @@ PSRAM, in dem dort sogar Code laufen kann.
 |---|---|
 | „No board with an ESP32 is plugged in“ | Das USB-Kabel (manche führen nur Strom), der Treiber des USB-Seriell-Chips |
 | „… does not go into the download mode by itself: hold the BOOT button“ | BOOT gedrückt halten, bis das Programm läuft |
-| „COM14 is open in another program“ | Das Terminal schließen, dann noch einmal F9 |
+| „COM14 is open in another program“ | Das Terminal schließen, dann noch einmal starten (F9) |
 | „The Asmonite console does not respond“ (Board Manager) | Ein Programm läuft (Reset), oder die Konsole ist nicht im Flash (Prepare Board) |
 | „flash read err, 1000“ am COM-Port | Der Flash ist leer (ein neues oder gelöschtes Board): Prepare Board im Board Manager |
-| „wifi_connect: error 2041 (the WiFi package is not on the board …)“ | Das Programm mit F9 starten (Asmonite schreibt das Paket), oder Install WiFi im Board Manager |
+| „wifi_connect: error 2041 (the WiFi package is not on the board …)“ | Das Programm starten (F9; Asmonite schreibt das Paket), oder Install WiFi im Board Manager |
 | „the board keeps no WiFi network“ | `wlan set` in der Konsole (im Reiter Serial) |
 | „… the access point said no“ / „no answer of the access point“ | Das Passwort (noch einmal `wlan set`), der Name des Netzes, ein Netz mit 2,4 GHz in Reichweite |
 | Das Board startet alle paar Sekunden neu | Ein Programm im Flash, das die Watchdogs nicht abschaltet |
