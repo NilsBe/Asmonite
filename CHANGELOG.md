@@ -8,6 +8,16 @@ existing sources mean; such changes are listed under "Changed" and marked **(sou
 ## Unreleased
 
 ### New
+- **cBelle: `*p`**, the same as `p[0]` (the same code too) for `char *`, `int *` and `unsigned *`: in expressions
+  (`*p`, `*(s + 1)`, `-*p`) and as the place of an assignment (`*p = e;`, `*p += e;`, `(*p)++;`), on all targets.
+  `*p` of a `struct name *` stays an error that names `p->field`; `*p++` is an error (`++` is a statement in cBelle).
+
+## 0.19.1 – 2026-12-03
+
+### New
+- **`cBelle\build_examples.cmd`** translates every C example for Windows with `cbelle.exe` (those of
+  `examples\windows_intel` and `examples\common`) into `cBelle\out\<folder>`; `build_examples arm64` makes them for
+  Windows on ARM64 (into `cBelle\out\arm64`). In the ZIP it takes the `cbelle.exe` next to `Asmonite.exe`.
 - **Example `messagebox_arm64`** in `examples\windows_arm`: a window program for Windows on ARM in 64 bit
   (`.format pe gui`, ARM64, PE32+) that opens a message box with `MessageBoxA`; tried on a Windows on ARM computer.
   **`messagebox_arm32`** does the same in Thumb-2 (32 bit).
