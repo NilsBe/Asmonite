@@ -8,13 +8,23 @@ den Aufbau des Compilers, wie er geprüft wird, seinen Stand und was noch offen 
 cBelle ist ein eigenständiger Compiler für ein C-Subset. Er entstand aus dem aBelle-Compiler (`abelle.abel`, Stufe
 für Windows x86) und folgt demselben Prinzip:
 
-- eine einzige Quelldatei (`cbelle.c`, derzeit rund 2600 Zeilen),
+- eine einzige Quelldatei (`cbelle.c`, derzeit rund 5500 Zeilen mit fünf Back-Ends),
 - geschrieben in der Sprache, die er übersetzt, also selbstübersetzend,
-- direkte Ausgabe einer Windows-Konsolen-EXE für x86 mit 32 Bit (PE), ohne Assembler und ohne Linker; ebenso für
-  Windows on ARM64 (`--target windows-arm64`, PE32+) und die Programme der Boards,
+- direkte Ausgabe des fertigen Programms, ohne Assembler und ohne Linker:
+
+  | Ziel (`--target`) | Ausgabe | Befehlssatz |
+  |---|---|---|
+  | `windows-x86` (Vorgabe) | Konsolen-EXE (PE, 32 Bit) | x86 |
+  | `windows-arm64` | Konsolen-EXE für Windows on ARM (PE32+) | A64 |
+  | `pico`, `pico2` | Abbild für den RAM ab 0x20000000, für die Konsole des Boards | Thumb-1 |
+  | `esp32`, `esp32s3` | Code für den IRAM, Daten für den DRAM | Xtensa |
+  | `esp32c3`, `esp32s31` | ein Stück ab 0x40380000 (C3) bzw. 0x2F000000 (S31) | RISC-V (RV32IM) |
+
 - auf Wunsch eine Map für den Asmonite-Debugger (`--map`).
 
-Aufruf: `cbelle <file.c> [<file.exe>] [--map <file.map>]`
+Aufruf: `cbelle <file.c> [<programm>] [--map <file.map>] [-I <ordner>] [--target <ziel>]`
+Ohne den zweiten Namen heißt das Programm wie die Quelle mit `.exe` (für ein Board ohne Endung). Statt
+`--target` kann die Quelle ihr Ziel selbst nennen: `#pragma target esp32`.
 Exit-Codes: 0 = ok, 1 = Übersetzungsfehler, 2 = Aufruf- oder Dateifehler, 3 = kein Speicher.
 
 ## Dateien
@@ -93,9 +103,11 @@ Die verbindliche Beschreibung steht im Kopfkommentar von `cbelle.c`. Kurzfassung
   liegen Programm, Stack und Heap darunter. Die Argumente einer DLL-Funktion kommen in x0 .. x7 (ab dem neunten auf
   den Stack), mit Vorzeichen auf 64 Bit erweitert. Ein Wert auf dem Stack belegt 16 Bytes (sp bleibt ein Vielfaches
   von 16). Die Map nennt die Plätze relativ zum Anfang der EXE, weil Windows sie an eine beliebige Stelle legt.
-- **Boards:** `#pragma target pico` (oder `pico2`, `windows-x86`; ebenso `--target`) nennt das System. Ein Board
-  hat keine DLLs: `#pragma at <adresse>` über der Deklaration einer Funktion ohne Rumpf legt sie an diese Adresse
-  (die Funktionen der Konsole: `#pragma at 0x20039E20` / `void put_char(int c);`).
+- **Boards:** `#pragma target pico` (oder `pico2`, `esp32`, `esp32s3`, `esp32c3`, `esp32s31`, `windows-x86`,
+  `windows-arm64`; ebenso `--target`) nennt das System. Ein Board hat keine DLLs: `#pragma at <adresse>` über der
+  Deklaration einer Funktion ohne Rumpf legt sie an diese Adresse (die Funktionen der Konsole des Pico:
+  `#pragma at 0x20039E20` / `void put_char(int c);`). Die Adressen jedes Boards stehen in
+  `lib\<board>\console.c`; ein Programm holt sie mit `#include "console.c"`.
 - **Anweisungen:** Block, `if`/`else`, `while`, `for`, `break`, `continue`, `return`, lokale Deklaration mit oder
   ohne Anfangswert, Zuweisung (`=`, `+=` usw., `++`, `--`) an Variable, Element `p[i]` oder Feld `p->f`, Aufruf.
 - **Ausdrücke:** `|| && | ^ & == != < <= > >= << >> + - * / %`, unär `- ~ ! &`, Casts `(int)`, `(unsigned)`,
@@ -115,6 +127,8 @@ Die verbindliche Beschreibung steht im Kopfkommentar von `cbelle.c`. Kurzfassung
   - Eine `struct` steht über ihrer Verwendung (ein Feld darf auf die eigene `struct` zeigen).
   - Dezimalzahlen über 2147483647 und Zahlen mit führender 0 (oktal) werden abgelehnt.
   - Hex-Zahlen ab `0x80000000` haben wie in C den Typ `unsigned`.
+  - Escapes nur `\n \r \t \0 \\ \' \"` und `\x` mit genau zwei Hex-Ziffern; kein Oktal (`\0` mit einer Ziffer
+    dahinter ist ein Fehler).
 
 ## Aufbau von cbelle.c
 
@@ -125,17 +139,18 @@ Die Abschnitte in der Reihenfolge der Datei (jeder beginnt mit `// ---------- na
 | Windows | Prototypen der kernel32-Funktionen, Konstanten |
 | text | Hilfen für Texte und Zahlen |
 | output | Konsole, `fail`, `file_error`, Speicher der Tabellen (`grow_bytes`, `ensure_room…`) |
-| tokens | Token (`toks`), die `struct` des Programms (`sdefs`, `fdefs`), Meldungen (`msg_…`, `err_…`) |
+| tokens | Token (`toks`), Meldungen (`msg_…`, `err_…`) |
+| structs | Die `struct` des Programms (`sdefs`, `fdefs`) |
 | command line | Argumente, Quelldatei lesen |
 | lexer | Quelltext zu Tokens |
 | symbols | Erster Durchlauf: oberste Ebene in die Symboltabelle; Konstantenausdrücke |
 | bytes | Code, Labels, Fixups |
-| operations | Die x86-Befehle, die der Parser anfordert (`emit_…`) |
+| operations | Die Befehle, die der Parser anfordert (`emit_…`), je Ziel: Thumb-1, Xtensa, RISC-V, A64, x86 |
 | the map | Map-Text, Zeilenmarken |
-| expressions | Zweiter Durchlauf: Ausdrücke, Wert in `eax`, Rückgabe ist der Typ |
+| expressions | Zweiter Durchlauf: Ausdrücke, Wert in `eax` (Thumb-1 r0, Xtensa a2, RISC-V a0, A64 x0), Rückgabe ist der Typ |
 | statements | Deklaration, Zuweisung, `if`, `while`, `for`, `return` |
 | functions | Funktion mit Rahmen, zweiter Durchlauf |
-| the file | PE-Layout, Fixups eintragen, Map der Globalen, Dateien schreiben |
+| the file | Layout (PE, PE32+, das Abbild eines Boards), Fixups eintragen, Map der Globalen, Dateien schreiben |
 | main | Ablauf |
 
 Entwurfsentscheidungen, die man kennen muss:
@@ -364,32 +379,29 @@ Stufe A), und jeder volle Testlauf, also auch der vor einem Release, tut es mit.
 dort nicht mit (er baut mit Delphi in diesem Ordner); ihn startet `dbg\c.bat` von Hand. Offen, jede Erweiterung nach den fünf Regeln oben
 und mit dem Maßstab: den Compiler kürzer oder klarer machen oder fast nichts kosten.
 
-- **Der Pico (Roadmap, begonnen 2026-11-28):** ein zweites Back-End in `cbelle.c` (Thumb-1, für den Pico und den
-  Pico 2), gewählt mit `--target pico`; keine Kopie des Compilers. Die Ausgabe hat das Format von `abelle_pico`
-  (das Abbild für den RAM ab 0x20000000 und die Map, Locals an r7), sodass Start und Debugger von Asmonite sie schon
-  kennen.
-  1. Naht: die x86-Bytes außerhalb von „operations“ hinter Funktionen; die Ausgabe Byte für Byte gleich (erledigt).
-  2. Sprache: `unsigned *` und ein Zeiger aus einer Zahl (`unsigned *sio = (unsigned *)0xD0000000;`) für die
-     Register; `#pragma at 0x20039E20` vor dem Prototyp einer Funktion der Konsole; `#pragma target pico`
-     (erledigt).
-  3. Das Back-End für Thumb-1 (Operationen, Division als Routine, die Datei) nach `abelle_pico.abel` (erledigt:
-     `board_test.c` gibt auf dem Pico dieselben 35 Zeilen aus wie auf Windows; `lib\pico\console.c` ist da).
-  4. `lib\pico\console.c`, `blink.c`; Asmonite übersetzt ein `.c` mit `#pragma target pico` für den Pico.
-  5. F7/F8 im Debugger auf dem Pico.
-- **Der ESP32 (2026-11-28, erledigt):** ein drittes Back-End in `cbelle.c` (Xtensa LX6, `--target esp32`, `#pragma
-  target esp32`), derselbe Code wie `abelle_esp32`: der Wert in a2, der Rahmen in a15, `call0`, die Literale einer
-  Funktion vor ihr (am Ende der Funktion davorgeschoben, die Funktion danach an einer durch 4 teilbaren Adresse), die
-  Funktionen der Konsole mit `callx8`, die Division mit `quos` und `rems`. Die Datei: der Code für den IRAM ab
-  0x40080000, die Daten für den DRAM ab 0x3FFB0000, die Map mit zwei Zeilen `load`. Auf dem Board geprüft:
-  `board_test` gibt die 35 Zeilen von Windows; `hello`, `bench`, die Tests von SHA-256, ChaCha20, X25519 und TLS
-  sowie `dhcp`, `dns`, `ntp` und `ping` (WLAN, Netz) geben dasselbe wie ihre Fassungen von aBelle. In der IDE (starten
-  und debuggen mit `#pragma target esp32`) noch nicht ausprobiert.
+- **Die Boards (2026-11-28 bis 2026-11-29, erledigt):** vier weitere Back-Ends in `cbelle.c`, keine Kopie des
+  Compilers; die Ausgabe hat jeweils das Format von aBelle für das Board, sodass Starten (F9) und Debuggen in
+  Asmonite sie schon kannten.
+  - **Pico und Pico 2** (Thumb-1, `--target pico`, `pico2`): das Abbild für den RAM ab 0x20000000 und die Map,
+    Locals an r7. `board_test.c` gibt auf dem Board dieselben 35 Zeilen aus wie auf Windows.
+  - **ESP32 und ESP32-S3** (Xtensa, `--target esp32`, `esp32s3`), derselbe Code wie `abelle_esp32`: der Wert in a2,
+    der Rahmen in a15, `call0`, die Literale einer Funktion vor ihr, die Funktionen der Konsole mit `callx8`, die
+    Division mit `quos` und `rems`; der Code für den IRAM, die Daten für den DRAM, die Map mit zwei Zeilen `load`.
+    Auf dem Board geprüft: `board_test`, `hello`, `bench`, die Tests von SHA-256, ChaCha20, X25519 und TLS sowie
+    `dhcp`, `dns`, `ntp` und `ping` (WLAN, Netz).
+  - **ESP32-C3 und ESP32-S31** (RISC-V RV32IM, `--target esp32c3`, `esp32s31`), wie `abelle_riscv`: der Wert in
+    a0, der Rahmen in s0, die Division mit `div`/`rem`, die Funktionen der Konsole nach der RISC-V-ABI.
+  - In der IDE: Asmonite übersetzt ein `.c` mit `#pragma target <board>` für dieses Board, startet und debuggt es
+    (F7, F8, Breakpoints, Variablen und `struct` unter der Maus).
+- **Windows on ARM64 (2026-12-02, erledigt):** das fünfte Back-End (A64, `--target windows-arm64`, PE32+); `int`
+  und Zeiger bleiben 32 Bit. `a64_emu.py` lässt die Programme ohne ARM-Rechner laufen; Asmonite startet und
+  debuggt sie auf einem Rechner mit Windows on ARM (über `asmodbg64`).
 - **`check.sh` (Linux)** prüft die Fehlerfälle in `errors\` und `imports.c` nicht; beides läuft nur auf Windows.
 - **clang:** `-pedantic` meldet `-Wstrict-prototypes` für `int f()` ohne `void` (gcc nicht).
 - **Erzeugter Code:** `/` und `%` durch andere Zahlen als Zweierpotenzen als Multiplikation mit einer „magischen
   Zahl“ (braucht 64-Bit-Rechnung beim Übersetzen); einfache Variablen direkt nach `ecx` statt über den Stapel.
-- **Weitere Ziele** über die Naht zum Backend (Abschnitte „operations“ und „the file“), nach dem Vorbild von
-  `abelle64.abel` und `abelle_esp32.abel`. Reine Parser-Erweiterungen fallen einmal an, neue Befehle je Ziel.
+- **Weitere Ziele** (etwa Windows x64) über die Naht zum Back-End (Abschnitte „operations“ und „the file“), nach
+  dem Vorbild von `abelle64.abel`. Reine Parser-Erweiterungen fallen einmal an, neue Befehle je Ziel.
 - **Sprachmittel** in der Reihenfolge ihres Nutzens für den Compiler selbst: `*p`, mehrere Deklaratoren,
   `do`/`while`, `switch`, `?:`. (`struct`, `sizeof` und `&` auf Elemente und Felder sind da.)
 - **`struct` in `cbelle.c`: erledigt.** Die 52 parallelen Tabellen (die 44 von 0.18.0 und 8 für `struct` selbst)
