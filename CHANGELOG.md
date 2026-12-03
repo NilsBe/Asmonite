@@ -5,6 +5,16 @@ What changed from version to version. German: [docs/de/aenderungen.md](docs/de/a
 Version numbers: MAJOR.MINOR.PATCH. While MAJOR is 0, a MINOR step may change what
 existing sources mean; such changes are listed under "Changed" and marked **(sources)**.
 
+## Unreleased
+
+### New
+- **Example `messagebox_arm64`** in `examples\windows_arm`: a window program for Windows on ARM in 64 bit
+  (`.format pe gui`, ARM64, PE32+) that opens a message box with `MessageBoxA`; tried on a Windows on ARM computer.
+  **`messagebox_arm32`** does the same in Thumb-2 (32 bit).
+- **Example `if_arm64`** in `examples\windows_arm`: `if` / `else` / `endif` in ARM64 assembly, signed and unsigned
+  compares and `&`; each block that runs prints a line with `printf`, the sum 31 is the exit code; tried on a
+  Windows on ARM computer. **`if_arm32`** does the same in Thumb-2 (32 bit).
+
 ## 0.19.0 – 2026-12-02
 
 ### In short

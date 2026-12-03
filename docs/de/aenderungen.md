@@ -6,6 +6,16 @@ Versionsnummern: MAJOR.MINOR.PATCH. Solange MAJOR 0 ist, darf ein MINOR-Schritt 
 vorhandene Quelltexte bedeuten; solche Änderungen stehen unter „Geändert“ und sind mit
 **(Quelltexte)** markiert.
 
+## Unveröffentlicht
+
+### Neu
+- **Beispiel `messagebox_arm64`** in `examples\windows_arm`: ein Fensterprogramm für Windows on ARM in 64 Bit
+  (`.format pe gui`, ARM64, PE32+), das mit `MessageBoxA` ein Meldungsfenster öffnet; auf einem Windows-on-ARM-Rechner
+  ausprobiert. **`messagebox_arm32`** macht dasselbe in Thumb-2 (32 Bit).
+- **Beispiel `if_arm64`** in `examples\windows_arm`: `if` / `else` / `endif` im ARM64-Assembler, Vergleiche mit und
+  ohne Vorzeichen und `&`; jeder Block, der läuft, schreibt eine Zeile mit `printf`, die Summe 31 ist der Exit-Code;
+  auf einem Windows-on-ARM-Rechner ausprobiert. **`if_arm32`** macht dasselbe in Thumb-2 (32 Bit).
+
 ## 0.19.0 – 2026-12-02
 
 ### Kurz gesagt

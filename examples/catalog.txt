@@ -3,9 +3,10 @@
 # page; python tools/examples_build.py --check says whether every released file (git ls-files examples) has its
 # entry here and every file named here exists.
 #
-# A block starts at column 0: "section <id>" (a part of the list, in this order) or "example <id>" (in the section
-# named last). Its lines "  key: value" follow, indented; a line indented deeper goes on with the value before it.
-# Keys of a section: de, en (its heading), de.intro, en.intro (a paragraph under it, optional).
+# A block starts at column 0: "part <id>" (a big part of the list: C, assembly), "section <id>" (a part of the list,
+# in this order, in the part named last) or "example <id>" (in the section named last). Its lines "  key: value"
+# follow, indented; a line indented deeper goes on with the value before it.
+# Keys of a part and of a section: de, en (its heading), de.intro, en.intro (a paragraph under it, optional).
 # Keys of an example:
 #   files    its files, relative to examples/ (one per board when there is one per board)
 #   boards   where it runs and was tested: esp32 esp32s3 esp32c3 esp32s31 pico picow pico2 pico2w windows winarm
@@ -14,6 +15,14 @@
 #   title.de, title.en   the heading of its card on the page
 #   de, en   what it does (in the README behind its file names; on the page under its title)
 # In the texts: `code`, [text](link) (a link relative to examples/, on the page it goes to GitHub).
+
+part c
+  de: In C
+  en: In C
+  de.intro: Ein Quelltext für jedes Board: cBelle übersetzt ihn für das Board von Project > Target, Asmonite startet
+    ihn dort (F9), und der Debugger hält an einer Zeile des Quelltexts.
+  en.intro: One source for every board: cBelle translates it for the board of Project > Target, Asmonite runs it there
+    (F9), and the debugger stops at a line of the source.
 
 section first
   de: Erste Schritte
@@ -366,8 +375,8 @@ example rgb
     at the clock of the crystal. A board with its WS2812 at another pin: set `RGB_PIN` at its top.
 
 section windows
-  de: Für Windows in C
-  en: For Windows in C
+  de: Für Windows
+  en: For Windows
   de.intro: F9 übersetzt die Datei mit cBelle zu einem Programm für Windows (x86) und startet es im Debugger; F8 geht
     von Zeile zu Zeile.
   en.intro: F9 translates the file with cBelle into a program for Windows (x86) and runs it in the debugger; F8 goes
@@ -439,53 +448,17 @@ example wol_windows
   en: wakes another PC with the "magic packet" (a UDP broadcast to port 9) over each network of the PC; the MAC from
     *Run > Parameters* or in `pc_mac()` at its top, with an address behind it it pings the PC until it answers.
 
-section asm
+part asm
   de: In Assembler
   en: In assembly
-  de.intro: Strg+F9 assembliert eine Datei zum Programm daneben, F9 startet es im Debugger (F5 setzt einen
-    Breakpoint, F8/F7 gehen Schritt für Schritt).
-  en.intro: Ctrl+F9 assembles a file into the program next to it, F9 runs it in the debugger (F5 sets a breakpoint,
-    F8/F7 step).
+  de.intro: Strg+F9 assembliert eine Datei zum Programm daneben; Asmonite startet es im Debugger (F9), F5 setzt einen
+    Breakpoint, F8 und F7 gehen Schritt für Schritt.
+  en.intro: Ctrl+F9 assembles a file into the program next to it; Asmonite runs it in the debugger (F9), F5 sets a
+    breakpoint, F8 and F7 step.
 
-example demo
-  files: windows_intel/demo.asm
-  boards: windows
-  title.de: Von 1 bis 5 zählen
-  title.en: Count from 1 to 5
-  de: zählt von 1 bis 5 und schreibt eine Zeile je Zahl (i386, ein Konsolenprogramm für Windows, `printf` aus
-    `msvcrt.dll`).
-  en: counts from 1 to 5 and writes a line for each number (i386, a console program for Windows, `printf` of
-    `msvcrt.dll`).
-
-example hello_arm32
-  files: windows_arm/hello_arm32.asm
-  boards: winarm
-  title.de: Hello, World auf Windows on ARM
-  title.en: Hello, World on Windows on ARM
-  de: „Hello, World!“ für Windows on ARM (Thumb-2, PE, Machine ARMNT); Dismonite debuggt es auf einem
-    Windows-on-ARM-Rechner (der Debug-Server `asmodbg`, siehe die README der ZIP-Datei).
-  en: "Hello, World!" for Windows on ARM (Thumb-2, PE, machine ARMNT); Dismonite debugs it on a Windows on ARM computer
-    (the debug server `asmodbg`, see the README of the ZIP).
-
-example hello_arm64
-  files: windows_arm/hello_arm64.asm
-  boards: winarm
-  title.de: Hello, World auf Windows on ARM, 64 Bit
-  title.en: Hello, World on Windows on ARM, 64 bit
-  de: „Hello, World!“ für Windows on ARM in 64 Bit (ARM64, PE32+, `printf` aus `msvcrt.dll`); Dismonite debuggt es
-    auf einem Windows-on-ARM-Rechner (der Debug-Server `asmodbg64`, siehe die README der ZIP-Datei).
-  en: "Hello, World!" for Windows on ARM in 64 bit (ARM64, PE32+, `printf` of `msvcrt.dll`); Dismonite debugs it on a
-    Windows on ARM computer (the debug server `asmodbg64`, see the README of the ZIP).
-
-example hello_exe
-  files: dos/hello_exe.asm
-  boards: dos
-  title.de: Eine DOS-.EXE von Hand
-  title.en: A DOS .EXE by hand
-  de: „Hello, World!“ als DOS-Programm (.EXE): der Kopf der Datei von Hand geschrieben und erklärt, und was eine .EXE
-    von einer .COM unterscheidet; F9 startet es in QEMU mit FreeDOS (vorher einmal `qemu\run_freedos.bat`).
-  en: "Hello, World!" as a DOS program (.EXE): the header of the file written by hand and explained, and how an .EXE
-    differs from a .COM; F9 runs it in QEMU with FreeDOS (`qemu\run_freedos.bat` once first).
+section asm_boards
+  de: Auf den Boards
+  en: On the boards
 
 example instructions
   files: esp32/instructions_xtensa.asm
@@ -546,3 +519,105 @@ example instructions_riscv
     flags (`slt`, `sltu`), memory and stack, branches that compare by themselves, a loop, subroutines with `call`,
     `jal` and `jalr` and a factorial that keeps `ra` on the stack. No pin: step through it with F7 over the USB
     cable; at the end it waits, Debug > Pause shows a0 = 120.
+
+section asm_windows
+  de: Für Windows (x86)
+  en: For Windows (x86)
+
+example demo
+  files: windows_intel/demo.asm
+  boards: windows
+  title.de: Von 1 bis 5 zählen
+  title.en: Count from 1 to 5
+  de: zählt von 1 bis 5 und schreibt eine Zeile je Zahl (i386, ein Konsolenprogramm für Windows, `printf` aus
+    `msvcrt.dll`).
+  en: counts from 1 to 5 and writes a line for each number (i386, a console program for Windows, `printf` of
+    `msvcrt.dll`).
+
+section asm_winarm
+  de: Für Windows on ARM
+  en: For Windows on ARM
+
+example hello_arm32
+  files: windows_arm/hello_arm32.asm
+  boards: winarm
+  title.de: Hello, World auf Windows on ARM
+  title.en: Hello, World on Windows on ARM
+  de: „Hello, World!“ für Windows on ARM (Thumb-2, PE, Machine ARMNT); Dismonite debuggt es auf einem
+    Windows-on-ARM-Rechner (der Debug-Server `asmodbg`, siehe die README der ZIP-Datei).
+  en: "Hello, World!" for Windows on ARM (Thumb-2, PE, machine ARMNT); Dismonite debugs it on a Windows on ARM computer
+    (the debug server `asmodbg`, see the README of the ZIP).
+
+example hello_arm64
+  files: windows_arm/hello_arm64.asm
+  boards: winarm
+  title.de: Hello, World auf Windows on ARM, 64 Bit
+  title.en: Hello, World on Windows on ARM, 64 bit
+  de: „Hello, World!“ für Windows on ARM in 64 Bit (ARM64, PE32+, `printf` aus `msvcrt.dll`); Dismonite debuggt es
+    auf einem Windows-on-ARM-Rechner (der Debug-Server `asmodbg64`, siehe die README der ZIP-Datei).
+  en: "Hello, World!" for Windows on ARM in 64 bit (ARM64, PE32+, `printf` of `msvcrt.dll`); Dismonite debugs it on a
+    Windows on ARM computer (the debug server `asmodbg64`, see the README of the ZIP).
+
+example messagebox_arm32
+  files: windows_arm/messagebox_arm32.asm
+  boards: winarm
+  title.de: Ein Meldungsfenster auf Windows on ARM, 32 Bit
+  title.en: A message box on Windows on ARM, 32 bit
+  de: dasselbe wie `messagebox_arm64` in Thumb-2 (`.format pe gui`, PE32, ARMNT): `MessageBoxA` aus `user32.dll` mit
+    den Argumenten in `r0` bis `r3`, die Adresse der Funktion mit `ldr` aus der Import-Tabelle; nach OK endet es mit
+    `ExitProcess`.
+  en: the same as `messagebox_arm64` in Thumb-2 (`.format pe gui`, PE32, ARMNT): `MessageBoxA` of `user32.dll` with the
+    arguments in `r0` to `r3`, the address of the function loaded with `ldr` from the import table; after OK it ends
+    with `ExitProcess`.
+
+example messagebox_arm64
+  files: windows_arm/messagebox_arm64.asm
+  boards: winarm
+  title.de: Ein Meldungsfenster auf Windows on ARM, 64 Bit
+  title.en: A message box on Windows on ARM, 64 bit
+  de: ein Fensterprogramm für Windows on ARM in 64 Bit (`.format pe gui`, ARM64, PE32+): `MessageBoxA` aus
+    `user32.dll` zeigt „Hello from a message box!“, die Argumente in `x0` bis `x3`; nach OK endet es mit
+    `ExitProcess`. Das Fenster erscheint auf dem Desktop des Rechners, auf dem das Programm läuft.
+  en: a window program for Windows on ARM in 64 bit (`.format pe gui`, ARM64, PE32+): `MessageBoxA` of `user32.dll`
+    shows "Hello from a message box!", the arguments in `x0` to `x3`; after OK it ends with `ExitProcess`. The window
+    appears on the desktop of the computer the program runs on.
+
+example if_arm32
+  files: windows_arm/if_arm32.asm
+  boards: winarm
+  title.de: if, else und endif auf Windows on ARM, 32 Bit
+  title.en: if, else and endif on Windows on ARM, 32 bit
+  de: dasselbe wie `if_arm64` in Thumb-2 (ARMNT): asmoc macht aus jedem `if` einen Vergleich und einen bedingten
+    Sprung (`bne`, `bge`, `bls`, `tst` und `beq`); jeder Block, der läuft, schreibt eine Zeile mit `printf`, die
+    Summe 31 ist der Exit-Code. Die Werte liegen in `r4` bis `r7`, die `printf` nicht ändert.
+  en: the same as `if_arm64` in Thumb-2 (ARMNT): asmoc turns each `if` into a compare and a conditional branch (`bne`,
+    `bge`, `bls`, `tst` and `beq`); every block that runs prints a line with `printf`, the sum 31 is the exit code.
+    The values are kept in `r4` to `r7`, which `printf` does not change.
+
+example if_arm64
+  files: windows_arm/if_arm64.asm
+  boards: winarm
+  title.de: if, else und endif auf Windows on ARM, 64 Bit
+  title.en: if, else and endif on Windows on ARM, 64 bit
+  de: `if` / `else` / `endif` im Assembler (ARM64): asmoc macht aus jedem `if` einen Vergleich und einen bedingten
+    Sprung (`==`, `signed <`, `unsigned >`, `&` wird `tst`). Jeder Block, der läuft, schreibt eine Zeile mit `printf`
+    und zählt seine Zahl dazu; die Summe 31 ist auch der Exit-Code. Dasselbe Bitmuster `0xFFFFFFFF` ist ohne
+    Vorzeichen die größte Zahl und mit Vorzeichen -1.
+  en: `if` / `else` / `endif` in assembly (ARM64): asmoc turns each `if` into a compare and a conditional branch (`==`,
+    `signed <`, `unsigned >`, `&` becomes `tst`). Every block that runs prints a line with `printf` and adds its
+    number; the sum 31 is also the exit code. The same bits `0xFFFFFFFF` are the biggest number unsigned and -1
+    signed.
+
+section asm_dos
+  de: Für DOS
+  en: For DOS
+
+example hello_exe
+  files: dos/hello_exe.asm
+  boards: dos
+  title.de: Eine DOS-.EXE von Hand
+  title.en: A DOS .EXE by hand
+  de: „Hello, World!“ als DOS-Programm (.EXE): der Kopf der Datei von Hand geschrieben und erklärt, und was eine .EXE
+    von einer .COM unterscheidet; F9 startet es in QEMU mit FreeDOS (vorher einmal `qemu\run_freedos.bat`).
+  en: "Hello, World!" as a DOS program (.EXE): the header of the file written by hand and explained, and how an .EXE
+    differs from a .COM; F9 runs it in QEMU with FreeDOS (`qemu\run_freedos.bat` once first).

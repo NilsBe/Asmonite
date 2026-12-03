@@ -16,7 +16,12 @@ the arguments after the name: `ping 192.168.1.20`, not `run ping 192.168.1.20`.
 
 <!-- EXAMPLES_BEGIN: made from catalog.txt by tools/examples_build.py, change it there -->
 
-## First steps
+## In C
+
+One source for every board: cBelle translates it for the board of Project > Target, Asmonite runs it there (F9), and
+the debugger stops at a line of the source.
+
+### First steps
 
 - `common/hello.c`: **Hello, world.** Writes "Hello, world!" over the serial output of the board.
 - `common/blink.c`: **Blink.** Blinks the LED of the board; set `LED_PIN` for your board at its top first.
@@ -26,7 +31,7 @@ the arguments after the name: `ping 192.168.1.20`, not `run ping 192.168.1.20`.
 - `common/args.c`: **The arguments of a program.** Shows the arguments the program gets: the text behind its name in
   the console (`args one two`) or, with F9, the text of *Run > Parameters*, whole and word by word.
 
-## The network, from the bottom up
+### The network, from the bottom up
 
 For the boards with WiFi. Except for `scan`, they need a network: `wlan set` in the console once. On Windows (target
 Windows) they use the network of the PC, `scan` its WiFi adapter.
@@ -71,7 +76,7 @@ Windows) they use the network of the PC, `scan` its WiFi adapter.
   `httpsget www.wikipedia.org/` another server. The certificate of the server is not checked yet: encrypted, but not
   safe against someone posing as the server. Not on the ESP32-C3 yet (too large for its RAM).
 
-## Clock and speed
+### Clock and speed
 
 How fast the board computes, and the clock of its core, set by a program. What is behind it: [Changing the clock of
 the core](../docs/en/clock.md).
@@ -92,7 +97,7 @@ the core](../docs/en/clock.md).
   (ESP32-S31), `setclock 133` (Pico) or `setclock 150` (Pico 2) in the console; `setclock` alone shows the clock,
   `info` and the Board Manager show it too.
 
-## For one board
+### For one board
 
 Programs for one board, because they use its hardware: pins, sensors, its display.
 
@@ -124,7 +129,7 @@ Programs for one board, because they use its hardware: pins, sensors, its displa
   are sent by the RMT of the chip, counted at the clock of the crystal. A board with its WS2812 at another pin: set
   `RGB_PIN` at its top.
 
-## For Windows in C
+### For Windows
 
 F9 translates the file with cBelle into a program for Windows (x86) and runs it in the debugger; F8 goes from line to
 line.
@@ -147,19 +152,11 @@ line.
 
 ## In assembly
 
-Ctrl+F9 assembles a file into the program next to it, F9 runs it in the debugger (F5 sets a breakpoint, F8/F7 step).
+Ctrl+F9 assembles a file into the program next to it; Asmonite runs it in the debugger (F9), F5 sets a breakpoint, F8
+and F7 step.
 
-- `windows_intel/demo.asm`: **Count from 1 to 5.** Counts from 1 to 5 and writes a line for each number (i386, a
-  console program for Windows, `printf` of `msvcrt.dll`).
-- `windows_arm/hello_arm32.asm`: **Hello, World on Windows on ARM.** "Hello, World!" for Windows on ARM (Thumb-2, PE,
-  machine ARMNT); Dismonite debugs it on a Windows on ARM computer (the debug server `asmodbg`, see the README of the
-  ZIP).
-- `windows_arm/hello_arm64.asm`: **Hello, World on Windows on ARM, 64 bit.** "Hello, World!" for Windows on ARM in 64
-  bit (ARM64, PE32+, `printf` of `msvcrt.dll`); Dismonite debugs it on a Windows on ARM computer (the debug server
-  `asmodbg64`, see the README of the ZIP).
-- `dos/hello_exe.asm`: **A DOS .EXE by hand.** "Hello, World!" as a DOS program (.EXE): the header of the file
-  written by hand and explained, and how an .EXE differs from a .COM; F9 runs it in QEMU with FreeDOS
-  (`qemu\run_freedos.bat` once first).
+### On the boards
+
 - `esp32/instructions_xtensa.asm`: **The important instructions, step by step.** The important instructions of the
   Xtensa core one after the other, each with a comment on what it does and the value it gives: values, arithmetic,
   bits, memory and stack, conditional branches, loops (`loop` too), subroutines with `call0`, `call8` and `callx8`
@@ -182,6 +179,41 @@ Ctrl+F9 assembles a file into the program next to it, F9 runs it in the debugger
   `sltu`), memory and stack, branches that compare by themselves, a loop, subroutines with `call`, `jal` and `jalr`
   and a factorial that keeps `ra` on the stack. No pin: step through it with F7 over the USB cable; at the end it
   waits, Debug > Pause shows a0 = 120.
+
+### For Windows (x86)
+
+- `windows_intel/demo.asm`: **Count from 1 to 5.** Counts from 1 to 5 and writes a line for each number (i386, a
+  console program for Windows, `printf` of `msvcrt.dll`).
+
+### For Windows on ARM
+
+- `windows_arm/hello_arm32.asm`: **Hello, World on Windows on ARM.** "Hello, World!" for Windows on ARM (Thumb-2, PE,
+  machine ARMNT); Dismonite debugs it on a Windows on ARM computer (the debug server `asmodbg`, see the README of the
+  ZIP).
+- `windows_arm/hello_arm64.asm`: **Hello, World on Windows on ARM, 64 bit.** "Hello, World!" for Windows on ARM in 64
+  bit (ARM64, PE32+, `printf` of `msvcrt.dll`); Dismonite debugs it on a Windows on ARM computer (the debug server
+  `asmodbg64`, see the README of the ZIP).
+- `windows_arm/messagebox_arm32.asm`: **A message box on Windows on ARM, 32 bit.** The same as `messagebox_arm64` in
+  Thumb-2 (`.format pe gui`, PE32, ARMNT): `MessageBoxA` of `user32.dll` with the arguments in `r0` to `r3`, the
+  address of the function loaded with `ldr` from the import table; after OK it ends with `ExitProcess`.
+- `windows_arm/messagebox_arm64.asm`: **A message box on Windows on ARM, 64 bit.** A window program for Windows on
+  ARM in 64 bit (`.format pe gui`, ARM64, PE32+): `MessageBoxA` of `user32.dll` shows "Hello from a message box!",
+  the arguments in `x0` to `x3`; after OK it ends with `ExitProcess`. The window appears on the desktop of the
+  computer the program runs on.
+- `windows_arm/if_arm32.asm`: **if, else and endif on Windows on ARM, 32 bit.** The same as `if_arm64` in Thumb-2
+  (ARMNT): asmoc turns each `if` into a compare and a conditional branch (`bne`, `bge`, `bls`, `tst` and `beq`);
+  every block that runs prints a line with `printf`, the sum 31 is the exit code. The values are kept in `r4` to
+  `r7`, which `printf` does not change.
+- `windows_arm/if_arm64.asm`: **if, else and endif on Windows on ARM, 64 bit.** `if` / `else` / `endif` in assembly
+  (ARM64): asmoc turns each `if` into a compare and a conditional branch (`==`, `signed <`, `unsigned >`, `&` becomes
+  `tst`). Every block that runs prints a line with `printf` and adds its number; the sum 31 is also the exit code.
+  The same bits `0xFFFFFFFF` are the biggest number unsigned and -1 signed.
+
+### For DOS
+
+- `dos/hello_exe.asm`: **A DOS .EXE by hand.** "Hello, World!" as a DOS program (.EXE): the header of the file
+  written by hand and explained, and how an .EXE differs from a .COM; F9 runs it in QEMU with FreeDOS
+  (`qemu\run_freedos.bat` once first).
 
 <!-- EXAMPLES_END -->
 

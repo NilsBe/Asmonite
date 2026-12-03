@@ -16,7 +16,12 @@ die Konsole des Boards, die Argumente nach dem Namen: `ping 192.168.1.20`, nicht
 
 <!-- EXAMPLES_BEGIN: made from catalog.txt by tools/examples_build.py, change it there -->
 
-## Erste Schritte
+## In C
+
+Ein Quelltext für jedes Board: cBelle übersetzt ihn für das Board von Project > Target, Asmonite startet ihn dort
+(F9), und der Debugger hält an einer Zeile des Quelltexts.
+
+### Erste Schritte
 
 - `common/hello.c`: **Hello, world.** Schreibt „Hello, world!“ über die serielle Ausgabe des Boards.
 - `common/blink.c`: **Blinken.** Lässt die LED des Boards blinken; vorher oben `LED_PIN` für dein Board setzen.
@@ -26,7 +31,7 @@ die Konsole des Boards, die Argumente nach dem Namen: `ping 192.168.1.20`, nicht
 - `common/args.c`: **Die Argumente eines Programms.** Zeigt die Argumente, die das Programm bekommt: den Text hinter
   seinem Namen in der Konsole (`args eins zwei`) oder bei F9 den Text aus *Run > Parameters*, ganz und Wort für Wort.
 
-## Das Netz, von unten nach oben
+### Das Netz, von unten nach oben
 
 Für die Boards mit WLAN. Außer `scan` brauchen sie ein Netz: einmal `wlan set` in der Konsole. Unter Windows (Ziel
 Windows) nehmen sie das Netz des PCs, `scan` seinen WLAN-Adapter.
@@ -73,7 +78,7 @@ Windows) nehmen sie das Netz des PCs, `scan` seinen WLAN-Adapter.
   geprüft: verschlüsselt, aber nicht sicher gegen jemanden, der sich als der Server ausgibt. Noch nicht auf dem
   ESP32-C3 (zu groß für seinen RAM).
 
-## Takt und Tempo
+### Takt und Tempo
 
 Wie schnell das Board rechnet, und der Takt seines Kerns, von einem Programm gesetzt. Was dahintersteckt: [Den Takt
 des Kerns ändern](../docs/de/takt.md).
@@ -95,7 +100,7 @@ des Kerns ändern](../docs/de/takt.md).
   (ESP32-S31), `setclock 133` (Pico) oder `setclock 150` (Pico 2) in der Konsole; `setclock` allein zeigt den Takt,
   `info` und der Board Manager zeigen ihn auch.
 
-## Für ein Board
+### Für ein Board
 
 Programme für ein Board, weil sie seine Hardware nutzen: Pins, Sensoren, sein Display.
 
@@ -127,7 +132,7 @@ Programme für ein Board, weil sie seine Hardware nutzen: Pins, Sensoren, sein D
   WS2812 sendet der RMT des Chips, gezählt im Takt des Quarzes. Ein Board mit seiner WS2812 an einem anderen Pin:
   oben `RGB_PIN` setzen.
 
-## Für Windows in C
+### Für Windows
 
 F9 übersetzt die Datei mit cBelle zu einem Programm für Windows (x86) und startet es im Debugger; F8 geht von Zeile
 zu Zeile.
@@ -149,20 +154,11 @@ zu Zeile.
 
 ## In Assembler
 
-Strg+F9 assembliert eine Datei zum Programm daneben, F9 startet es im Debugger (F5 setzt einen Breakpoint, F8/F7
-gehen Schritt für Schritt).
+Strg+F9 assembliert eine Datei zum Programm daneben; Asmonite startet es im Debugger (F9), F5 setzt einen Breakpoint,
+F8 und F7 gehen Schritt für Schritt.
 
-- `windows_intel/demo.asm`: **Von 1 bis 5 zählen.** Zählt von 1 bis 5 und schreibt eine Zeile je Zahl (i386, ein
-  Konsolenprogramm für Windows, `printf` aus `msvcrt.dll`).
-- `windows_arm/hello_arm32.asm`: **Hello, World auf Windows on ARM.** „Hello, World!“ für Windows on ARM (Thumb-2,
-  PE, Machine ARMNT); Dismonite debuggt es auf einem Windows-on-ARM-Rechner (der Debug-Server `asmodbg`, siehe die
-  README der ZIP-Datei).
-- `windows_arm/hello_arm64.asm`: **Hello, World auf Windows on ARM, 64 Bit.** „Hello, World!“ für Windows on ARM in
-  64 Bit (ARM64, PE32+, `printf` aus `msvcrt.dll`); Dismonite debuggt es auf einem Windows-on-ARM-Rechner (der
-  Debug-Server `asmodbg64`, siehe die README der ZIP-Datei).
-- `dos/hello_exe.asm`: **Eine DOS-.EXE von Hand.** „Hello, World!“ als DOS-Programm (.EXE): der Kopf der Datei von
-  Hand geschrieben und erklärt, und was eine .EXE von einer .COM unterscheidet; F9 startet es in QEMU mit FreeDOS
-  (vorher einmal `qemu\run_freedos.bat`).
+### Auf den Boards
+
 - `esp32/instructions_xtensa.asm`: **Die wichtigen Befehle, Schritt für Schritt.** Die wichtigen Befehle des
   Xtensa-Kerns nacheinander, jeder mit einem Kommentar, was er tut und welcher Wert herauskommt: Werte laden,
   rechnen, Bits, Speicher und Stack, bedingte Sprünge, Schleifen (auch `loop`), Unterprogramme mit `call0`, `call8`
@@ -185,6 +181,41 @@ gehen Schritt für Schritt).
   und Stack, Sprünge, die selbst vergleichen, eine Schleife, Unterprogramme mit `call`, `jal` und `jalr` und eine
   Fakultät, die `ra` auf dem Stack sichert. Ohne Pin: mit F7 über das USB-Kabel Schritt für Schritt; am Ende wartet
   es, Debug > Pause zeigt a0 = 120.
+
+### Für Windows (x86)
+
+- `windows_intel/demo.asm`: **Von 1 bis 5 zählen.** Zählt von 1 bis 5 und schreibt eine Zeile je Zahl (i386, ein
+  Konsolenprogramm für Windows, `printf` aus `msvcrt.dll`).
+
+### Für Windows on ARM
+
+- `windows_arm/hello_arm32.asm`: **Hello, World auf Windows on ARM.** „Hello, World!“ für Windows on ARM (Thumb-2,
+  PE, Machine ARMNT); Dismonite debuggt es auf einem Windows-on-ARM-Rechner (der Debug-Server `asmodbg`, siehe die
+  README der ZIP-Datei).
+- `windows_arm/hello_arm64.asm`: **Hello, World auf Windows on ARM, 64 Bit.** „Hello, World!“ für Windows on ARM in
+  64 Bit (ARM64, PE32+, `printf` aus `msvcrt.dll`); Dismonite debuggt es auf einem Windows-on-ARM-Rechner (der
+  Debug-Server `asmodbg64`, siehe die README der ZIP-Datei).
+- `windows_arm/messagebox_arm32.asm`: **Ein Meldungsfenster auf Windows on ARM, 32 Bit.** Dasselbe wie
+  `messagebox_arm64` in Thumb-2 (`.format pe gui`, PE32, ARMNT): `MessageBoxA` aus `user32.dll` mit den Argumenten in
+  `r0` bis `r3`, die Adresse der Funktion mit `ldr` aus der Import-Tabelle; nach OK endet es mit `ExitProcess`.
+- `windows_arm/messagebox_arm64.asm`: **Ein Meldungsfenster auf Windows on ARM, 64 Bit.** Ein Fensterprogramm für
+  Windows on ARM in 64 Bit (`.format pe gui`, ARM64, PE32+): `MessageBoxA` aus `user32.dll` zeigt „Hello from a
+  message box!“, die Argumente in `x0` bis `x3`; nach OK endet es mit `ExitProcess`. Das Fenster erscheint auf dem
+  Desktop des Rechners, auf dem das Programm läuft.
+- `windows_arm/if_arm32.asm`: **if, else und endif auf Windows on ARM, 32 Bit.** Dasselbe wie `if_arm64` in Thumb-2
+  (ARMNT): asmoc macht aus jedem `if` einen Vergleich und einen bedingten Sprung (`bne`, `bge`, `bls`, `tst` und
+  `beq`); jeder Block, der läuft, schreibt eine Zeile mit `printf`, die Summe 31 ist der Exit-Code. Die Werte liegen
+  in `r4` bis `r7`, die `printf` nicht ändert.
+- `windows_arm/if_arm64.asm`: **if, else und endif auf Windows on ARM, 64 Bit.** `if` / `else` / `endif` im Assembler
+  (ARM64): asmoc macht aus jedem `if` einen Vergleich und einen bedingten Sprung (`==`, `signed <`, `unsigned >`, `&`
+  wird `tst`). Jeder Block, der läuft, schreibt eine Zeile mit `printf` und zählt seine Zahl dazu; die Summe 31 ist
+  auch der Exit-Code. Dasselbe Bitmuster `0xFFFFFFFF` ist ohne Vorzeichen die größte Zahl und mit Vorzeichen -1.
+
+### Für DOS
+
+- `dos/hello_exe.asm`: **Eine DOS-.EXE von Hand.** „Hello, World!“ als DOS-Programm (.EXE): der Kopf der Datei von
+  Hand geschrieben und erklärt, und was eine .EXE von einer .COM unterscheidet; F9 startet es in QEMU mit FreeDOS
+  (vorher einmal `qemu\run_freedos.bat`).
 
 <!-- EXAMPLES_END -->
 
