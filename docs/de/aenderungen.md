@@ -6,13 +6,46 @@ Versionsnummern: MAJOR.MINOR.PATCH. Solange MAJOR 0 ist, darf ein MINOR-Schritt 
 vorhandene Quelltexte bedeuten; solche Änderungen stehen unter „Geändert“ und sind mit
 **(Quelltexte)** markiert.
 
-## Unveröffentlicht
+## 0.19.2 – 2026-12-04
 
 ### Neu
 - **cBelle: `*p`**, dasselbe wie `p[0]` (auch derselbe Code) für `char *`, `int *` und `unsigned *`: in Ausdrücken
   (`*p`, `*(s + 1)`, `-*p`) und als Ziel einer Zuweisung (`*p = e;`, `*p += e;`, `(*p)++;`), auf allen Zielen.
   `*p` bei einem `struct name *` bleibt ein Fehler, die Meldung nennt `p->field`; `*p++` ist ein Fehler (`++` ist in
   cBelle eine Anweisung).
+- **cBelle: mehrere Deklaratoren in einer Deklaration**, jeder mit seinem eigenen `*`, wie in C: `int a, b = 2, *p;`,
+  `char *s, text[80];` auf oberster Ebene, lokal, im Init von `for` (`for (int i = 0, j = 10; ...)`) und als Felder
+  einer `struct` (`int x, y;`). Die Map nennt jede Variable, der Debugger zeigt jede.
+- **cBelle: `do ... while`**: `do anweisung while (bedingung);`, der Rumpf mindestens einmal; `continue` geht zur
+  Bedingung, `break` hinter die Schleife; der Debugger hält je Runde einmal in der Zeile des `while`. Eine Deklaration
+  als Rumpf ohne Block ist ein Fehler, wie in C.
+- **cBelle: `switch` mit `case` und `default`**, wie in C: über einen `int` oder `unsigned`, konstante Ausdrücke als
+  Fälle (Zahlen, Zeichen, Namen aus `enum`), Durchfallen, `break` verlässt das `switch`, `continue` geht zur Schleife
+  darum, verschachtelt. Der Debugger geht von der Zeile des `switch` direkt zur Anweisung des Falls. Fehler: ein Wert
+  doppelt, ein zweites `default`, `case` außerhalb eines `switch`, ein Wert, der keine Konstante ist, eine
+  Deklaration direkt hinter einem Label, ein Label ohne Anweisung; `break` außerhalb einer Schleife oder eines
+  `switch`.
+- **cBelle: `?:`**, wie in C: `b ? x : y` rechnet nur die Seite, die gilt, auch in Bedingungen, neben Zahlen und
+  verschachtelt (`a ? 1 : b ? 2 : 3`). Beide Seiten haben einen Typ (eine Zahl passt zu `int` und `unsigned`, `0` zu
+  einem Zeiger); `int` mit `unsigned` oder ein Zeiger mit einer anderen Zahl ist ein Fehler (C würde umwandeln).
+- **cBelle: Zeigerarithmetik** für `int *`, `unsigned *` und `struct name *`, wie bei `char *`: `p + n`, `p - n`,
+  `p += n;`, `p -= n;` gehen um Elemente weiter (4 Bytes, die Größe der `struct`), `p - q` gleichen Typs ist die Zahl
+  der Elemente dazwischen. Der Zeiger steht vorn: `n + p` ist ein Fehler (`p + n` schreiben).
+- **cBelle: Kommas im Anfang und im Schritt von `for`**: `for (i = 0, j = n; i < j; i++, j--)`, Listen von
+  Anweisungen (eine Zuweisung ist in cBelle eine Anweisung); der Komma-Operator in Ausdrücken bleibt draußen.
+- **cBelle: `sizeof` eines Ausdrucks**: `sizeof x`, `sizeof(x)`, `sizeof p[0]`, `sizeof *p`, `sizeof p->feld`, eine
+  Konstante wie in C: ein ganzes Array (`char text[80]`: 80, `int a[10]`: 40, auch ein Array in einer `struct`),
+  eine `struct` über ihren Zeiger; der Ausdruck erzeugt keinen Code. Eine Rechnung (`sizeof(a + 1)`) ist ein Fehler.
+- **cBelle: `cbelle --help`** (auch `-h`, `-?`, `/?`): der Aufruf, die Optionen, die Targets (welches Board, welcher
+  Chip und Befehlssatz), die Exit-Codes und Beispiele. Ohne Argumente verweist cbelle darauf.
+- **cBelle: die Sprache auf Englisch**: `cBelle\README.en.md` beschreibt die Sprache (wie der Teil „Die Sprache“
+  der deutschen `README.md`); sie liegt im ZIP daneben.
+
+### Behoben
+- **cBelle: `p++;` und `p--;` bei `int *`, `unsigned *` oder `struct name *`** bewegten den Zeiger um 1 Byte statt
+  um ein Element (ohne Meldung); jetzt um ein Element, wie in C.
+- **cBelle: eine Deklaration im Schritt von `for`** (`for (...; ...; int x = 1)`) wurde angenommen, was C nicht tut;
+  jetzt ein Fehler.
 
 ## 0.19.1 – 2026-12-03
 

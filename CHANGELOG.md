@@ -5,12 +5,44 @@ What changed from version to version. German: [docs/de/aenderungen.md](docs/de/a
 Version numbers: MAJOR.MINOR.PATCH. While MAJOR is 0, a MINOR step may change what
 existing sources mean; such changes are listed under "Changed" and marked **(sources)**.
 
-## Unreleased
+## 0.19.2 – 2026-12-04
 
 ### New
 - **cBelle: `*p`**, the same as `p[0]` (the same code too) for `char *`, `int *` and `unsigned *`: in expressions
   (`*p`, `*(s + 1)`, `-*p`) and as the place of an assignment (`*p = e;`, `*p += e;`, `(*p)++;`), on all targets.
   `*p` of a `struct name *` stays an error that names `p->field`; `*p++` is an error (`++` is a statement in cBelle).
+- **cBelle: several declarators in one declaration**, each with its own `*`, as in C: `int a, b = 2, *p;`,
+  `char *s, text[80];` at the top level, as locals, in the init of `for` (`for (int i = 0, j = 10; ...)`) and as
+  the fields of a `struct` (`int x, y;`). The map names each variable, the debugger shows each.
+- **cBelle: `do ... while`**: `do statement while (condition);`, the body at least once; `continue` goes to the
+  condition, `break` behind the loop; the debugger stops once a round in the line of the `while`. A declaration as the
+  body without a block is an error, as in C.
+- **cBelle: `switch` with `case` and `default`**, as in C: over an `int` or `unsigned`, constant expressions as cases
+  (numbers, characters, `enum` names), falling through, `break` leaves the `switch`, `continue` goes to the loop
+  around it, nested ones. The debugger goes from the line of the `switch` straight to the statement of the case.
+  Errors: a case value twice, a second `default`, `case` outside a `switch`, a value that is no constant, a
+  declaration right behind a label, a label without a statement; `break` outside a loop or `switch`.
+- **cBelle: `?:`**, as in C: `b ? x : y` computes only the side that holds, also in conditions, beside numbers and
+  nested (`a ? 1 : b ? 2 : 3`). Both sides have one type (a number goes with `int` and `unsigned`, `0` with a
+  pointer); `int` with `unsigned` or a pointer with another number is an error (C would convert).
+- **cBelle: pointer arithmetic** for `int *`, `unsigned *` and `struct name *`, as for `char *`: `p + n`, `p - n`,
+  `p += n;`, `p -= n;` step by elements (4 bytes, the size of the struct), `p - q` of one type is the number of
+  elements between them. The pointer comes first: `n + p` is an error (write `p + n`).
+- **cBelle: commas in the init and the step of `for`**: `for (i = 0, j = n; i < j; i++, j--)`, lists of statements
+  (an assignment is a statement in cBelle); the comma operator in expressions stays out.
+- **cBelle: `sizeof` of an expression**: `sizeof x`, `sizeof(x)`, `sizeof p[0]`, `sizeof *p`, `sizeof p->field`, a
+  constant as in C: a whole array (`char text[80]`: 80, `int a[10]`: 40, also an array in a struct), a struct
+  through its pointer; the expression makes no code. A computation (`sizeof(a + 1)`) is an error.
+- **cBelle: `cbelle --help`** (also `-h`, `-?`, `/?`): the call, the options, the targets (which board, chip and
+  instruction set each one is), the exit codes and examples. Without arguments cbelle points to it.
+- **cBelle: the language in English**: `cBelle\README.en.md` describes the language (as the part "Die Sprache" of the
+  German `README.md`); it is in the ZIP next to it.
+
+### Fixed
+- **cBelle: `p++;` and `p--;` of an `int *`, `unsigned *` or `struct name *`** moved the pointer by 1 byte, not by an
+  element (no message); now by an element, as in C.
+- **cBelle: a declaration in the step of `for`** (`for (...; ...; int x = 1)`) was taken, which C does not; now an
+  error.
 
 ## 0.19.1 – 2026-12-03
 

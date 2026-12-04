@@ -1,14 +1,15 @@
 # cBelle
 
 Ein Compiler für eine Teilmenge von C, geschrieben in genau dieser Teilmenge. Diese Datei beschreibt die Sprache,
-den Aufbau des Compilers, wie er geprüft wird, seinen Stand und was noch offen ist.
+den Aufbau des Compilers, wie er geprüft wird, seinen Stand und was noch offen ist. Die Sprache auf Englisch:
+`README.en.md`.
 
 ## Worum es geht
 
 cBelle ist ein eigenständiger Compiler für ein C-Subset. Er entstand aus dem aBelle-Compiler (`abelle.abel`, Stufe
 für Windows x86) und folgt demselben Prinzip:
 
-- eine einzige Quelldatei (`cbelle.c`, derzeit rund 5500 Zeilen mit fünf Back-Ends),
+- eine einzige Quelldatei (`cbelle.c`, derzeit rund 5900 Zeilen mit fünf Back-Ends),
 - geschrieben in der Sprache, die er übersetzt, also selbstübersetzend,
 - direkte Ausgabe des fertigen Programms, ohne Assembler und ohne Linker:
 
@@ -26,6 +27,7 @@ Aufruf: `cbelle <file.c> [<programm>] [--map <file.map>] [-I <ordner>] [--target
 Ohne den zweiten Namen heißt das Programm wie die Quelle mit `.exe` (für ein Board ohne Endung). Statt
 `--target` kann die Quelle ihr Ziel selbst nennen: `#pragma target esp32`.
 Exit-Codes: 0 = ok, 1 = Übersetzungsfehler, 2 = Aufruf- oder Dateifehler, 3 = kein Speicher.
+`cbelle --help` (auch `-h`, `-?`, `/?`) zeigt den Aufruf, die Optionen und die Targets (Exit-Code 0).
 
 ## Dateien
 
@@ -57,6 +59,8 @@ Exit-Codes: 0 = ok, 1 = Übersetzungsfehler, 2 = Aufruf- oder Dateifehler, 3 = k
 | `a64_emu.py` | Ein Programm für Windows on ARM64 ohne einen solchen Rechner: die EXE (PE32+) in einem Emulator der A64-Befehle, die cbelle schreibt; die Funktionen der DLLs (Konsole, Dateien im aktuellen Ordner, Heap, Kommandozeile, Zeit, `printf`, `sprintf`, `strlen`, `CharUpperA`) in Python. `check.cmd` lässt darin `test.c`, `imports.c`, `unsigned.c`, `struct_test.c`, `board_test.c`, `console_test.c` und die Windows-Beispiele mit `// expect-output:` laufen, `check.sh` `test.c` (gleiche Ausgabe wie gcc). |
 | `unsigned.c`, `unsigned.out` | `unsigned *`, `unsigned`-Arrays, ein Zeiger mit einer Adresse; `check.cmd` vergleicht die Ausgabe (clang gibt dieselbe). |
 | `console_test.c`, `console_test.out` | Prüft die Konsolenfunktionen; `check.cmd` vergleicht die Ausgabe. |
+| `same_bytes.py` | Werkzeug für Änderungen am Compiler: `python same_bytes.py <cbelle.exe> <ordner>` übersetzt alle Programme (`cbelle.c`, die Testprogramme, `tests\`, die Beispiele in `..\examples`) für jedes ihrer Ziele mit Map in den Ordner, auch die, die für ein Ziel nicht übersetzen (dann zählt ihre Meldung); `python same_bytes.py --compare <a> <b>` nennt jede Datei, die abweicht. Vorher mit der alten, nachher mit der neuen `cbelle.exe`: Programme und Maps müssen Byte für Byte gleich sein. |
+| `plan_stufe_a.md` | Der Arbeitsauftrag für Stufe A (mehr C nur im Parser): die Schritte `*p`, mehrere Deklaratoren, `do`/`while`, `switch`, `?:`, Zeigerarithmetik, Komma im `for`, `sizeof` eines Ausdrucks. |
 | `run_examples.ps1` | Übersetzt die Beispiele in `..\examples` (für Windows aus `windows_intel\`: `hello.c`, `factorials.c`, ...) und die Tests; ein Windows-Beispiel läuft, seine Ausgabe muss die seiner Zeilen `// expect-output:` sein. `check.cmd` ruft es auf. |
 
 ## Regeln für jede Änderung
@@ -86,7 +90,9 @@ Die verbindliche Beschreibung steht im Kopfkommentar von `cbelle.c`. Kurzfassung
 - **Typen:** `int`, `unsigned`, `char *`, `int *`, `unsigned *`, `struct name *`; `void` für Funktionen ohne Wert.
 - **Oberste Ebene:** `enum { A = 1, B };`, `int x = 5;`, `char *p;`, `int a[10];`, `unsigned u[4];`,
   `char text[80];`, ein Zeiger mit einer Adresse (`unsigned *sio = (unsigned *)0xD0000000;`, die Register eines
-  Boards), Funktionen.
+  Boards), Funktionen. Hinter einem Typ stehen auch mehrere Deklaratoren, jeder mit seinem eigenen `*`:
+  `int a, b = 2, *p, c[4];` (auf oberster Ebene, lokal, im Init von `for` und bei den Feldern einer `struct`:
+  `int x, y;`). Die Map nennt jede Variable einzeln.
 - **`struct`:** `struct node { int value; struct node *next; int counts[3]; char name[8]; };` auf oberster Ebene.
   Ein Feld ist `int`, `unsigned` oder ein Zeiger (auch auf die eigene `struct`) oder ein Array aus `int`, `unsigned`
   oder `char`; jedes Feld belegt ganze 4-Byte-Wörter, wie C sie auf 32 Bit auch anordnet. Variablen (`struct node g;`)
@@ -108,22 +114,32 @@ Die verbindliche Beschreibung steht im Kopfkommentar von `cbelle.c`. Kurzfassung
   Deklaration einer Funktion ohne Rumpf legt sie an diese Adresse (die Funktionen der Konsole des Pico:
   `#pragma at 0x20039E20` / `void put_char(int c);`). Die Adressen jedes Boards stehen in
   `lib\<board>\console.c`; ein Programm holt sie mit `#include "console.c"`.
-- **Anweisungen:** Block, `if`/`else`, `while`, `for`, `break`, `continue`, `return`, lokale Deklaration mit oder
-  ohne Anfangswert, Zuweisung (`=`, `+=` usw., `++`, `--`) an Variable, Element `p[i]` oder Feld `p->f`, Aufruf.
-- **Ausdrücke:** `|| && | ^ & == != < <= > >= << >> + - * / %`, unär `- ~ ! &`, Casts `(int)`, `(unsigned)`,
-  `(char *)`, `(int *)`, `(unsigned *)`, `(struct name *)`, Aufruf, Index, Feld (`.`, `->`), `sizeof(typ)`, Zahlen
-  (dezimal, hex), `'c'`, `"text"`. Strings
+- **Anweisungen:** Block, `if`/`else`, `while`, `do ... while`, `for` (Anfang und Schritt auch als Liste mit
+  Kommas: `for (i = 0, j = n; i < j; i++, j--)`), `switch` mit `case` und `default`, `break`,
+  `continue`, `return`, lokale Deklaration mit oder ohne Anfangswert, Zuweisung (`=`, `+=` usw., `++`, `--`) an
+  Variable, Element `p[i]`, Feld `p->f` oder `*p` (auch `(*p)++`), Aufruf.
+- **Ausdrücke:** `?:`, `|| && | ^ & == != < <= > >= << >> + - * / %`, unär `- ~ ! & *`, Casts `(int)`, `(unsigned)`,
+  `(char *)`, `(int *)`, `(unsigned *)`, `(struct name *)`, Aufruf, Index, Feld (`.`, `->`), `sizeof(typ)`,
+  `sizeof x`, Zahlen (dezimal, hex), `'c'`, `"text"`. `*p` ist dasselbe wie `p[0]`, auch im erzeugten Code (bei
+  `struct name *` ein Fehler: dort `p->feld`; `*p++` ein Fehler, weil `++` eine Anweisung ist). Strings
   hintereinander sind ein String wie in C (`"abc"` `"def"`, auch über Zeilen und mit Kommentaren dazwischen); ein `\`
   am Zeilenende im String wird abgelehnt (C würde die Zeilen verbinden).
-- **Nicht enthalten:** Präprozessor (außer `#include` und `#pragma import`, `target`, `at`), `typedef`, `switch`,
-  `goto`, `do`, `?:`, Komma-Operator, `sizeof` eines Ausdrucks, Gleitkomma, `*p`, `&` einer Variablen, lokale
-  Arrays und `struct`-Variablen, eine `struct` als Wert (kopieren, übergeben, zurückgeben), ein Feld aus einem
-  `char`, initialisierte Arrays, mehrere Deklaratoren in einer Deklaration, Zuweisung als Ausdruck.
+- **Zeiger:** `p + n`, `p - n`, `p += n`, `p++` gehen um Elemente weiter (bei `int *` je 4 Bytes, bei
+  `struct name *` die Größe der `struct`, bei `char *` 1); `p - q` gleichen Typs ist die Zahl der Elemente dazwischen;
+  `<`, `==` usw. vergleichen zwei Zeiger gleichen Typs.
+- **`sizeof x`:** die Größe einer Variablen und ihrer Kette wie in C: ein ganzes Array (`char text[80]`: 80,
+  `int a[10]`: 40, auch ein Array in einer `struct`), ein Element (`sizeof p[0]`, `sizeof *p`), ein Feld
+  (`sizeof p->name`), eine `struct` über ihren Zeiger. Der Ausdruck wird nicht gerechnet und erzeugt keinen Code.
+- **Nicht enthalten:** Präprozessor (außer `#include` und `#pragma import`, `target`, `at`), `typedef`,
+  `goto`, Komma-Operator (außer im `for`), `sizeof` einer Rechnung (`sizeof(a + 1)`), Gleitkomma, `&` einer
+  Variablen, lokale Arrays und `struct`-Variablen, eine `struct` als Wert (kopieren, übergeben, zurückgeben), ein
+  Feld aus einem `char`, initialisierte Arrays, Zuweisung als Ausdruck.
 - **Strenger als C:**
   - `int` und `unsigned` mischen sich nur mit Cast.
   - Ein Local darf keinen Namen der obersten Ebene und keinen eines noch lebenden Locals tragen.
-  - `int *`, `unsigned *` und `struct name *` erlauben nur den Index, keine Zeigerarithmetik. `char *` erlaubt
-    `p + n`, `p - n`, `p - q`.
+  - Zeigerarithmetik nur mit dem Zeiger vorn und einem `int`: `p + n`, `p - n`, `p += n`, `p++`, `p - q` (gleicher
+    Typ); `n + p` und `p + u` mit einem `unsigned u` sind Fehler.
+  - `?:` will auf beiden Seiten einen Typ (eine Zahl passt zu `int` und `unsigned`, `0` zu einem Zeiger).
   - Eine `struct` steht über ihrer Verwendung (ein Feld darf auf die eigene `struct` zeigen).
   - Dezimalzahlen über 2147483647 und Zahlen mit führender 0 (oktal) werden abgelehnt.
   - Hex-Zahlen ab `0x80000000` haben wie in C den Typ `unsigned`.
@@ -148,7 +164,7 @@ Die Abschnitte in der Reihenfolge der Datei (jeder beginnt mit `// ---------- na
 | operations | Die Befehle, die der Parser anfordert (`emit_…`), je Ziel: Thumb-1, Xtensa, RISC-V, A64, x86 |
 | the map | Map-Text, Zeilenmarken |
 | expressions | Zweiter Durchlauf: Ausdrücke, Wert in `eax` (Thumb-1 r0, Xtensa a2, RISC-V a0, A64 x0), Rückgabe ist der Typ |
-| statements | Deklaration, Zuweisung, `if`, `while`, `for`, `return` |
+| statements | Deklaration, Zuweisung, `if`, `while`, `do`, `for`, `switch`, `return` |
 | functions | Funktion mit Rahmen, zweiter Durchlauf |
 | the file | Layout (PE, PE32+, das Abbild eines Boards), Fixups eintragen, Map der Globalen, Dateien schreiben |
 | main | Ablauf |
@@ -192,7 +208,7 @@ Alles Folgende leistet `./check.sh` auf einem System mit gcc:
 2. Stufe A übersetzt `cbelle.c` zu einer EXE (Stufe B).
 3. Die EXE übersetzt im Emulator `cbelle.c` erneut (Stufe C), deren Ergebnis noch einmal (Stufe D). B, C und D sind
    Byte für Byte gleich, die Map ebenso.
-4. `test.c` liefert mit gcc und mit cbelle dieselbe Ausgabe (116 Zeilen, seit den Prüfsummen für `/` und `%`) und
+4. `test.c` liefert mit gcc und mit cbelle dieselbe Ausgabe (154 Zeilen, seit `sizeof` eines Ausdrucks) und
    denselben Exit-Code (42).
 5. Die abgelegte `cbelle.exe` stimmt mit dem Ergebnis überein.
 
@@ -312,7 +328,8 @@ Aus dem Vergleich mit aBelle bei `printf` (der Aufruf selbst ist in beiden Befeh
   171, jetzt 151 ms; die Schleife aBelle 611, vorher 587, jetzt 503 ms.
 - **Danach: Rahmen und Rechnen mit einer Zahl.**
   - `sub esp`: Die Größe der Locals ist erst am Ende der Funktion bekannt. `type_words_in_body` zählt vorher die
-    Wörter `int`, `unsigned`, `char` im Rumpf (jede Deklaration hat eins, ein Cast auch: eine obere Grenze). Keins:
+    Wörter `int`, `unsigned`, `char` im Rumpf (jede Deklaration hat eins, ein Cast auch: eine obere Grenze) und die
+    Kommas zwischen den Deklaratoren einer Deklaration (`int a, b;`; nicht die in Klammern). Keins:
     kein `sub esp`; bis 31: `sub esp, n8` (3 Bytes); sonst wie bisher 6 Bytes. `patch_frame` trägt die Größe ein;
     mehr Locals als die Grenze wäre ein Fehler von cbelle und wird gemeldet.
   - `+ - & | ^ << >> *` mit einer Zahl allein rechts (wie beim Vergleich, auch bei `x += n`): `add eax, n`,
@@ -402,8 +419,13 @@ und mit dem Maßstab: den Compiler kürzer oder klarer machen oder fast nichts k
   Zahl“ (braucht 64-Bit-Rechnung beim Übersetzen); einfache Variablen direkt nach `ecx` statt über den Stapel.
 - **Weitere Ziele** (etwa Windows x64) über die Naht zum Back-End (Abschnitte „operations“ und „the file“), nach
   dem Vorbild von `abelle64.abel`. Reine Parser-Erweiterungen fallen einmal an, neue Befehle je Ziel.
-- **Sprachmittel** in der Reihenfolge ihres Nutzens für den Compiler selbst: `*p`, mehrere Deklaratoren,
-  `do`/`while`, `switch`, `?:`. (`struct`, `sizeof` und `&` auf Elemente und Felder sind da.)
+- **Sprachmittel** nach `plan_stufe_a.md`: Stufe A (nur der Parser) ist bis A8 erledigt (`*p`, mehrere
+  Deklaratoren, `do ... while`, `switch`, `?:`, Zeigerarithmetik, das Komma im `for`, `sizeof` eines Ausdrucks).
+  Offen: `goto` (A9) und `int` mit `unsigned` ohne Cast (A10), beide nur nach Entscheidung; `n + p` bleibt ein Fehler
+  (bräuchte eine neue Operation in den Back-Ends).
+- **`switch` in `cbelle.c`:** die Operatoren der fünf Back-Ends, die bedingten Sprünge von RISC-V, die Escapes in
+  Strings und die Fixups der fünf Dateiformate. Das neue `cbelle.exe` übersetzt alle Programme Byte für Byte wie
+  das alte.
 - **`struct` in `cbelle.c`: erledigt.** Die 52 parallelen Tabellen (die 44 von 0.18.0 und 8 für `struct` selbst)
   sind 14 Tabellen aus Records; jede wächst mit einer Zeile statt mit bis zu 13, ein neues Feld steht an einer
   Stelle. Die erzeugten Bytes aller Programme sind gleich geblieben; `cbelle.exe` wurde 1 KB größer (91.648 Bytes),
@@ -411,9 +433,10 @@ und mit dem Maßstab: den Compiler kürzer oder klarer machen oder fast nichts k
 
 ## Bekannte Schwächen
 
+- `sizeof` ist in cbelle ein `int`, in C ein `unsigned` (`size_t`): `-1 < sizeof x` ist in C falsch, in cbelle wahr.
 - Eine Funktion mit Wert, die ohne `return` endet, wird nicht gemeldet (aBelle meldet das).
 - Eine Deklaration als Rumpf von `if`/`while` ohne Block (`if (x) int y = 1;`) wird angenommen; in C ist das
-  ungültig.
+  ungültig. (Bei `do` ist es ein Fehler.)
 - Eine deklarierte Funktion ohne Rumpf, die es in kernel32.dll nicht gibt, fällt erst beim Laden der EXE auf.
 - Auch unbenutzte Deklarationen ohne Rumpf werden importiert.
 - Feste Grenzen bleiben bei: Kommandozeile (16 Argumente, 4096 Zeichen), Dateinamen (1024), Meldungstext (1024).

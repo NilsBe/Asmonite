@@ -20,7 +20,7 @@ provides the WiFi: ping, DHCP, `name.local`, even while a program is running.
 These chips are in a great many current boards: the DevKits of Espressif, boards from LilyGO, Seeed (XIAO),
 M5Stack, the Picos and their clones. Tested with the boards listed in [docs/en/boards.md](docs/en/boards.md).
 
-Free, one small ZIP, nothing to install. Current version: **0.19.1** | Website:
+Free, one small ZIP, nothing to install. Current version: **0.19.2** | Website:
 [asmonite.com](https://asmonite.com) | Chat: [Discord](https://discord.gg/vVf7yqpyR)
 
 ![A C program on the ESP32 at a breakpoint while the WiFi runs](assets/esp32-wifi-debug.png)
