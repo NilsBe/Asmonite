@@ -149,6 +149,10 @@ von Zeile zu Zeile.
 - `windows_intel/strings.c`: **Mit Text arbeiten.** Ein `char *` läuft durch einen Text, ein Array nimmt einen neuen
   auf (rückwärts, in Großbuchstaben).
 - `windows_intel/table.c`: **Das Einmaleins.** Zwei `for`-Schleifen ineinander, die Zahlen rechtsbündig.
+- `windows_intel/window.c`: **Ein Fenster.** Ein Programm mit Fenster: Menü (File > Exit), Eingabezeile, Knopf und
+  Label; „Show“ kopiert den Text ins Label. Windows ruft die Fensterprozedur auf (`__stdcall`), `#pragma subsystem
+  windows` startet es ohne Konsole. Für jedes Windows-Ziel (*Project > Target*), unter x64 und ARM64 mit den Feldern
+  von 8 Bytes in `WNDCLASS`.
 - `windows_intel/wol.c`: **Wake-on-LAN vom PC.** Weckt einen anderen PC mit dem „Magic Packet“ (UDP-Broadcast an Port
   9) über jedes Netz des PCs; die MAC aus *Run > Parameters* oder oben in `pc_mac()`, mit einer Adresse dahinter
   pingt es den PC, bis er antwortet.

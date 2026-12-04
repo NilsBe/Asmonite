@@ -56,6 +56,19 @@ The binding description is the head comment of `cbelle.c`. In short:
   DLL: from kernel32.dll (stdcall), or from the DLL of the last line `#pragma import <file> [cdecl]` above it.
   `cdecl` (msvcrt.dll): the caller takes the arguments off the stack; only there is `...` allowed
   (`int printf(char *format, ...);`). A C compiler ignores the unknown `#pragma`.
+- **Windows (all four Windows targets):** a function that Windows calls (a window procedure) has `__stdcall`:
+  `int __stdcall WndProc(unsigned hwnd, unsigned message, unsigned wparam, unsigned lparam) { ... }`. On x86 Windows
+  pushes the arguments from the last to the first, the function takes them off itself (`ret 16`); on x64 they come in
+  rcx, rdx, r8, r9 (the function puts them into the room Windows leaves above the return address), it gives rbx back
+  and the value with its sign in rax; on ARM64 they come in x0 .. x7 and go onto the stack in front of its frame,
+  the value with its sign in x0; on ARM32 in r0 .. r3, the function puts them below the others with `push {r0-r3}`,
+  gives r5 back and takes the 16 bytes off at its end. Its name alone is its
+  address, an `unsigned` (`wc.lpfnWndProc = WndProc;`); the program itself does not call it (that goes through
+  `CallWindowProcA`). `#pragma subsystem windows` makes the EXE a program with windows: Windows starts it without a
+  console. Example: `examples\windows_intel\window.c` (menu, input line, button, label); `callback.c` checks
+  it (x86 and x64 here, ARM32 with `winarm_check.py` and ARM64 on an ARM computer). On x64 and ARM64 the structures
+  of Windows have fields of 8 bytes: the example describes `WNDCLASS` there with a word of its own for each high half
+  (`#ifdef _WIN64`).
 - **Windows on ARM with 32 bits:** `--target windows-arm` (or `#pragma target windows-arm`) writes an EXE for ARMNT
   (PE32) with the Thumb code of the Picos. Windows on ARM puts it anywhere: each word of the code that holds an address
   is in the base relocations, and the loader moves it. A function of a DLL is called as the Arm ABI wants it (r0 .. r3,
@@ -121,7 +134,8 @@ The binding description is the head comment of `cbelle.c`. In short:
 - **`sizeof x`:** the size of a variable and its chain, as in C: a whole array (`char text[80]`: 80, `int a[10]`:
   40, an array in a `struct` too), an element (`sizeof p[0]`, `sizeof *p`), a field (`sizeof p->name`), a `struct`
   through its pointer. The expression is not computed and makes no code.
-- **Not there:** the preprocessor (except `#include`, the switches and `#pragma import`, `target`, `at`; no `#define`
+- **Not there:** the preprocessor (except `#include`, the switches and `#pragma import`, `target`, `at`, `subsystem`;
+  no `#define`
   with a value, no macro, no `#if`), `typedef`, `goto`, the
   comma operator (except in `for`), `sizeof` of a computation (`sizeof(a + 1)`), floating point, `&` of a variable,
   local arrays and `struct` variables, a `struct` as a value (copied, passed, returned), a field of one `char`,

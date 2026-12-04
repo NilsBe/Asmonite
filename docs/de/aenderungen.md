@@ -9,6 +9,15 @@ vorhandene Quelltexte bedeuten; solche Änderungen stehen unter „Geändert“ 
 ## Unveröffentlicht
 
 ### Neu
+- **cBelle: Programme mit Fenstern (alle vier Windows-Ziele)**: Eine Funktion, die Windows aufruft (eine
+  Fensterprozedur), heißt `int __stdcall WndProc(unsigned hwnd, unsigned message, unsigned wparam, unsigned lparam)`:
+  Sie nimmt die Argumente, wie Windows sie übergibt (x86: vom Stack, sie räumt sie selbst ab mit `ret 16`; x64: in
+  rcx, rdx, r8, r9, rbx bleibt erhalten; ARM64: in x0 .. x7; ARM32: in r0 .. r3, r5 bleibt erhalten); ihr Name
+  allein ist ihre Adresse
+  (`wc.lpfnWndProc = WndProc;`). `#pragma subsystem windows` macht die EXE zu einem Programm mit Fenstern (Windows
+  startet es ohne Konsole). Beispiel `examples\windows_intel\window.c`: die C-Fassung von `window_i386.asm`
+  (Menü, Eingabezeile, Knopf, Label), 3,5 KB (x64 und ARM64: 4 KB, `WNDCLASS` mit Feldern von 8 Bytes unter
+  `#ifdef _WIN64`).
 - **cBelle für Windows x64**: `--target windows-x64` (oder `#pragma target windows-x64`, oder **Project > Target >
   Windows (x64)** für eine C-Datei) schreibt eine EXE für x64 (PE32+). Wie bei ARM64 bleiben `int` und Zeiger
   32 Bit: Die EXE sagt Windows nicht, dass sie Adressen über 2 GB verträgt, darum liegen Programm, Stack und Heap
@@ -48,6 +57,11 @@ vorhandene Quelltexte bedeuten; solche Änderungen stehen unter „Geändert“ 
 ### Geändert
 - **Project > Target > Windows (x64)** übersetzt eine C-Datei mit cBelle für x64 (vorher: für x86). aBelle-Programme
   behalten `abelle64`.
+- **cBelle: kürzerer Code auf x86 und x64** (Windows und Linux auf Intel): Die Zahl 0 ist `xor eax, eax` (2 Bytes)
+  statt `mov eax, 0` (5 Bytes); `x++`, `x--`, `x += n` (auch `-=`, `&=`, `|=`, `^=`, `p++` eines Zeigers) einer
+  Variablen sind eine Operation im Speicher (`inc`, `dec`, `add [x], n`) statt Laden, Rechnen und Speichern; eine
+  Variable allein rechts von `+ - & | ^ *` oder einem Vergleich wird aus dem Speicher genommen (`add eax, [x]`,
+  `cmp eax, [x]`) statt mit push, Laden, `mov ecx, eax`, pop. cbelle.exe 130.560 -> 124.928 Bytes.
 
 ### Behoben
 - **Ein x64-Programm auf Windows 10 on ARM**: Asmonite und Dismonite sagen, dass es Windows x64 oder Windows 11 on

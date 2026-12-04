@@ -147,6 +147,10 @@ from line to line.
   (backwards, in capitals).
 - `windows_intel/table.c`: **The multiplication table.** Two `for` loops inside each other, the numbers
   right-aligned.
+- `windows_intel/window.c`: **A window.** A program with a window: menu (File > Exit), input line, button and label;
+  "Show" copies the text to the label. Windows calls the window procedure (`__stdcall`), `#pragma subsystem windows`
+  starts it without a console. For every Windows target (*Project > Target*), on x64 and ARM64 with the fields of 8
+  bytes in `WNDCLASS`.
 - `windows_intel/wol.c`: **Wake-on-LAN from the PC.** Wakes another PC with the "magic packet" (a UDP broadcast to
   port 9) over each network of the PC; the MAC from *Run > Parameters* or in `pc_mac()` at its top, with an address
   behind it it pings the PC until it answers.

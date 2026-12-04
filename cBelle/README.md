@@ -48,6 +48,7 @@ Exit-Codes: 0 = ok, 1 = Übersetzungsfehler, 2 = Aufruf- oder Dateifehler, 3 = k
 | `check.cmd` | Die Prüfung auf Windows, ohne fremden Compiler (mit `set CC=...` auch Stufe A). |
 | `errors\*.c`, `errors\run.ps1` | Fehlerhafte Programme mit ihrer erwarteten Meldung; `check.cmd` prüft sie. |
 | `imports.c`, `imports.out` | Funktionen aus msvcrt.dll (`cdecl`, `...`), user32.dll und kernel32.dll; nur Windows. |
+| `callback.c`, `callback.out` | Funktionen, die Windows aufruft (`__stdcall`, windows-x86 und windows-x64): `CallWindowProcA` und `EnumSystemLocalesA` rufen sie, ihre Adresse als Wert. |
 | `includes.c`, `inc\` | `#include` neben der Datei, verschachtelt und über `-I inc\lib`; `check.cmd` prüft Ausgabe und Map. |
 | `dbg\` | Der Test im Debugger von Asmonite (`dbg\c.bat` baut ihn mit Delphi 7): `cbelledbg` für x86, `cbelledbg64` für ARM64 (übersetzt `demo.c` mit `--target windows-arm64` und debuggt es über `asmodbg64` auf dem Rechner `winarm`, per ssh), `cbelledbgx64` für x64 (mit `--target windows-x64`, über `asmodbgx64` auf diesem Rechner), `cbelledbgarm` für ARM32 (mit `--target windows-arm`, über `asmodbg` auf `winarm`). |
 | `lib\console.c`, `lib\console_text.c` | Die Konsolenfunktionen auf Windows, mit den Namen von aBelle (`print`, `println`, `print_int`, `put_char`, `get_char`, `millis`, `file_read`, `args`, `exit` usw.). Ein Programm holt sie mit `#include "console.c"`; Asmonite gibt `-I cBelle\lib\windows -I cBelle\lib` mit. Ein PC hat keine Pins: `gpio_write` zeigt den Zustand als Zeile. |
@@ -114,6 +115,20 @@ Die verbindliche Beschreibung steht im Kopfkommentar von `cbelle.c`. Kurzfassung
   wird aus einer DLL importiert: aus kernel32.dll (stdcall), oder aus der DLL der letzten Zeile
   `#pragma import <datei> [cdecl]` darüber. `cdecl` (msvcrt.dll): Der Aufrufer räumt die Argumente ab; nur dort
   gibt es `...` (`int printf(char *format, ...);`). Ein C-Compiler ignoriert das unbekannte `#pragma`.
+- **Fenster (alle vier Windows-Ziele):** Eine Funktion, die Windows aufruft (eine Fensterprozedur), steht mit
+  `__stdcall`: `int __stdcall WndProc(unsigned hwnd, unsigned message, unsigned wparam, unsigned lparam) { ... }`.
+  Auf x86 legt Windows die Argumente vom letzten zum ersten auf den Stack, die Funktion räumt sie selbst ab
+  (`ret 16`); auf x64 kommen sie in rcx, rdx, r8, r9 (die Funktion legt sie in den Platz über der Rücksprungadresse,
+  den Windows dafür lässt), sie gibt rbx zurück und den Wert mit Vorzeichen in rax; auf ARM64 kommen sie in
+  x0 .. x7 und gehen vor dem Rahmen auf den Stack, der Wert mit Vorzeichen in x0; auf ARM32 in r0 .. r3, die
+  Funktion legt sie mit `push {r0-r3}` unter die übrigen, gibt r5 zurück und räumt die 16 Bytes am Ende ab. Ihr Name
+  allein ist
+  ihre Adresse, ein `unsigned` (`wc.lpfnWndProc = WndProc;`); das Programm selbst ruft sie nicht auf (das geht über
+  `CallWindowProcA`). `#pragma subsystem windows` macht die EXE zu einem Programm mit Fenstern: Windows startet es
+  ohne Konsole. Beispiel: `examples\windows_intel\window.c` (Menü, Eingabezeile, Knopf, Label); `callback.c`
+  prüft es (x86 und x64 hier, ARM32 mit `winarm_check.py` und ARM64 auf einem ARM-Rechner). Auf x64 und ARM64
+  haben die Strukturen von Windows Felder mit 8 Bytes: Das Beispiel beschreibt `WNDCLASS` dort mit einem eigenen
+  Wort für jede obere Hälfte (`#ifdef _WIN64`).
 - **Windows on ARM mit 32 Bit:** `--target windows-arm` (oder `#pragma target windows-arm`) schreibt eine EXE für ARMNT
   (PE32) mit dem Thumb-Code der Picos. Windows on ARM legt sie an eine beliebige Stelle: Jedes Wort im Code, das eine
   Adresse hält, steht in den Basis-Relokationen, und der Lader setzt es um. Eine Funktion einer DLL wird nach der
@@ -181,7 +196,8 @@ Die verbindliche Beschreibung steht im Kopfkommentar von `cbelle.c`. Kurzfassung
 - **`sizeof x`:** die Größe einer Variablen und ihrer Kette wie in C: ein ganzes Array (`char text[80]`: 80,
   `int a[10]`: 40, auch ein Array in einer `struct`), ein Element (`sizeof p[0]`, `sizeof *p`), ein Feld
   (`sizeof p->name`), eine `struct` über ihren Zeiger. Der Ausdruck wird nicht gerechnet und erzeugt keinen Code.
-- **Nicht enthalten:** Präprozessor (außer `#include`, den Schaltern und `#pragma import`, `target`, `at`; kein
+- **Nicht enthalten:** Präprozessor (außer `#include`, den Schaltern und `#pragma import`, `target`, `at`,
+  `subsystem`; kein
   `#define` mit Wert, kein Makro, kein `#if`), `typedef`,
   `goto`, Komma-Operator (außer im `for`), `sizeof` einer Rechnung (`sizeof(a + 1)`), Gleitkomma, `&` einer
   Variablen, lokale Arrays und `struct`-Variablen, eine `struct` als Wert (kopieren, übergeben, zurückgeben), ein
@@ -232,7 +248,10 @@ Entwurfsentscheidungen, die man kennen muss:
   Zeile: `syms = (struct sym *)ensure_room((char *)syms, s, sizeof(struct sym));`. Bis zur Version 0.19.0 waren es
   44 parallele Tabellen (`sym_kind[s]`), weil die Sprache kein `struct` kannte.
 - **Stackmaschine.** Jeder Ausdruck lässt seinen Wert in `eax`; ein wartender linker Operand liegt auf dem Stack.
-  Kein Optimierer.
+  Kein Optimierer, nur Kurzformen, die Code zurücknehmen (nie über eine Marke hinweg): Eine Zahl oder eine Variable
+  allein als rechter Operand wird direkt genommen (`add eax, 5`, auf x86 und x64 `cmp eax, [x]`); ein Vergleich in
+  einer Bedingung springt nach seinen Flags; `/` und `%` durch eine Zweierpotenz schieben; auf x86 und x64 ist 0
+  `xor eax, eax`, und `x++`, `x += n` einer Variablen sind ein Befehl im Speicher (`operate_in_memory`).
 - **Aufrufkonvention.** Argumente werden von links nach rechts gepusht. Eigene Funktionen: Aufrufer räumt ab.
   DLL-Funktionen: Argumente werden vor dem Aufruf auf dem Stack umgedreht, dann `call [slot]`. Auf den anderen
   Zielen holt eine eigene Routine sie vom Stack in die Register, die das System verlangt: `x64_call` (Windows x64),

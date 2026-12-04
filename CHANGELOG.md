@@ -8,6 +8,14 @@ existing sources mean; such changes are listed under "Changed" and marked **(sou
 ## Unreleased
 
 ### New
+- **cBelle: programs with windows (all four Windows targets)**: a function that Windows calls (a window procedure)
+  is written `int __stdcall WndProc(unsigned hwnd, unsigned message, unsigned wparam, unsigned lparam)`: it takes the
+  arguments as Windows passes them (x86: from the stack, off itself with `ret 16`; x64: in rcx, rdx, r8, r9, rbx
+  kept; ARM64: in x0 .. x7; ARM32: in r0 .. r3, r5 kept), and its name alone is its address
+  (`wc.lpfnWndProc = WndProc;`).
+  `#pragma subsystem windows` makes the EXE a program with windows (Windows starts it without a console). Example
+  `examples\windows_intel\window.c`: the C version of `window_i386.asm` (menu, input line, button, label),
+  3.5 KB (x64 and ARM64: 4 KB, `WNDCLASS` with fields of 8 bytes under `#ifdef _WIN64`).
 - **cBelle for Windows x64**: `--target windows-x64` (or `#pragma target windows-x64`, or **Project > Target >
   Windows (x64)** for a C file) writes an EXE for x64 (PE32+). As on ARM64, `int` and pointers stay 32 bits: the
   EXE does not say that it is "large address aware", so Windows keeps the program, its stack and its heap below
@@ -44,6 +52,11 @@ existing sources mean; such changes are listed under "Changed" and marked **(sou
 ### Changed
 - **Project > Target > Windows (x64)** compiles a C file with cBelle for x64 (before: for x86). aBelle programs keep
   `abelle64`.
+- **cBelle: shorter code on x86 and x64** (Windows and Linux on Intel): the number 0 is `xor eax, eax` (2 bytes)
+  instead of `mov eax, 0` (5 bytes); `x++`, `x--`, `x += n` (also `-=`, `&=`, `|=`, `^=`, `p++` of a pointer) of a
+  variable are one operation in memory (`inc`, `dec`, `add [x], n`) instead of load, operation and store; a variable
+  alone on the right of `+ - & | ^ *` or of a comparison is taken from memory (`add eax, [x]`, `cmp eax, [x]`) instead
+  of push, load, `mov ecx, eax`, pop. cbelle.exe 130,560 -> 124,928 bytes.
 
 ### Fixed
 - **An x64 program on Windows 10 on ARM**: Asmonite and Dismonite say that it needs Windows x64 or Windows 11 on
