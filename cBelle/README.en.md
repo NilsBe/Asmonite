@@ -8,7 +8,7 @@ German) also covers how the compiler is built, how it is tested, its state and w
 cBelle is the C compiler of Asmonite, a standalone compiler for a subset of C. It came from the aBelle compiler and
 follows the same principle:
 
-- one single source file (`cbelle.c`, about 6800 lines with five back ends),
+- one single source file (`cbelle.c`, about 6900 lines with five back ends),
 - written in the language it translates, so it translates itself,
 - the finished program as its output, without an assembler and without a linker:
 
@@ -16,6 +16,7 @@ follows the same principle:
   |---|---|---|
   | `windows-x86` (default) | console EXE (PE, 32 bits) | x86 |
   | `windows-x64` | console EXE for Windows x64 (PE32+) | x64 |
+  | `windows-arm` | console EXE for Windows on ARM with 32 bits (PE32, ARMNT) | Thumb |
   | `windows-arm64` | console EXE for Windows on ARM (PE32+) | A64 |
   | `linux-x86` | console program for Linux (ELF, 32 bits), linked against the libc | x86 |
   | `linux-x64` | console program for Linux on x64 (ELF, 64 bits), linked against the libc | x64 |
@@ -55,6 +56,13 @@ The binding description is the head comment of `cbelle.c`. In short:
   DLL: from kernel32.dll (stdcall), or from the DLL of the last line `#pragma import <file> [cdecl]` above it.
   `cdecl` (msvcrt.dll): the caller takes the arguments off the stack; only there is `...` allowed
   (`int printf(char *format, ...);`). A C compiler ignores the unknown `#pragma`.
+- **Windows on ARM with 32 bits:** `--target windows-arm` (or `#pragma target windows-arm`) writes an EXE for ARMNT
+  (PE32) with the Thumb code of the Picos. Windows on ARM puts it anywhere: each word of the code that holds an address
+  is in the base relocations, and the loader moves it. A function of a DLL is called as the Arm ABI wants it (r0 .. r3,
+  the others on the stack, sp a multiple of 8; `stdcall` and `cdecl` are the same there). Every jump inside a function
+  is a `b.w` of Thumb-2 (a debugger would take a `bl` for a call). Runs on Windows 10 on ARM (Windows 11 from 24H2 on
+  runs no ARM32 programs any more). Asmonite compiles with *Project > Target > Windows on ARM (ARM32)* and debugs the
+  programs over `asmodbg` on the ARM computer, in the C source like those for ARM64.
 - **Windows on ARM64:** `--target windows-arm64` (or `#pragma target windows-arm64`) writes an EXE for ARM64
   (PE32+). `int` and pointers stay 32 bits: the EXE does not tell Windows that it can handle addresses above 2 GB,
   so the program, the stack and the heap stay below. The arguments of a DLL function go in x0 .. x7 (from the ninth
@@ -86,10 +94,10 @@ The binding description is the head comment of `cbelle.c`. In short:
   itself there byte for byte the same (`cbelle.c` has a part over kernel32.dll and one over the libc, chosen with
   `#ifdef`). On ARM every jump inside a function is a `bl` (±4 MB; a `b` of Thumb-1 reaches only ±2 KB).
 - **Boards:** `#pragma target pico` (or `pico2`, `esp32`, `esp32s3`, `esp32c3`, `esp32s31`, `windows-x86`,
-  `windows-x64`, `windows-arm64`, `linux-x86`, `linux-x64`, `linux-arm`, `linux-arm64`; `--target` likewise) names the
-  system. A board has no DLLs: `#pragma at <address>` above the declaration of a function without a body puts it at that
-  address (the functions of the Pico console: `#pragma at 0x20039E20` / `void put_char(int c);`). The addresses for each
-  board are in `lib\<board>\console.c`; a program gets them with `#include "console.c"`.
+  `windows-x64`, `windows-arm`, `windows-arm64`, `linux-x86`, `linux-x64`, `linux-arm`, `linux-arm64`; `--target`
+  likewise) names the system. A board has no DLLs: `#pragma at <address>` above the declaration of a function without a
+  body puts it at that address (the functions of the Pico console: `#pragma at 0x20039E20` / `void put_char(int c);`).
+  The addresses for each board are in `lib\<board>\console.c`; a program gets them with `#include "console.c"`.
 - **Switches:** `#define NAME` (without a value; a constant is an `enum`), `#ifdef NAME`, `#ifndef NAME`, `#else`,
   `#endif`, also nested. A group the condition leaves out is not read (nor an `#include` or `#pragma` in it); its
   lines still count. An `#ifdef` has its `#endif` in the same file. For the target, cbelle defines `__CBELLE__`, the

@@ -20,6 +20,13 @@ vorhandene Quelltexte bedeuten; solche Änderungen stehen unter „Geändert“ 
   auf x64: `lib\windows\wifi.c` nimmt dort die Felder von Windows mit Zeigern zu 8 Bytes, wie bei ARM64.
   `check.cmd` lässt die Testprogramme, die Beispiele mit Zeilen `expect-output` und die Tests der Bibliotheken für
   x64 laufen; neuer Debugger-Test `cBelle\dbg\cbelledbgx64`.
+- **cBelle für Windows on ARM mit 32 Bit**: `--target windows-arm` schreibt eine EXE für ARMNT (PE32) mit dem Thumb-Code
+  der Picos und Basis-Relokationen für die Adressen im Code (Windows on ARM legt das Programm an eine beliebige Stelle).
+  Auf Windows 10 on ARM geprüft: die Testprogramme, die Tests der Bibliotheken und die Beispiele geben aus, was sie
+  sollen, und cbelle für ARM übersetzt sich dort Byte für Byte gleich (`cBelle\winarm_check.py`). **Project > Target >
+  Windows on ARM (ARM32)** übersetzt eine C-Datei dafür; Asmonite startet (F9) und debuggt sie über `asmodbg` auf dem
+  ARM-Rechner (ssh, direkt oder dort selbst), im C-Quelltext: Breakpoints, ein Schritt je C-Zeile (der ARM32-Debugger
+  läuft jetzt über alle Befehle einer Zeile), die Variablen, F7 aus dem Leerlauf hält in der ersten Zeile von `main`.
 - **cBelle: `#define`, `#ifdef`, `#ifndef`, `#else`, `#endif`** (Schalter, auch verschachtelt): eine Quelle für
   mehrere Ziele. Eine Gruppe, die die Bedingung auslässt, wird nicht gelesen, auch ein `#include` oder `#pragma`
   darin nicht. cBelle definiert für das Ziel `__CBELLE__`, die Namen von gcc und clang für das System (`_WIN32`,
@@ -43,6 +50,8 @@ vorhandene Quelltexte bedeuten; solche Änderungen stehen unter „Geändert“ 
   behalten `abelle64`.
 
 ### Behoben
+- **Ein x64-Programm auf Windows 10 on ARM**: Asmonite und Dismonite sagen, dass es Windows x64 oder Windows 11 on
+  ARM64 braucht (Windows 10 on ARM führt nur x86- und ARM-Programme aus), statt dort `asmodbgx64` starten zu wollen.
 - **`asmodbgx64`: Ein x64-Programm, das Windows unter 2 GB verschiebt** (dynamische Basis ohne „large address
   aware“), lief an seinem ersten Halt vorbei: Die Startadresse im Debug-Ereignis ist nicht die, an der es läuft. Der
   Server nimmt den Einsprung jetzt aus dem PE-Kopf im Prozess.

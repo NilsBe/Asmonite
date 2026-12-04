@@ -9,7 +9,7 @@ den Aufbau des Compilers, wie er geprüft wird, seinen Stand und was noch offen 
 cBelle ist ein eigenständiger Compiler für ein C-Subset. Er entstand aus dem aBelle-Compiler (`abelle.abel`, Stufe
 für Windows x86) und folgt demselben Prinzip:
 
-- eine einzige Quelldatei (`cbelle.c`, derzeit rund 6800 Zeilen mit fünf Back-Ends),
+- eine einzige Quelldatei (`cbelle.c`, derzeit rund 6900 Zeilen mit fünf Back-Ends),
 - geschrieben in der Sprache, die er übersetzt, also selbstübersetzend,
 - direkte Ausgabe des fertigen Programms, ohne Assembler und ohne Linker:
 
@@ -17,6 +17,7 @@ für Windows x86) und folgt demselben Prinzip:
   |---|---|---|
   | `windows-x86` (Vorgabe) | Konsolen-EXE (PE, 32 Bit) | x86 |
   | `windows-x64` | Konsolen-EXE für Windows x64 (PE32+) | x64 |
+  | `windows-arm` | Konsolen-EXE für Windows on ARM mit 32 Bit (PE32, ARMNT) | Thumb |
   | `windows-arm64` | Konsolen-EXE für Windows on ARM (PE32+) | A64 |
   | `linux-x86` | Konsolenprogramm für Linux (ELF, 32 Bit), gegen die libc gelinkt | x86 |
   | `linux-x64` | Konsolenprogramm für Linux auf x64 (ELF, 64 Bit), gegen die libc gelinkt | x64 |
@@ -48,7 +49,7 @@ Exit-Codes: 0 = ok, 1 = Übersetzungsfehler, 2 = Aufruf- oder Dateifehler, 3 = k
 | `errors\*.c`, `errors\run.ps1` | Fehlerhafte Programme mit ihrer erwarteten Meldung; `check.cmd` prüft sie. |
 | `imports.c`, `imports.out` | Funktionen aus msvcrt.dll (`cdecl`, `...`), user32.dll und kernel32.dll; nur Windows. |
 | `includes.c`, `inc\` | `#include` neben der Datei, verschachtelt und über `-I inc\lib`; `check.cmd` prüft Ausgabe und Map. |
-| `dbg\` | Der Test im Debugger von Asmonite (`dbg\c.bat` baut ihn mit Delphi 7): `cbelledbg` für x86, `cbelledbg64` für ARM64 (übersetzt `demo.c` mit `--target windows-arm64` und debuggt es über `asmodbg64` auf dem Rechner `winarm`, per ssh), `cbelledbgx64` für x64 (mit `--target windows-x64`, über `asmodbgx64` auf diesem Rechner). |
+| `dbg\` | Der Test im Debugger von Asmonite (`dbg\c.bat` baut ihn mit Delphi 7): `cbelledbg` für x86, `cbelledbg64` für ARM64 (übersetzt `demo.c` mit `--target windows-arm64` und debuggt es über `asmodbg64` auf dem Rechner `winarm`, per ssh), `cbelledbgx64` für x64 (mit `--target windows-x64`, über `asmodbgx64` auf diesem Rechner), `cbelledbgarm` für ARM32 (mit `--target windows-arm`, über `asmodbg` auf `winarm`). |
 | `lib\console.c`, `lib\console_text.c` | Die Konsolenfunktionen auf Windows, mit den Namen von aBelle (`print`, `println`, `print_int`, `put_char`, `get_char`, `millis`, `file_read`, `args`, `exit` usw.). Ein Programm holt sie mit `#include "console.c"`; Asmonite gibt `-I cBelle\lib\windows -I cBelle\lib` mit. Ein PC hat keine Pins: `gpio_write` zeigt den Zustand als Zeile. |
 | `lib\linux\console.c` | Dieselben Konsolenfunktionen auf Linux (`--target linux-x86`, `linux-x64`, `linux-arm`, `linux-arm64`), über die libc: `write`, `read`, `open`, `lseek`, `clock_gettime`; `args` liest `/proc/self/cmdline`, `exit` schreibt erst, was `printf` noch hält, `println` endet mit `\n`. Ein Programm holt sie mit `-I lib\linux -I lib`. |
 | `lib\windows\wifi.c`, `tcp.c` | Das Netz des PCs mit den Funktionen der Boards, damit die Netzbeispiele aus `examples\common` auch auf Windows laufen. `net.c` bleibt dasselbe: `wifi.c` nimmt seine Ethernet-Rahmen auseinander und lässt Windows tun, was sie wollen (ARP über die ARP-Tabelle von Windows, ohne zu warten; Ping über `IcmpSendEcho`, UDP über Sockets; ein Programm ohne Administratorrechte darf keine Rahmen senden). Die Adressen nimmt `dhcp_run` von Windows, `tcp.c` nimmt das TCP von Windows. `wifi_scan` fragt den WLAN-Adapter des PCs (`wlanapi.dll`), `wifi_pings` den Zähler der Pings, die Windows selbst beantwortet. Ein Server (`udp_listen`, `tcp_listen`) braucht auf dem PC sein Ja in der Firewall; Pings von anderen Geräten lässt die Firewall nur mit ihrer Regel „Datei- und Druckerfreigabe (Echoanforderung – ICMPv4 eingehend)“ herein. Dieselben Dateien gelten für x64 und ARM64 (`--target windows-x64`, `windows-arm64`): `wifi.c` sieht im Kopf der eigenen EXE, ob sie für x64 oder ARM64 ist, und rechnet dann mit den Zeigern von Windows zu 8 Bytes (`wl_w64`). |
@@ -68,6 +69,7 @@ Exit-Codes: 0 = ok, 1 = Übersetzungsfehler, 2 = Aufruf- oder Dateifehler, 3 = k
 | `same_bytes.py` | Werkzeug für Änderungen am Compiler: `python same_bytes.py <cbelle.exe> <ordner>` übersetzt alle Programme (`cbelle.c`, die Testprogramme, `tests\`, die Beispiele in `..\examples`) für jedes ihrer Ziele mit Map in den Ordner, auch die, die für ein Ziel nicht übersetzen (dann zählt ihre Meldung); `python same_bytes.py --compare <a> <b>` nennt jede Datei, die abweicht. Vorher mit der alten, nachher mit der neuen `cbelle.exe`: Programme und Maps müssen Byte für Byte gleich sein. |
 | `plan_stufe_a.md` | Der Arbeitsauftrag für Stufe A (mehr C nur im Parser): die Schritte `*p`, mehrere Deklaratoren, `do`/`while`, `switch`, `?:`, Zeigerarithmetik, Komma im `for`, `sizeof` eines Ausdrucks. |
 | `plan_x64.md` | Der Arbeitsplan für `--target windows-x64` (Schritte 0 bis 6, mit dem Ergebnis des Versuchs von Hand: Windows hält ein solches Programm unter 2 GB). |
+| `winarm_check.py` | Prüft `windows-arm` auf einem Rechner mit Windows on ARM (per ssh, Vorgabe `winarm`): übersetzt die Testprogramme, die Tests der Bibliotheken, die Beispiele mit `// expect-output:` und `cbelle.c`, lässt sie dort laufen und vergleicht; das cbelle für ARM übersetzt sich dort selbst und `cbelle.c` für x86 zur `cbelle.exe` und `cbelle.map` von hier. |
 | `run_examples.ps1` | Übersetzt die Beispiele in `..\examples` (für Windows aus `windows_intel\`: `hello.c`, `factorials.c`, ...) und die Tests; ein Windows-Beispiel läuft, seine Ausgabe muss die seiner Zeilen `// expect-output:` sein; ebenso für x64 (direkt, auf einem Windows für x64) und ARM64 (in `a64_emu.py`). `check.cmd` ruft es auf. |
 
 ## Regeln für jede Änderung
@@ -112,6 +114,14 @@ Die verbindliche Beschreibung steht im Kopfkommentar von `cbelle.c`. Kurzfassung
   wird aus einer DLL importiert: aus kernel32.dll (stdcall), oder aus der DLL der letzten Zeile
   `#pragma import <datei> [cdecl]` darüber. `cdecl` (msvcrt.dll): Der Aufrufer räumt die Argumente ab; nur dort
   gibt es `...` (`int printf(char *format, ...);`). Ein C-Compiler ignoriert das unbekannte `#pragma`.
+- **Windows on ARM mit 32 Bit:** `--target windows-arm` (oder `#pragma target windows-arm`) schreibt eine EXE für ARMNT
+  (PE32) mit dem Thumb-Code der Picos. Windows on ARM legt sie an eine beliebige Stelle: Jedes Wort im Code, das eine
+  Adresse hält, steht in den Basis-Relokationen, und der Lader setzt es um. Eine Funktion einer DLL wird nach der
+  Arm-Konvention aufgerufen (r0 .. r3, die anderen auf dem Stack, sp ein Vielfaches von 8; `stdcall` und `cdecl` sind
+  dort dasselbe). Jeder Sprung in einer Funktion ist ein `b.w` von Thumb-2 (ein `bl` hielte ein Debugger für einen
+  Aufruf). Läuft auf Windows 10 on ARM (Windows 11 ab 24H2 führt keine ARM32-Programme mehr aus); `winarm_check.py`
+  prüft es dort. Asmonite übersetzt mit *Project > Target > Windows on ARM (ARM32)* und debuggt die Programme über
+  `asmodbg` auf dem ARM-Rechner (ssh, direkt oder dort selbst), im C-Quelltext wie die für ARM64.
 - **Windows on ARM64:** `--target windows-arm64` (oder `#pragma target windows-arm64`) schreibt eine EXE für ARM64
   (PE32+). `int` und Zeiger bleiben 32 Bit: Die EXE sagt Windows nicht, dass sie Adressen über 2 GB verträgt, darum
   liegen Programm, Stack und Heap darunter. Die Argumente einer DLL-Funktion kommen in x0 .. x7 (ab dem neunten auf
@@ -143,10 +153,11 @@ Die verbindliche Beschreibung steht im Kopfkommentar von `cbelle.c`. Kurzfassung
   Byte für Byte gleich übersetzt (`cbelle.c` hat einen Teil über kernel32.dll und einen über die libc, gewählt mit
   `#ifdef`). Auf ARM ist jeder Sprung in einer Funktion ein `bl` (±4 MB; ein `b` von Thumb-1 reicht nur ±2 KB).
 - **Boards:** `#pragma target pico` (oder `pico2`, `esp32`, `esp32s3`, `esp32c3`, `esp32s31`, `windows-x86`,
-  `windows-x64`, `windows-arm64`, `linux-x86`, `linux-x64`, `linux-arm`, `linux-arm64`; ebenso `--target`) nennt das
-  System. Ein Board hat keine DLLs: `#pragma at <adresse>` über der Deklaration einer Funktion ohne Rumpf legt sie an
-  diese Adresse (die Funktionen der Konsole des Pico: `#pragma at 0x20039E20` / `void put_char(int c);`). Die Adressen
-  jedes Boards stehen in `lib\<board>\console.c`; ein Programm holt sie mit `#include "console.c"`.
+  `windows-x64`, `windows-arm`, `windows-arm64`, `linux-x86`, `linux-x64`, `linux-arm`, `linux-arm64`; ebenso
+  `--target`) nennt das System. Ein Board hat keine DLLs: `#pragma at <adresse>` über der Deklaration einer Funktion
+  ohne Rumpf legt sie an diese Adresse (die Funktionen der Konsole des Pico: `#pragma at 0x20039E20` / `void
+  put_char(int c);`). Die Adressen jedes Boards stehen in `lib\<board>\console.c`; ein Programm holt sie mit `#include
+  "console.c"`.
 - **Schalter:** `#define NAME` (ohne Wert; eine Konstante ist ein `enum`), `#ifdef NAME`, `#ifndef NAME`, `#else`,
   `#endif`, auch verschachtelt. Eine Gruppe, die die Bedingung auslässt, wird nicht gelesen (auch ein `#include`
   oder `#pragma` darin nicht); ihre Zeilen zählen weiter. Ein `#ifdef` hat sein `#endif` in derselben Datei. cbelle
@@ -464,6 +475,11 @@ und mit dem Maßstab: den Compiler kürzer oder klarer machen oder fast nichts k
     a0, der Rahmen in s0, die Division mit `div`/`rem`, die Funktionen der Konsole nach der RISC-V-ABI.
   - In der IDE: Asmonite übersetzt ein `.c` mit `#pragma target <board>` für dieses Board, startet und debuggt es
     (F7, F8, Breakpoints, Variablen und `struct` unter der Maus).
+- **Windows on ARM mit 32 Bit (2026-12-04, erledigt):** `--target windows-arm`, kein neues Back-End: der Thumb-Code von
+  `linux-arm` in einer PE32 für ARMNT mit Basis-Relokationen. Auf dem Rechner `winarm` (Windows 10 on ARM) geprüft: die
+  Testprogramme, die Tests der Bibliotheken, die Beispiele, und cbelle für ARM übersetzt sich dort Byte für Byte gleich.
+  Asmonite startet und debuggt sie über `asmodbg` (*Project > Target > Windows on ARM (ARM32)*); `dbg\cbelledbgarm`
+  prüft das mit `demo.c` (28 Prüfungen über ssh).
 - **Windows on ARM64 (2026-12-02, erledigt):** das fünfte Back-End (A64, `--target windows-arm64`, PE32+); `int`
   und Zeiger bleiben 32 Bit. `a64_emu.py` lässt die Programme ohne ARM-Rechner laufen; Asmonite startet und
   debuggt sie auf einem Rechner mit Windows on ARM (über `asmodbg64`).

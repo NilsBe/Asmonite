@@ -18,6 +18,13 @@ existing sources mean; such changes are listed under "Changed" and marked **(sou
   programs). The network examples of `examples\common` run on x64 as well: `lib\windows\wifi.c` takes the fields of
   Windows with 8-byte pointers there, as on ARM64. `check.cmd` runs the test programs, the examples with
   `expect-output` lines and the tests of the libraries for x64; new debugger test `cBelle\dbg\cbelledbgx64`.
+- **cBelle for Windows on ARM with 32 bits**: `--target windows-arm` writes an EXE for ARMNT (PE32) with the Thumb code
+  of the Picos and base relocations for the addresses in the code (Windows on ARM puts the program anywhere). Checked on
+  Windows 10 on ARM: the test programs, the tests of the libraries and the examples give what they should, and cbelle
+  for ARM translates itself there byte for byte the same (`cBelle\winarm_check.py`). **Project > Target > Windows on ARM
+  (ARM32)** compiles a C file for it; Asmonite runs (F9) and debugs it over `asmodbg` on the ARM computer (ssh, direct
+  or on that computer itself), in the C source: breakpoints, a step for each line of C (the ARM32 debugger now runs all
+  instructions of a line), the variables, F7 from idle stops in the first line of `main`.
 - **cBelle: `#define`, `#ifdef`, `#ifndef`, `#else`, `#endif`** (switches, also nested): one source for several
   targets. A group the condition leaves out is not read, an `#include` or `#pragma` in it neither. For the target,
   cBelle defines `__CBELLE__`, the names gcc and clang define for the system (`_WIN32`, `_WIN64`, `__linux__`,
@@ -39,6 +46,8 @@ existing sources mean; such changes are listed under "Changed" and marked **(sou
   `abelle64`.
 
 ### Fixed
+- **An x64 program on Windows 10 on ARM**: Asmonite and Dismonite say that it needs Windows x64 or Windows 11 on
+  ARM64 (Windows 10 on ARM runs x86 and ARM programs only) instead of trying to start `asmodbgx64` there.
 - **`asmodbgx64`: an x64 program that Windows moves below 2 GB** (dynamic base without "large address aware") ran
   past its first stop: the start address in the debug event is not where it runs. The server now takes the entry
   point from the PE header in the process.
