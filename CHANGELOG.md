@@ -5,7 +5,7 @@ What changed from version to version. German: [docs/de/aenderungen.md](docs/de/a
 Version numbers: MAJOR.MINOR.PATCH. While MAJOR is 0, a MINOR step may change what
 existing sources mean; such changes are listed under "Changed" and marked **(sources)**.
 
-## Unreleased
+## 0.20.0 – 2026-12-04
 
 ### New
 - **cBelle: programs with windows (all four Windows targets)**: a function that Windows calls (a window procedure)
@@ -39,6 +39,14 @@ existing sources mean; such changes are listed under "Changed" and marked **(sou
   `__i386__`, `__x86_64__`, `__aarch64__`, `__arm__`, `__xtensa__`, `__riscv`) and `CBELLE_` with the target in
   capitals (`CBELLE_PICO2`, `CBELLE_ESP32S3`). `#define` takes no value (a constant is an `enum`); there are no
   macros and no `#if`.
+- **cBelle for Linux**: `--target linux-x86` (or `#pragma target linux-x86`) writes an ELF for Linux on x86 with 32
+  bits, `--target linux-arm` one for Linux on ARM (armhf: every Raspberry Pi from the Pi Zero on, with the Thumb code
+  of the Picos). The program is linked against the libc: a function without a body comes from `libc.so.6` (another
+  library: `#pragma import libm.so.6`), each one cdecl, `...` with each one; `lib\linux\console.c` gives the
+  functions of the console over the libc, so `examples\common` runs there too (not the network examples yet). A
+  program for Linux has no extension. Checked in WSL and in `qemu-arm` and on Raspberry Pi OS (ARMv6) in the QEMU
+  guest: the test programs, the tests of the libraries and the examples give what they should (`check.sh`). Asmonite
+  does not run or debug these programs yet.
 - **cBelle for Linux on x64 and ARM64**: `--target linux-x64` and `linux-arm64` write an ELF of 64 bits with the code of
   `windows-x64` and `windows-arm64`; `int` and pointers stay 32 bits. The program lies at a fixed place below 2 GB, its
   start calls `mallopt(M_MMAP_MAX, 0)` so that `malloc` keeps every block there; calls of the libc follow the System V
@@ -57,6 +65,10 @@ existing sources mean; such changes are listed under "Changed" and marked **(sou
   variable are one operation in memory (`inc`, `dec`, `add [x], n`) instead of load, operation and store; a variable
   alone on the right of `+ - & | ^ *` or of a comparison is taken from memory (`add eax, [x]`, `cmp eax, [x]`) instead
   of push, load, `mov ecx, eax`, pop. cbelle.exe 130,560 -> 124,928 bytes.
+- **cBelle: shorter code on the boards and on ARM32**: a variable alone on the right of an operator or a comparison
+  is loaded straight into the second register of the operation (`r1` on the Picos and on ARM32, `a1` on the
+  ESP32-C3 and ESP32-S31, `a3` on the ESP32 and ESP32-S3) instead of push, load, move and pop. The code of the
+  programs gets smaller by about 4 % on the Picos, 5.5 to 6 % on the ESP32 family, 3 % on ARM32, and a little faster.
 
 ### Fixed
 - **An x64 program on Windows 10 on ARM**: Asmonite and Dismonite say that it needs Windows x64 or Windows 11 on

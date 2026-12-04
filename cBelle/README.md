@@ -249,7 +249,8 @@ Entwurfsentscheidungen, die man kennen muss:
   44 parallele Tabellen (`sym_kind[s]`), weil die Sprache kein `struct` kannte.
 - **Stackmaschine.** Jeder Ausdruck lässt seinen Wert in `eax`; ein wartender linker Operand liegt auf dem Stack.
   Kein Optimierer, nur Kurzformen, die Code zurücknehmen (nie über eine Marke hinweg): Eine Zahl oder eine Variable
-  allein als rechter Operand wird direkt genommen (`add eax, 5`, auf x86 und x64 `cmp eax, [x]`); ein Vergleich in
+  allein als rechter Operand wird direkt genommen (`add eax, 5`, auf x86 und x64 `cmp eax, [x]`, auf Thumb, RISC-V
+  und Xtensa die Variable gleich ins zweite Register: `emit_var_second`); ein Vergleich in
   einer Bedingung springt nach seinen Flags; `/` und `%` durch eine Zweierpotenz schieben; auf x86 und x64 ist 0
   `xor eax, eax`, und `x++`, `x += n` einer Variablen sind ein Befehl im Speicher (`operate_in_memory`).
 - **Aufrufkonvention.** Argumente werden von links nach rechts gepusht. Eigene Funktionen: Aufrufer räumt ab.

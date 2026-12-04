@@ -6,7 +6,7 @@ Versionsnummern: MAJOR.MINOR.PATCH. Solange MAJOR 0 ist, darf ein MINOR-Schritt 
 vorhandene Quelltexte bedeuten; solche Änderungen stehen unter „Geändert“ und sind mit
 **(Quelltexte)** markiert.
 
-## Unveröffentlicht
+## 0.20.0 – 2026-12-04
 
 ### Neu
 - **cBelle: Programme mit Fenstern (alle vier Windows-Ziele)**: Eine Funktion, die Windows aufruft (eine
@@ -42,6 +42,14 @@ vorhandene Quelltexte bedeuten; solche Änderungen stehen unter „Geändert“ 
   `_WIN64`, `__linux__`, `__i386__`, `__x86_64__`, `__aarch64__`, `__arm__`, `__xtensa__`, `__riscv`) und `CBELLE_`
   mit dem Ziel in Großbuchstaben (`CBELLE_PICO2`, `CBELLE_ESP32S3`). `#define` hat keinen Wert (eine Konstante ist ein
   `enum`); Makros und `#if` gibt es nicht.
+- **cBelle für Linux**: `--target linux-x86` (oder `#pragma target linux-x86`) schreibt ein ELF für Linux auf x86 mit
+  32 Bit, `--target linux-arm` eins für Linux auf ARM (armhf: jeder Raspberry Pi ab dem Pi Zero, mit dem Thumb-Code
+  der Picos). Das Programm wird gegen die libc gelinkt: Eine Funktion ohne Rumpf kommt aus `libc.so.6` (eine andere
+  Bibliothek: `#pragma import libm.so.6`), jede cdecl, `...` bei jeder; `lib\linux\console.c` bildet die Funktionen
+  der Konsole über die libc nach, so laufen auch die Beispiele aus `examples\common` dort (die Netzwerk-Beispiele
+  noch nicht). Ein Programm für Linux hat keine Endung. Geprüft in WSL, in `qemu-arm` und auf Raspberry Pi OS (ARMv6)
+  im QEMU-Gast: Die Testprogramme, die Tests der Bibliotheken und die Beispiele liefern, was sie sollen
+  (`check.sh`). Asmonite startet und debuggt diese Programme noch nicht.
 - **cBelle für Linux auf x64 und ARM64**: `--target linux-x64` und `linux-arm64` schreiben ein ELF mit 64 Bit und dem
   Code von `windows-x64` bzw. `windows-arm64`; `int` und Zeiger bleiben 32 Bit. Das Programm liegt an fester Stelle
   unter 2 GB, sein Start ruft `mallopt(M_MMAP_MAX, 0)`, damit `malloc` jeden Block dort hält; die Aufrufe der libc
@@ -62,6 +70,11 @@ vorhandene Quelltexte bedeuten; solche Änderungen stehen unter „Geändert“ 
   Variablen sind eine Operation im Speicher (`inc`, `dec`, `add [x], n`) statt Laden, Rechnen und Speichern; eine
   Variable allein rechts von `+ - & | ^ *` oder einem Vergleich wird aus dem Speicher genommen (`add eax, [x]`,
   `cmp eax, [x]`) statt mit push, Laden, `mov ecx, eax`, pop. cbelle.exe 130.560 -> 124.928 Bytes.
+- **cBelle: kürzerer Code auf den Boards und auf ARM32**: Eine Variable allein rechts von einem Operator oder einem
+  Vergleich wird direkt in das zweite Register der Operation geladen (`r1` auf den Picos und auf ARM32, `a1` auf dem
+  ESP32-C3 und ESP32-S31, `a3` auf dem ESP32 und ESP32-S3) statt mit push, Laden, Kopieren und pop. Der Code der
+  Programme wird auf den Picos um etwa 4 % kleiner, auf der ESP32-Familie um 5,5 bis 6 %, auf ARM32 um 3 %, und
+  etwas schneller.
 
 ### Behoben
 - **Ein x64-Programm auf Windows 10 on ARM**: Asmonite und Dismonite sagen, dass es Windows x64 oder Windows 11 on
