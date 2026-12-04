@@ -8,14 +8,19 @@ German) also covers how the compiler is built, how it is tested, its state and w
 cBelle is the C compiler of Asmonite, a standalone compiler for a subset of C. It came from the aBelle compiler and
 follows the same principle:
 
-- one single source file (`cbelle.c`, about 5900 lines with five back ends),
+- one single source file (`cbelle.c`, about 6800 lines with five back ends),
 - written in the language it translates, so it translates itself,
 - the finished program as its output, without an assembler and without a linker:
 
   | Target (`--target`) | Output | Instruction set |
   |---|---|---|
   | `windows-x86` (default) | console EXE (PE, 32 bits) | x86 |
+  | `windows-x64` | console EXE for Windows x64 (PE32+) | x64 |
   | `windows-arm64` | console EXE for Windows on ARM (PE32+) | A64 |
+  | `linux-x86` | console program for Linux (ELF, 32 bits), linked against the libc | x86 |
+  | `linux-x64` | console program for Linux on x64 (ELF, 64 bits), linked against the libc | x64 |
+  | `linux-arm64` | console program for Linux on ARM64 (ELF, 64 bits), linked against the libc | A64 |
+  | `linux-arm` | console program for Linux on ARM (ELF, armhf: Raspberry Pi), linked against the libc | Thumb |
   | `pico`, `pico2` | image for the RAM from 0x20000000, for the console of the board | Thumb-1 |
   | `esp32`, `esp32s3` | code for the IRAM, data for the DRAM | Xtensa |
   | `esp32c3`, `esp32s31` | one piece from 0x40380000 (C3) or 0x2F000000 (S31) | RISC-V (RV32IM) |
@@ -23,7 +28,8 @@ follows the same principle:
 - on request a map for the Asmonite debugger (`--map`).
 
 Usage: `cbelle <file.c> [<program>] [--map <file.map>] [-I <folder>] [--target <target>]`
-Without the second name the program is named after the source with `.exe` (no extension for a board). Instead of
+Without the second name the program is named after the source with `.exe` (no extension for a board and for
+Linux). Instead of
 `--target`, the source can name its target itself: `#pragma target esp32`.
 Exit codes: 0 = ok, 1 = translation error, 2 = usage or file error, 3 = out of memory.
 `cbelle --help` (also `-h`, `-?`, `/?`) shows the call, the options and the targets (exit code 0).
@@ -54,11 +60,43 @@ The binding description is the head comment of `cbelle.c`. In short:
   so the program, the stack and the heap stay below. The arguments of a DLL function go in x0 .. x7 (from the ninth
   on the stack), sign-extended to 64 bits. A value on the stack takes 16 bytes (sp stays a multiple of 16). The map
   gives the places relative to the start of the EXE, because Windows loads it anywhere.
+- **Windows x64:** `--target windows-x64` (or `#pragma target windows-x64`) writes an EXE for x64 (PE32+), with the
+  same model as ARM64: `int` and pointers stay 32 bits, the program, the stack and the heap stay below 2 GB. The code
+  is that of x86 where its bytes mean the same on x64; a value on the stack takes 8 bytes, global variables, strings
+  and the import table are reached relative to `rip`. The arguments of a DLL function follow the Windows x64
+  convention: rcx, rdx, r8, r9 (from the fifth on the stack, 32 bytes of shadow space below them, rsp a multiple of
+  16 at the call), sign-extended to 64 bits. The map gives the places relative to the start of the EXE.
+- **Linux:** `--target linux-x86`, `linux-x64`, `linux-arm` and `linux-arm64` (or `#pragma target ...`) write an ELF
+  program that the dynamic loader of Linux links against the libc. A function without a body comes from `libc.so.6`
+  (`int printf(char *format, ...);` without `#pragma import`; another library with `#pragma import libm.so.6`; a `.dll`
+  is an error on Linux); each one is `cdecl`. At the end the start calls `exit` of the libc, so buffered output of
+  `printf` is written to a file or a pipe too. `linux-x86` takes the code of x86 (32 bits; a 64-bit Linux needs the
+  32-bit libc, on Debian and Ubuntu `libc6:i386`), `linux-arm` the Thumb code of the Picos (armhf, on every Raspberry Pi
+  from the Pi Zero on; the entry point switches from ARM to Thumb). `linux-x64` takes the code of `windows-x64` in an
+  ELF of 64 bits, `linux-arm64` that of `windows-arm64`; `int` and pointers stay 32 bits as there. The program lies at
+  its fixed place from 0x400000, and the start calls `mallopt(M_MMAP_MAX, 0)`, so `malloc` takes every block from the
+  heap behind the program (below 2 GB, about 1 GB of room); the stack and the libc lie above 4 GB, but cBelle never
+  takes the address of a local. Calls of the libc follow the System V ABI on x64 (rdi, rsi, rdx, rcx, r8, r9, `al` = 0),
+  the AAPCS64 on ARM64 (x0 .. x7, as on Windows). On ARM64 cbelle asks `mmap` for a place below 2 GB (there is no
+  `MAP_32BIT`); not checked on a real ARM64 Linux, only in `qemu-aarch64`. A function that gives a pointer into the data
+  of the libc or onto the stack (`getenv`, `strerror`) does not work there. A program gets the console functions with
+  `#include "console.c"` and `-I lib\linux -I lib`. The network examples do not run on Linux yet (`wifi.c` and `tcp.c`
+  for Linux are missing), and Asmonite does not debug these programs yet. cbelle itself runs on Linux too: `cbelle
+  cbelle.c cbelle_linux --target linux-x86` (`linux-x64`, `linux-arm`, `linux-arm64`) gives a cbelle that translates
+  itself there byte for byte the same (`cbelle.c` has a part over kernel32.dll and one over the libc, chosen with
+  `#ifdef`). On ARM every jump inside a function is a `bl` (±4 MB; a `b` of Thumb-1 reaches only ±2 KB).
 - **Boards:** `#pragma target pico` (or `pico2`, `esp32`, `esp32s3`, `esp32c3`, `esp32s31`, `windows-x86`,
-  `windows-arm64`; `--target` likewise) names the system. A board has no DLLs: `#pragma at <address>` above the
-  declaration of a function without a body puts it at that address (the functions of the Pico console:
-  `#pragma at 0x20039E20` / `void put_char(int c);`). The addresses for each board are in `lib\<board>\console.c`;
-  a program gets them with `#include "console.c"`.
+  `windows-x64`, `windows-arm64`, `linux-x86`, `linux-x64`, `linux-arm`, `linux-arm64`; `--target` likewise) names the
+  system. A board has no DLLs: `#pragma at <address>` above the declaration of a function without a body puts it at that
+  address (the functions of the Pico console: `#pragma at 0x20039E20` / `void put_char(int c);`). The addresses for each
+  board are in `lib\<board>\console.c`; a program gets them with `#include "console.c"`.
+- **Switches:** `#define NAME` (without a value; a constant is an `enum`), `#ifdef NAME`, `#ifndef NAME`, `#else`,
+  `#endif`, also nested. A group the condition leaves out is not read (nor an `#include` or `#pragma` in it); its
+  lines still count. An `#ifdef` has its `#endif` in the same file. For the target, cbelle defines `__CBELLE__`, the
+  names gcc and clang define for the system (`_WIN32`, `_WIN64`, `__linux__`, `__i386__`, `__x86_64__`,
+  `__aarch64__`, `__arm__` for Linux on ARM and the Picos, `__xtensa__`, `__riscv`) and `CBELLE_` with the target in
+  capitals (`CBELLE_WINDOWS_X86`, `CBELLE_LINUX_ARM`, `CBELLE_PICO2`, `CBELLE_ESP32S3`). So a `#pragma target`
+  stands above the first `#ifdef`.
 - **Statements:** block, `if`/`else`, `while`, `do ... while`, `for` (the init and the step also as a list with
   commas: `for (i = 0, j = n; i < j; i++, j--)`), `switch` with `case` and `default`, `break`, `continue`, `return`,
   a local declaration with or without an initial value, assignment (`=`, `+=` and the others, `++`, `--`) to a
@@ -75,7 +113,8 @@ The binding description is the head comment of `cbelle.c`. In short:
 - **`sizeof x`:** the size of a variable and its chain, as in C: a whole array (`char text[80]`: 80, `int a[10]`:
   40, an array in a `struct` too), an element (`sizeof p[0]`, `sizeof *p`), a field (`sizeof p->name`), a `struct`
   through its pointer. The expression is not computed and makes no code.
-- **Not there:** the preprocessor (except `#include` and `#pragma import`, `target`, `at`), `typedef`, `goto`, the
+- **Not there:** the preprocessor (except `#include`, the switches and `#pragma import`, `target`, `at`; no `#define`
+  with a value, no macro, no `#if`), `typedef`, `goto`, the
   comma operator (except in `for`), `sizeof` of a computation (`sizeof(a + 1)`), floating point, `&` of a variable,
   local arrays and `struct` variables, a `struct` as a value (copied, passed, returned), a field of one `char`,
   initialized arrays, assignment as an expression.
@@ -97,7 +136,8 @@ The binding description is the head comment of `cbelle.c`. In short:
 - A function with a value that ends without `return` is not reported.
 - A declaration as the body of `if` or `while` without a block (`if (x) int y = 1;`) is accepted; in C it is not
   valid. (With `do` it is an error.)
-- A declared function without a body that kernel32.dll does not have shows up only when the EXE is loaded.
+- A declared function without a body that kernel32.dll (on Linux: the libc) does not have shows up only when the
+  program is loaded.
 - Declarations without a body are imported even when they are not used.
 - Fixed limits remain: the command line (16 arguments, 4096 characters), file names (1024), the text of a message
   (1024).

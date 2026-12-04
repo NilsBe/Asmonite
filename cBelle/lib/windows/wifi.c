@@ -19,9 +19,9 @@
 // The names of the parameters and local variables here begin with wl_: in cBelle a local may not have the name of a
 // global of the program that includes this file.
 //
-// The same file for Windows x86 and Windows on ARM64 (cbelle --target windows-arm64): there the pointers and handles in
-// the structures of Windows have 8 bytes, so the fields behind them lie further on (wl_w64 tells which one the program
-// is for; the pointers Windows gives are below 2 GB, their low 4 bytes are the address).
+// The same file for Windows x86, x64 and ARM64 (cbelle --target windows-x64, windows-arm64): on x64 and ARM64 the
+// pointers and handles in the structures of Windows have 8 bytes, so the fields behind them lie further on (wl_w64
+// tells which one the program is for; the pointers Windows gives are below 2 GB, their low 4 bytes are the address).
 
 #pragma import ws2_32.dll
 int WSAStartup(int ver, char *data);
@@ -89,7 +89,7 @@ enum {
 int wl_ready = 0;  // wl_start done: 1 the PC has a connection, -1 none
 char wl_mac[8];
 char wl_addr[16];  // the address, the mask, the router, the DNS server
-char wl_wsa[512];  // WSADATA (400 bytes, on ARM64 408)
+char wl_wsa[512];  // WSADATA (400 bytes, on x64 and ARM64 408)
 unsigned wl_icmp = 0;  // the handle of IcmpCreateFile
 char wl_info[32768];  // GetAdaptersInfo, GetNetworkParams
 char wl_len[4];  // their lengths, the one of an address (recvfrom), the index of GetBestInterface
@@ -102,7 +102,7 @@ int wl_qhead = 0;
 int wl_qcount = 0;
 char wl_sa[16];  // a sockaddr_in
 char wl_from[16];
-char wl_set[264];  // an fd_set: the count, then the sockets (on ARM64 from +8, 8 bytes each: wl_fd_put)
+char wl_set[264];  // an fd_set: the count, then the sockets (x64, ARM64: from +8, 8 bytes each: wl_fd_put)
 char wl_tv[8];  // a timeval
 char wl_one[4];
 char wl_reply[1700];  // the answer of IcmpSendEcho
@@ -162,16 +162,16 @@ int wl_parse_ip(char *wl_s, char *wl_ip) {
     return 1;
 }
 
-// ---------- x86 or ARM64 ----------
+// ---------- x86, x64 or ARM64 ----------
 
-int wl_wide = -1;  // 1: the program is for ARM64, 0: for x86; -1: not looked yet
+int wl_wide = -1;  // 1: the program is for x64 or ARM64, 0: for x86; -1: not looked yet
 
-// 1 when the program is an exe for ARM64 (the machine in its own PE header: 0xAA64), 0 for x86
+// 1 when the program is an exe of 64 bits (the machine in its own PE header: 0x8664 x64, 0xAA64 ARM64), 0 for x86
 int wl_w64() {
     if (wl_wide < 0) {
         char *wl_b = GetModuleHandleA((char *)0);
         int wl_pe = (int)wl_le32(wl_b + 60);
-        wl_wide = wl_b[wl_pe + 4] == 0x64 && wl_b[wl_pe + 5] == 0xAA;
+        wl_wide = wl_b[wl_pe + 4] == 0x64 && (wl_b[wl_pe + 5] == 0xAA || wl_b[wl_pe + 5] == 0x86);
     }
     return wl_wide;
 }
@@ -196,7 +196,7 @@ unsigned wl_fd_get(int wl_i) {
 // the adapter of the route to the internet (else the first one with an address): its MAC and addresses into wl_mac
 // and wl_addr; the DNS server of Windows; 1, or 0 when there is none
 int wl_adapter() {
-    // the places in IP_ADAPTER_INFO and FIXED_INFO behind their pointers: on ARM64 these have 8 bytes
+    // the places in IP_ADAPTER_INFO and FIXED_INFO behind their pointers: on x64 and ARM64 these have 8 bytes
     int wl_w = wl_w64();
     int wl_at_mac = 404 + 4 * wl_w;
     int wl_at_index = 412 + 4 * wl_w;
@@ -213,7 +213,7 @@ int wl_adapter() {
     char *wl_a = wl_info;
     for (int wl_k = 0; wl_k < 40 && !wl_found; wl_k++) {
         // IP_ADAPTER_INFO (x86): +0 the next one, +400 the length of the MAC, +404 the MAC, +412 the index, +432 the
-        // address (text), +448 the mask, +472 the first router; ARM64: 408, 416, 448, 464, 496
+        // address (text), +448 the mask, +472 the first router; x64, ARM64: 408, 416, 448, 464, 496
         if (wl_le32(wl_a + wl_at_index) == wl_index ||
             (wl_index == 0xFFFFFFFF && wl_parse_ip(wl_a + wl_at_ip, wl_addr) && wl_addr[0] != 0)) {
             wl_parse_ip(wl_a + wl_at_ip, wl_addr);
@@ -229,7 +229,7 @@ int wl_adapter() {
     }
     if (!wl_found)
         return 0;
-    // FIXED_INFO: +272 the first DNS server (text); ARM64: +280
+    // FIXED_INFO: +272 the first DNS server (text); x64, ARM64: +280
     wl_set32(wl_len, 32768);
     if (GetNetworkParams(wl_info, wl_len) == 0)
         wl_parse_ip(wl_info + 272 + 8 * wl_w, wl_addr + 12);
@@ -429,7 +429,7 @@ void wl_ping(char *wl_dst, char *wl_icmp_p, int wl_n) {
     int wl_data = wl_n - 8;
     if (wl_data < 0 || wl_data > 1400)
         return;
-    // ICMP_ECHO_REPLY: +0 the address, +4 the status (0: an answer), +20 the time to live (ARM64: +24, behind the
+    // ICMP_ECHO_REPLY: +0 the address, +4 the status (0: an answer), +20 the time to live (x64, ARM64: +24, behind the
     // pointer to the data)
     if (IcmpSendEcho(wl_icmp, wl_le32(wl_dst), wl_icmp_p + 8, wl_data, 0, wl_reply, 1700, 2000) == 0)
         return;
@@ -638,8 +638,8 @@ int wifi_saved(char *wl_name, char *wl_key) {
 // a scan of the WiFi networks with the WiFi adapter of the PC (wlanapi.dll): WlanScan, 4 seconds, then the access
 // points Windows heard (WlanGetNetworkBssList); up to wl_max of them into wl_buf, WIFI_REC bytes each, as on the
 // boards; their number, or minus WIFI_E_SCAN when the PC has no WiFi adapter
-char wl_wlan[16];  // the version of WlanOpenHandle, at +8 the handle (8 bytes on ARM64)
-char wl_pp[8];  // a pointer Windows gives (8 bytes on ARM64)
+char wl_wlan[16];  // the version of WlanOpenHandle, at +8 the handle (8 bytes on x64, ARM64)
+char wl_pp[8];  // a pointer Windows gives (8 bytes on x64, ARM64)
 int wl_ie_auth(char *wl_ie, int wl_n, int wl_privacy);
 int wifi_scan(char *wl_buf, int wl_max) {
     if (WlanOpenHandle(2, 0, wl_wlan, wl_wlan + 8) != 0)

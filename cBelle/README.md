@@ -9,14 +9,19 @@ den Aufbau des Compilers, wie er geprüft wird, seinen Stand und was noch offen 
 cBelle ist ein eigenständiger Compiler für ein C-Subset. Er entstand aus dem aBelle-Compiler (`abelle.abel`, Stufe
 für Windows x86) und folgt demselben Prinzip:
 
-- eine einzige Quelldatei (`cbelle.c`, derzeit rund 5900 Zeilen mit fünf Back-Ends),
+- eine einzige Quelldatei (`cbelle.c`, derzeit rund 6800 Zeilen mit fünf Back-Ends),
 - geschrieben in der Sprache, die er übersetzt, also selbstübersetzend,
 - direkte Ausgabe des fertigen Programms, ohne Assembler und ohne Linker:
 
   | Ziel (`--target`) | Ausgabe | Befehlssatz |
   |---|---|---|
   | `windows-x86` (Vorgabe) | Konsolen-EXE (PE, 32 Bit) | x86 |
+  | `windows-x64` | Konsolen-EXE für Windows x64 (PE32+) | x64 |
   | `windows-arm64` | Konsolen-EXE für Windows on ARM (PE32+) | A64 |
+  | `linux-x86` | Konsolenprogramm für Linux (ELF, 32 Bit), gegen die libc gelinkt | x86 |
+  | `linux-x64` | Konsolenprogramm für Linux auf x64 (ELF, 64 Bit), gegen die libc gelinkt | x64 |
+  | `linux-arm64` | Konsolenprogramm für Linux auf ARM64 (ELF, 64 Bit), gegen die libc gelinkt | A64 |
+  | `linux-arm` | Konsolenprogramm für Linux auf ARM (ELF, armhf: Raspberry Pi), gegen die libc gelinkt | Thumb |
   | `pico`, `pico2` | Abbild für den RAM ab 0x20000000, für die Konsole des Boards | Thumb-1 |
   | `esp32`, `esp32s3` | Code für den IRAM, Daten für den DRAM | Xtensa |
   | `esp32c3`, `esp32s31` | ein Stück ab 0x40380000 (C3) bzw. 0x2F000000 (S31) | RISC-V (RV32IM) |
@@ -24,7 +29,7 @@ für Windows x86) und folgt demselben Prinzip:
 - auf Wunsch eine Map für den Asmonite-Debugger (`--map`).
 
 Aufruf: `cbelle <file.c> [<programm>] [--map <file.map>] [-I <ordner>] [--target <ziel>]`
-Ohne den zweiten Namen heißt das Programm wie die Quelle mit `.exe` (für ein Board ohne Endung). Statt
+Ohne den zweiten Namen heißt das Programm wie die Quelle mit `.exe` (für ein Board und für Linux ohne Endung). Statt
 `--target` kann die Quelle ihr Ziel selbst nennen: `#pragma target esp32`.
 Exit-Codes: 0 = ok, 1 = Übersetzungsfehler, 2 = Aufruf- oder Dateifehler, 3 = kein Speicher.
 `cbelle --help` (auch `-h`, `-?`, `/?`) zeigt den Aufruf, die Optionen und die Targets (Exit-Code 0).
@@ -35,7 +40,7 @@ Exit-Codes: 0 = ok, 1 = Übersetzungsfehler, 2 = Aufruf- oder Dateifehler, 3 = k
 |---|---|
 | `cbelle.c` | Der Compiler. Die einzige Datei, die zum Produkt gehört. |
 | `cbelle.exe`, `cbelle.map` | Ergebnis von `cbelle.c`, übersetzt mit sich selbst. Müssen zu `cbelle.c` passen (prüft `check.sh`). |
-| `boot.c` | Bildet die zehn kernel32-Funktionen mit der C-Bibliothek nach. Nur für den ersten Bau mit einem fremden C-Compiler. |
+| `boot.c` | Bildet die zehn kernel32-Funktionen mit der C-Bibliothek nach. Nur für den ersten Bau mit einem fremden C-Compiler (gcc und clang nehmen den Teil von `cbelle.c` für Windows, auch auf Linux). cbelle selbst für Linux (`cbelle cbelle.c cbelle_linux --target linux-x86` oder `linux-arm`) braucht ihn nicht: Dort hat `cbelle.c` den Teil über die libc. |
 | `x86emu.c` | Kleiner x86-Emulator mit PE-Lader und nachgebildetem kernel32. Nur Prüfwerkzeug für Systeme ohne Windows. |
 | `test.c` | Testprogramm im Subset; muss mit gcc und mit cbelle dieselbe Ausgabe und denselben Exit-Code liefern. |
 | `check.sh` | Führt die gesamte Prüfung aus (gcc nötig). Endet mit `OK` oder bricht beim ersten Fehler ab. |
@@ -43,9 +48,10 @@ Exit-Codes: 0 = ok, 1 = Übersetzungsfehler, 2 = Aufruf- oder Dateifehler, 3 = k
 | `errors\*.c`, `errors\run.ps1` | Fehlerhafte Programme mit ihrer erwarteten Meldung; `check.cmd` prüft sie. |
 | `imports.c`, `imports.out` | Funktionen aus msvcrt.dll (`cdecl`, `...`), user32.dll und kernel32.dll; nur Windows. |
 | `includes.c`, `inc\` | `#include` neben der Datei, verschachtelt und über `-I inc\lib`; `check.cmd` prüft Ausgabe und Map. |
-| `dbg\` | Der Test im Debugger von Asmonite (`dbg\c.bat` baut ihn mit Delphi 7): `cbelledbg` für x86, `cbelledbg64` für ARM64 (übersetzt `demo.c` mit `--target windows-arm64` und debuggt es über `asmodbg64` auf dem Rechner `winarm`, per ssh). |
+| `dbg\` | Der Test im Debugger von Asmonite (`dbg\c.bat` baut ihn mit Delphi 7): `cbelledbg` für x86, `cbelledbg64` für ARM64 (übersetzt `demo.c` mit `--target windows-arm64` und debuggt es über `asmodbg64` auf dem Rechner `winarm`, per ssh), `cbelledbgx64` für x64 (mit `--target windows-x64`, über `asmodbgx64` auf diesem Rechner). |
 | `lib\console.c`, `lib\console_text.c` | Die Konsolenfunktionen auf Windows, mit den Namen von aBelle (`print`, `println`, `print_int`, `put_char`, `get_char`, `millis`, `file_read`, `args`, `exit` usw.). Ein Programm holt sie mit `#include "console.c"`; Asmonite gibt `-I cBelle\lib\windows -I cBelle\lib` mit. Ein PC hat keine Pins: `gpio_write` zeigt den Zustand als Zeile. |
-| `lib\windows\wifi.c`, `tcp.c` | Das Netz des PCs mit den Funktionen der Boards, damit die Netzbeispiele aus `examples\common` auch auf Windows laufen. `net.c` bleibt dasselbe: `wifi.c` nimmt seine Ethernet-Rahmen auseinander und lässt Windows tun, was sie wollen (ARP über die ARP-Tabelle von Windows, ohne zu warten; Ping über `IcmpSendEcho`, UDP über Sockets; ein Programm ohne Administratorrechte darf keine Rahmen senden). Die Adressen nimmt `dhcp_run` von Windows, `tcp.c` nimmt das TCP von Windows. `wifi_scan` fragt den WLAN-Adapter des PCs (`wlanapi.dll`), `wifi_pings` den Zähler der Pings, die Windows selbst beantwortet. Ein Server (`udp_listen`, `tcp_listen`) braucht auf dem PC sein Ja in der Firewall; Pings von anderen Geräten lässt die Firewall nur mit ihrer Regel „Datei- und Druckerfreigabe (Echoanforderung – ICMPv4 eingehend)“ herein. Dieselben Dateien gelten für ARM64 (`--target windows-arm64`): `wifi.c` sieht im Kopf der eigenen EXE, ob sie für ARM64 ist, und rechnet dann mit den Zeigern von Windows zu 8 Bytes (`wl_w64`). |
+| `lib\linux\console.c` | Dieselben Konsolenfunktionen auf Linux (`--target linux-x86`, `linux-x64`, `linux-arm`, `linux-arm64`), über die libc: `write`, `read`, `open`, `lseek`, `clock_gettime`; `args` liest `/proc/self/cmdline`, `exit` schreibt erst, was `printf` noch hält, `println` endet mit `\n`. Ein Programm holt sie mit `-I lib\linux -I lib`. |
+| `lib\windows\wifi.c`, `tcp.c` | Das Netz des PCs mit den Funktionen der Boards, damit die Netzbeispiele aus `examples\common` auch auf Windows laufen. `net.c` bleibt dasselbe: `wifi.c` nimmt seine Ethernet-Rahmen auseinander und lässt Windows tun, was sie wollen (ARP über die ARP-Tabelle von Windows, ohne zu warten; Ping über `IcmpSendEcho`, UDP über Sockets; ein Programm ohne Administratorrechte darf keine Rahmen senden). Die Adressen nimmt `dhcp_run` von Windows, `tcp.c` nimmt das TCP von Windows. `wifi_scan` fragt den WLAN-Adapter des PCs (`wlanapi.dll`), `wifi_pings` den Zähler der Pings, die Windows selbst beantwortet. Ein Server (`udp_listen`, `tcp_listen`) braucht auf dem PC sein Ja in der Firewall; Pings von anderen Geräten lässt die Firewall nur mit ihrer Regel „Datei- und Druckerfreigabe (Echoanforderung – ICMPv4 eingehend)“ herein. Dieselben Dateien gelten für x64 und ARM64 (`--target windows-x64`, `windows-arm64`): `wifi.c` sieht im Kopf der eigenen EXE, ob sie für x64 oder ARM64 ist, und rechnet dann mit den Zeigern von Windows zu 8 Bytes (`wl_w64`). |
 | `board_test.c`, `board_test.out` | Dasselbe Programm auf Windows und auf dem Pico (`--target pico -I lib\pico -I lib`): jede Zeile prüft einen Teil des Back-Ends; `check.cmd` vergleicht die Ausgabe von Windows und übersetzt es für den Pico und den Pico 2. |
 | `lib\pico\console.c` | Die Funktionen der Konsole des Pico an ihren Adressen (`#pragma at`), `gpio_output`, `gpio_write`; `console_text.c` teilen sich beide. |
 | `abelle2c.py` | Übersetzt ein Programm von aBelle nach C (`python abelle2c.py datei.abel datei.c -I <ordner>`): Die Rangfolge der Operatoren von aBelle wird die von C (mit Klammern), Locals bekommen ihre Deklaration, `for` rechnet sein Ende einmal. Mit ihm sind die Bibliotheken, Beispiele und Tests unten entstanden. Seit 2026-11-28 sind die C-Dateien die Quellen (ihre Kommentare ohne aBelle, von Hand überarbeitet); `--all` übersetzt sie darum nicht mehr neu. |
@@ -61,7 +67,8 @@ Exit-Codes: 0 = ok, 1 = Übersetzungsfehler, 2 = Aufruf- oder Dateifehler, 3 = k
 | `console_test.c`, `console_test.out` | Prüft die Konsolenfunktionen; `check.cmd` vergleicht die Ausgabe. |
 | `same_bytes.py` | Werkzeug für Änderungen am Compiler: `python same_bytes.py <cbelle.exe> <ordner>` übersetzt alle Programme (`cbelle.c`, die Testprogramme, `tests\`, die Beispiele in `..\examples`) für jedes ihrer Ziele mit Map in den Ordner, auch die, die für ein Ziel nicht übersetzen (dann zählt ihre Meldung); `python same_bytes.py --compare <a> <b>` nennt jede Datei, die abweicht. Vorher mit der alten, nachher mit der neuen `cbelle.exe`: Programme und Maps müssen Byte für Byte gleich sein. |
 | `plan_stufe_a.md` | Der Arbeitsauftrag für Stufe A (mehr C nur im Parser): die Schritte `*p`, mehrere Deklaratoren, `do`/`while`, `switch`, `?:`, Zeigerarithmetik, Komma im `for`, `sizeof` eines Ausdrucks. |
-| `run_examples.ps1` | Übersetzt die Beispiele in `..\examples` (für Windows aus `windows_intel\`: `hello.c`, `factorials.c`, ...) und die Tests; ein Windows-Beispiel läuft, seine Ausgabe muss die seiner Zeilen `// expect-output:` sein. `check.cmd` ruft es auf. |
+| `plan_x64.md` | Der Arbeitsplan für `--target windows-x64` (Schritte 0 bis 6, mit dem Ergebnis des Versuchs von Hand: Windows hält ein solches Programm unter 2 GB). |
+| `run_examples.ps1` | Übersetzt die Beispiele in `..\examples` (für Windows aus `windows_intel\`: `hello.c`, `factorials.c`, ...) und die Tests; ein Windows-Beispiel läuft, seine Ausgabe muss die seiner Zeilen `// expect-output:` sein; ebenso für x64 (direkt, auf einem Windows für x64) und ARM64 (in `a64_emu.py`). `check.cmd` ruft es auf. |
 
 ## Regeln für jede Änderung
 
@@ -69,7 +76,8 @@ Diese fünf Eigenschaften sind der Kern der Demonstration und dürfen nicht verl
 
 1. **Eine Datei.** Der Compiler bleibt in `cbelle.c`. Ziel: unter 3000 Zeilen.
 2. **Gültiges C.** `gcc -std=c99 -pedantic -Wall -Wextra -Werror -funsigned-char -fwrapv` übersetzt die Datei ohne
-   Warnung. Kein Präprozessor, keine Erweiterungen.
+   Warnung, auch ihren Teil für Linux (`-m32 -D__CBELLE__`). Vom Präprozessor nur die Schalter, die cbelle kennt
+   (`#ifdef` für das System: kernel32.dll oder die libc), keine Erweiterungen.
 3. **Echte Teilmenge.** Jedes Programm, das cbelle annimmt, ist gültiges C mit derselben Bedeutung (bei 32-Bit-`int`
    und vorzeichenlosem `char`). cbelle darf strenger sein als C, aber nie etwas anders deuten.
 4. **Fixpunkt.** cbelle übersetzt sich selbst, und das Ergebnis übersetzt sich Byte für Byte gleich.
@@ -109,11 +117,43 @@ Die verbindliche Beschreibung steht im Kopfkommentar von `cbelle.c`. Kurzfassung
   liegen Programm, Stack und Heap darunter. Die Argumente einer DLL-Funktion kommen in x0 .. x7 (ab dem neunten auf
   den Stack), mit Vorzeichen auf 64 Bit erweitert. Ein Wert auf dem Stack belegt 16 Bytes (sp bleibt ein Vielfaches
   von 16). Die Map nennt die Plätze relativ zum Anfang der EXE, weil Windows sie an eine beliebige Stelle legt.
+- **Windows x64:** `--target windows-x64` (oder `#pragma target windows-x64`) schreibt eine EXE für x64 (PE32+), mit
+  demselben Modell wie ARM64: `int` und Zeiger bleiben 32 Bit, Programm, Stack und Heap liegen unter 2 GB. Der Code
+  ist der von x86, wo seine Bytes auf x64 dasselbe bedeuten; ein Wert auf dem Stack belegt 8 Bytes, globale
+  Variablen, Strings und die Import-Tabelle werden relativ zu `rip` angesprochen. Die Argumente einer DLL-Funktion
+  kommen nach der Konvention von Windows x64 in rcx, rdx, r8, r9 (ab dem fünften auf den Stack, darunter 32 Bytes
+  Schattenraum, rsp beim Aufruf ein Vielfaches von 16), mit Vorzeichen auf 64 Bit erweitert. Die Map nennt die
+  Plätze relativ zum Anfang der EXE.
+- **Linux:** `--target linux-x86`, `linux-x64`, `linux-arm` und `linux-arm64` (oder `#pragma target ...`) schreiben ein
+  ELF-Programm, das der dynamische Lader von Linux gegen die libc linkt. Eine Funktion ohne Rumpf kommt aus `libc.so.6`
+  (`int printf(char *format, ...);` ohne `#pragma import`; eine andere Bibliothek mit `#pragma import libm.so.6`; eine
+  `.dll` ist auf Linux ein Fehler); jede ist `cdecl`. Am Ende ruft der Start `exit` der libc auf, sodass gepufferte
+  Ausgabe von `printf` auch in eine Datei oder Pipe geschrieben wird. `linux-x86` nimmt den Code von x86 (32 Bit; auf
+  einem 64-Bit-Linux braucht es die 32-Bit-libc, bei Debian und Ubuntu `libc6:i386`), `linux-arm` den Thumb-Code der
+  Picos (armhf, auf jedem Raspberry Pi ab dem Pi Zero; der Einsprung wechselt von ARM nach Thumb). `linux-x64` nimmt den
+  Code von `windows-x64` in einem ELF mit 64 Bit, `linux-arm64` den von `windows-arm64`; `int` und Zeiger bleiben 32 Bit
+  wie dort. Das Programm liegt fest ab 0x400000, der Start ruft `mallopt(M_MMAP_MAX, 0)`, sodass `malloc` jeden Block
+  aus dem Heap hinter dem Programm nimmt (unter 2 GB, rund 1 GB Platz); der Stack und die libc liegen über 4 GB, cBelle
+  nimmt aber nie die Adresse eines Locals. Die Aufrufe der libc folgen auf x64 der System-V-ABI (rdi, rsi, rdx, rcx, r8,
+  r9, `al` = 0), auf ARM64 dem AAPCS64 (x0 .. x7, wie auf Windows). Eine Funktion, die einen Zeiger in die Daten der
+  libc oder auf den Stack liefert (`getenv`, `strerror`), geht dort nicht. Die Konsolenfunktionen holt ein Programm mit
+  `#include "console.c"` und `-I lib\linux -I lib`. Die Netzbeispiele laufen auf Linux noch nicht (es fehlen `wifi.c`
+  und `tcp.c` für Linux), Asmonite debuggt die Programme noch nicht. cbelle selbst läuft auch auf Linux: `cbelle
+  cbelle.c cbelle_linux --target linux-x86` (`linux-x64`, `linux-arm`, `linux-arm64`) ergibt ein cbelle, das sich dort
+  Byte für Byte gleich übersetzt (`cbelle.c` hat einen Teil über kernel32.dll und einen über die libc, gewählt mit
+  `#ifdef`). Auf ARM ist jeder Sprung in einer Funktion ein `bl` (±4 MB; ein `b` von Thumb-1 reicht nur ±2 KB).
 - **Boards:** `#pragma target pico` (oder `pico2`, `esp32`, `esp32s3`, `esp32c3`, `esp32s31`, `windows-x86`,
-  `windows-arm64`; ebenso `--target`) nennt das System. Ein Board hat keine DLLs: `#pragma at <adresse>` über der
-  Deklaration einer Funktion ohne Rumpf legt sie an diese Adresse (die Funktionen der Konsole des Pico:
-  `#pragma at 0x20039E20` / `void put_char(int c);`). Die Adressen jedes Boards stehen in
-  `lib\<board>\console.c`; ein Programm holt sie mit `#include "console.c"`.
+  `windows-x64`, `windows-arm64`, `linux-x86`, `linux-x64`, `linux-arm`, `linux-arm64`; ebenso `--target`) nennt das
+  System. Ein Board hat keine DLLs: `#pragma at <adresse>` über der Deklaration einer Funktion ohne Rumpf legt sie an
+  diese Adresse (die Funktionen der Konsole des Pico: `#pragma at 0x20039E20` / `void put_char(int c);`). Die Adressen
+  jedes Boards stehen in `lib\<board>\console.c`; ein Programm holt sie mit `#include "console.c"`.
+- **Schalter:** `#define NAME` (ohne Wert; eine Konstante ist ein `enum`), `#ifdef NAME`, `#ifndef NAME`, `#else`,
+  `#endif`, auch verschachtelt. Eine Gruppe, die die Bedingung auslässt, wird nicht gelesen (auch ein `#include`
+  oder `#pragma` darin nicht); ihre Zeilen zählen weiter. Ein `#ifdef` hat sein `#endif` in derselben Datei. cbelle
+  definiert für das Ziel `__CBELLE__`, die Namen von gcc und clang für das System (`_WIN32`, `_WIN64`, `__linux__`,
+  `__i386__`, `__x86_64__`, `__aarch64__`, `__arm__` für Linux auf ARM und die Picos, `__xtensa__`, `__riscv`) und
+  `CBELLE_` mit dem Ziel in Großbuchstaben (`CBELLE_WINDOWS_X86`, `CBELLE_LINUX_ARM`, `CBELLE_PICO2`,
+  `CBELLE_ESP32S3`). Ein `#pragma target` steht darum über dem ersten `#ifdef`.
 - **Anweisungen:** Block, `if`/`else`, `while`, `do ... while`, `for` (Anfang und Schritt auch als Liste mit
   Kommas: `for (i = 0, j = n; i < j; i++, j--)`), `switch` mit `case` und `default`, `break`,
   `continue`, `return`, lokale Deklaration mit oder ohne Anfangswert, Zuweisung (`=`, `+=` usw., `++`, `--`) an
@@ -130,7 +170,8 @@ Die verbindliche Beschreibung steht im Kopfkommentar von `cbelle.c`. Kurzfassung
 - **`sizeof x`:** die Größe einer Variablen und ihrer Kette wie in C: ein ganzes Array (`char text[80]`: 80,
   `int a[10]`: 40, auch ein Array in einer `struct`), ein Element (`sizeof p[0]`, `sizeof *p`), ein Feld
   (`sizeof p->name`), eine `struct` über ihren Zeiger. Der Ausdruck wird nicht gerechnet und erzeugt keinen Code.
-- **Nicht enthalten:** Präprozessor (außer `#include` und `#pragma import`, `target`, `at`), `typedef`,
+- **Nicht enthalten:** Präprozessor (außer `#include`, den Schaltern und `#pragma import`, `target`, `at`; kein
+  `#define` mit Wert, kein Makro, kein `#if`), `typedef`,
   `goto`, Komma-Operator (außer im `for`), `sizeof` einer Rechnung (`sizeof(a + 1)`), Gleitkomma, `&` einer
   Variablen, lokale Arrays und `struct`-Variablen, eine `struct` als Wert (kopieren, übergeben, zurückgeben), ein
   Feld aus einem `char`, initialisierte Arrays, Zuweisung als Ausdruck.
@@ -152,7 +193,7 @@ Die Abschnitte in der Reihenfolge der Datei (jeder beginnt mit `// ---------- na
 
 | Abschnitt | Inhalt |
 |---|---|
-| Windows | Prototypen der kernel32-Funktionen, Konstanten |
+| the system | Konsole, Dateien, Speicher, Kommandozeile, Ende (`sys_…`): über kernel32.dll, mit `#ifdef` für cbelle auf Linux über die libc (`open`, `read`, `mmap`, `/proc/self/cmdline`) |
 | text | Hilfen für Texte und Zahlen |
 | output | Konsole, `fail`, `file_error`, Speicher der Tabellen (`grow_bytes`, `ensure_room…`) |
 | tokens | Token (`toks`), Meldungen (`msg_…`, `err_…`) |
@@ -166,7 +207,7 @@ Die Abschnitte in der Reihenfolge der Datei (jeder beginnt mit `// ---------- na
 | expressions | Zweiter Durchlauf: Ausdrücke, Wert in `eax` (Thumb-1 r0, Xtensa a2, RISC-V a0, A64 x0), Rückgabe ist der Typ |
 | statements | Deklaration, Zuweisung, `if`, `while`, `do`, `for`, `switch`, `return` |
 | functions | Funktion mit Rahmen, zweiter Durchlauf |
-| the file | Layout (PE, PE32+, das Abbild eines Boards), Fixups eintragen, Map der Globalen, Dateien schreiben |
+| the file | Layout (PE, PE32+, ELF mit 32 und 64 Bit, das Abbild eines Boards), Fixups eintragen, Map der Globalen, Dateien schreiben |
 | main | Ablauf |
 
 Entwurfsentscheidungen, die man kennen muss:
@@ -182,7 +223,10 @@ Entwurfsentscheidungen, die man kennen muss:
 - **Stackmaschine.** Jeder Ausdruck lässt seinen Wert in `eax`; ein wartender linker Operand liegt auf dem Stack.
   Kein Optimierer.
 - **Aufrufkonvention.** Argumente werden von links nach rechts gepusht. Eigene Funktionen: Aufrufer räumt ab.
-  DLL-Funktionen: Argumente werden vor dem Aufruf auf dem Stack umgedreht, dann `call [slot]`.
+  DLL-Funktionen: Argumente werden vor dem Aufruf auf dem Stack umgedreht, dann `call [slot]`. Auf den anderen
+  Zielen holt eine eigene Routine sie vom Stack in die Register, die das System verlangt: `x64_call` (Windows x64),
+  `sysv_call` (Linux auf x64), `a64_call` (ARM64, Windows und Linux), `thumb_libc_call` (Linux auf ARM), `elf_call`
+  (Linux auf x86: `esp` ein Vielfaches von 16).
 - **Funktionsrahmen.** `push ebp; mov ebp, esp; sub esp, imm32`. Der Wert wird am Funktionsende mit `patch_word`
   eingetragen. (aBelle verschiebt stattdessen den Rumpf.)
 - **Arrays zerfallen zu Zeigern.** Ein Arrayname ergibt die Adresse des ersten Elements mit Typ `int *` oder
@@ -197,7 +241,11 @@ Entwurfsentscheidungen, die man kennen muss:
   `for`.
 - **Deklaration vor Verwendung.** `sym_name[s]` ist das Token der ersten Deklaration; `lookup_declared` meldet einen Fehler,
   wenn es hinter der Verwendung liegt.
-- **Importe.** Alle Funktionen ohne Rumpf plus `ExitProcess`, alle aus kernel32.dll.
+- **Importe.** Alle Funktionen ohne Rumpf, aus kernel32.dll oder der DLL (auf Linux: der Bibliothek) der Zeile
+  `#pragma import` darüber, dazu die Funktion, die der Start am Ende aufruft (`ExitProcess`, auf Linux `exit` der
+  libc) und auf Linux mit 64 Bit `mallopt` (der Start hält damit `malloc` unter 2 GB). Ein ELF hat für jeden Import
+  einen Platz, den der dynamische Lader füllt (`GLOB_DAT`); der Code ruft über den Platz auf wie auf Windows, ohne
+  Relokationen im Code.
 - **`.data`.** 4 Nullbytes, Globale, Zeichenketten; dahinter nur im Speicher (Null): `int`-Arrays, `char`-Arrays.
 
 ## Was geprüft ist
@@ -208,9 +256,15 @@ Alles Folgende leistet `./check.sh` auf einem System mit gcc:
 2. Stufe A übersetzt `cbelle.c` zu einer EXE (Stufe B).
 3. Die EXE übersetzt im Emulator `cbelle.c` erneut (Stufe C), deren Ergebnis noch einmal (Stufe D). B, C und D sind
    Byte für Byte gleich, die Map ebenso.
-4. `test.c` liefert mit gcc und mit cbelle dieselbe Ausgabe (154 Zeilen, seit `sizeof` eines Ausdrucks) und
+4. `test.c` liefert mit gcc und mit cbelle dieselbe Ausgabe (155 Zeilen, seit `#ifdef`) und
    denselben Exit-Code (42).
 5. Die abgelegte `cbelle.exe` stimmt mit dem Ergebnis überein.
+6. bis 9.: `test.c` für ARM64 im Emulator, x64 (gleiche Bytes von Stufe A und im Emulator), die Programme für
+   linux-x86, linux-x64, linux-arm und linux-arm64 laufen (x86 und x64 direkt, ARM in `qemu-arm`, ARM64 in
+   `qemu-aarch64`).
+10. cbelle für Linux (x86 und x64 direkt, ARM in `qemu-arm`, ARM64 in `qemu-aarch64`) übersetzt sich selbst Byte
+    für Byte gleich, `cbelle.c` für Windows zur EXE und Map von Stufe B und `console_test.c` mit `-I`-Ordnern ohne
+    `/` am Ende wie Stufe A.
 
 Zusätzlich von Hand geprüft: gleiche EXE bei Stufe A mit gcc `-O2` und mit clang; gleiche EXE bei Quelltext mit
 CRLF-Zeilenenden; 28 fehlerhafte Programme ergeben je eine Meldung `datei(zeile): text` mit Exit-Code 1.
@@ -413,12 +467,30 @@ und mit dem Maßstab: den Compiler kürzer oder klarer machen oder fast nichts k
 - **Windows on ARM64 (2026-12-02, erledigt):** das fünfte Back-End (A64, `--target windows-arm64`, PE32+); `int`
   und Zeiger bleiben 32 Bit. `a64_emu.py` lässt die Programme ohne ARM-Rechner laufen; Asmonite startet und
   debuggt sie auf einem Rechner mit Windows on ARM (über `asmodbg64`).
+- **Windows x64 (2026-12-04, erledigt):** `--target windows-x64` nach `plan_x64.md`, kein eigenes Back-End: der
+  Code von x86 mit den Änderungen für 64 Bit (8 Bytes je Wert auf dem Stack, `rip`-relative Adressen, `rbp`/`rsp`
+  mit REX.W, die Aufrufkonvention von Windows x64 für DLL-Funktionen); `int` und Zeiger bleiben 32 Bit. Die
+  Programme laufen direkt auf einem PC mit Windows x64; `check.cmd` lässt die Testprogramme, die Beispiele und die
+  Tests der Bibliotheken für x64 laufen, das x64-`cbelle.exe` übersetzt sich selbst. Asmonite übersetzt mit *Project
+  > Target > Windows (x64)* und debuggt sie über `asmodbgx64`.
+- **Linux (2026-12-04, erledigt):** `--target linux-x86` und `linux-arm`, ELF-Programme, dynamisch gegen die libc
+  gelinkt (Vorbild war der ELF-Writer von `cc\`, neu geschrieben, ohne Relokationen im Code: `call [platz]` wie auf
+  Windows, eine Relokation `GLOB_DAT` je Platz). `lib\linux\console.c` gibt die Konsolenfunktionen über die libc.
+  `check.sh` lässt die Testprogramme, die Tests der Bibliotheken und Beispiele unter Linux laufen (x86 direkt, ARM in
+  `qemu-arm`), `check.cmd` übersetzt sie. Auch im QEMU-Gast (Raspberry Pi OS, ARMv6) geprüft. cbelle läuft selbst
+  auf Linux (seit den Schaltern: `cbelle.c` hat einen Teil über kernel32.dll und einen über die libc) und übersetzt
+  sich dort Byte für Byte gleich, auf x86 in 0,3 s, auf ARM in `qemu-arm` in 2 s; auf ARM ist darum jeder Sprung
+  in einer Funktion ein `bl` (±4 MB; ein `b` von Thumb-1 reicht nur ±2 KB, Funktionen von `cbelle.c` sind länger).
+  `linux-x64` und `linux-arm64` nach dem Versuch in `plan_x64.md` (32-Bit-Zeiger tragen): die Programme laufen direkt
+  in WSL bzw. in `qemu-aarch64`, cbelle übersetzt sich dort selbst (x64 in 0,13 s, ARM64 in 0,5 s). Auf ARM64 fragt
+  cbelle `mmap` nach einer Stelle unter 2 GB (es gibt kein `MAP_32BIT`). Nicht auf einem echten ARM64-Linux geprüft.
+  Offen: Debuggen in Asmonite, die Netzbeispiele.
 - **`check.sh` (Linux)** prüft die Fehlerfälle in `errors\` und `imports.c` nicht; beides läuft nur auf Windows.
 - **clang:** `-pedantic` meldet `-Wstrict-prototypes` für `int f()` ohne `void` (gcc nicht).
 - **Erzeugter Code:** `/` und `%` durch andere Zahlen als Zweierpotenzen als Multiplikation mit einer „magischen
   Zahl“ (braucht 64-Bit-Rechnung beim Übersetzen); einfache Variablen direkt nach `ecx` statt über den Stapel.
-- **Weitere Ziele** (etwa Windows x64) über die Naht zum Back-End (Abschnitte „operations“ und „the file“), nach
-  dem Vorbild von `abelle64.abel`. Reine Parser-Erweiterungen fallen einmal an, neue Befehle je Ziel.
+- **Weitere Ziele** über die Naht zum Back-End (Abschnitte „operations“ und „the file“).
+  Reine Parser-Erweiterungen fallen einmal an, neue Befehle je Ziel.
 - **Sprachmittel** nach `plan_stufe_a.md`: Stufe A (nur der Parser) ist bis A8 erledigt (`*p`, mehrere
   Deklaratoren, `do ... while`, `switch`, `?:`, Zeigerarithmetik, das Komma im `for`, `sizeof` eines Ausdrucks).
   Offen: `goto` (A9) und `int` mit `unsigned` ohne Cast (A10), beide nur nach Entscheidung; `n + p` bleibt ein Fehler
@@ -437,7 +509,8 @@ und mit dem Maßstab: den Compiler kürzer oder klarer machen oder fast nichts k
 - Eine Funktion mit Wert, die ohne `return` endet, wird nicht gemeldet (aBelle meldet das).
 - Eine Deklaration als Rumpf von `if`/`while` ohne Block (`if (x) int y = 1;`) wird angenommen; in C ist das
   ungültig. (Bei `do` ist es ein Fehler.)
-- Eine deklarierte Funktion ohne Rumpf, die es in kernel32.dll nicht gibt, fällt erst beim Laden der EXE auf.
+- Eine deklarierte Funktion ohne Rumpf, die es in kernel32.dll (auf Linux: in der libc) nicht gibt, fällt erst beim
+  Laden des Programms auf.
 - Auch unbenutzte Deklarationen ohne Rumpf werden importiert.
 - Feste Grenzen bleiben bei: Kommandozeile (16 Argumente, 4096 Zeichen), Dateinamen (1024), Meldungstext (1024).
 - Konstantenausdrücke rechnen ohne Überlaufprüfung; `INT_MIN / -1` führt beim Übersetzen zu einem Divisionsfehler.
@@ -457,6 +530,14 @@ gcc -o cbelle_a cbelle.o boot.o
 
 `-funsigned-char` ist nötig, weil das Subset `char` als vorzeichenlos festlegt; `-fwrapv`, weil es mit 32-Bit-Umlauf
 rechnet. Auf Windows ist danach kein fremder Compiler mehr nötig: `cbelle.exe cbelle.c neu.exe`.
+
+Auf Linux danach cbelle für Linux, ohne `boot.c` (der Teil von `cbelle.c` über die libc):
+
+```
+./cbelle_a cbelle.c cbelle_linux --target linux-x64       # oder linux-x86, linux-arm, linux-arm64
+./cbelle_linux cbelle.c cbelle_linux2 --target linux-x64
+cmp cbelle_linux cbelle_linux2
+```
 
 Prüfung ohne Windows:
 

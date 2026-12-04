@@ -6,6 +6,47 @@ Versionsnummern: MAJOR.MINOR.PATCH. Solange MAJOR 0 ist, darf ein MINOR-Schritt 
 vorhandene Quelltexte bedeuten; solche Änderungen stehen unter „Geändert“ und sind mit
 **(Quelltexte)** markiert.
 
+## Unveröffentlicht
+
+### Neu
+- **cBelle für Windows x64**: `--target windows-x64` (oder `#pragma target windows-x64`, oder **Project > Target >
+  Windows (x64)** für eine C-Datei) schreibt eine EXE für x64 (PE32+). Wie bei ARM64 bleiben `int` und Zeiger
+  32 Bit: Die EXE sagt Windows nicht, dass sie Adressen über 2 GB verträgt, darum liegen Programm, Stack und Heap
+  darunter. Der Code ist der von x86, wo seine Bytes auf x64 dasselbe bedeuten; eine Funktion einer DLL wird so
+  aufgerufen, wie Windows x64 es verlangt (rcx, rdx, r8, r9, 32 Bytes Schattenraum, rsp ein Vielfaches von 16). Die
+  Programme laufen direkt auf einem PC mit Windows x64; starten (F9) und debuggen im x64-Debugger (`asmodbgx64`):
+  Breakpoints, Schritte je C-Zeile, die Variablen unter der Maus und im Fenster Watch. cbelle übersetzt sich auch
+  für x64 (das x64-`cbelle.exe` schreibt dieselben Programme). Die Netzbeispiele aus `examples\common` laufen auch
+  auf x64: `lib\windows\wifi.c` nimmt dort die Felder von Windows mit Zeigern zu 8 Bytes, wie bei ARM64.
+  `check.cmd` lässt die Testprogramme, die Beispiele mit Zeilen `expect-output` und die Tests der Bibliotheken für
+  x64 laufen; neuer Debugger-Test `cBelle\dbg\cbelledbgx64`.
+- **cBelle: `#define`, `#ifdef`, `#ifndef`, `#else`, `#endif`** (Schalter, auch verschachtelt): eine Quelle für
+  mehrere Ziele. Eine Gruppe, die die Bedingung auslässt, wird nicht gelesen, auch ein `#include` oder `#pragma`
+  darin nicht. cBelle definiert für das Ziel `__CBELLE__`, die Namen von gcc und clang für das System (`_WIN32`,
+  `_WIN64`, `__linux__`, `__i386__`, `__x86_64__`, `__aarch64__`, `__arm__`, `__xtensa__`, `__riscv`) und `CBELLE_`
+  mit dem Ziel in Großbuchstaben (`CBELLE_PICO2`, `CBELLE_ESP32S3`). `#define` hat keinen Wert (eine Konstante ist ein
+  `enum`); Makros und `#if` gibt es nicht.
+- **cBelle für Linux auf x64 und ARM64**: `--target linux-x64` und `linux-arm64` schreiben ein ELF mit 64 Bit und dem
+  Code von `windows-x64` bzw. `windows-arm64`; `int` und Zeiger bleiben 32 Bit. Das Programm liegt an fester Stelle
+  unter 2 GB, sein Start ruft `mallopt(M_MMAP_MAX, 0)`, damit `malloc` jeden Block dort hält; die Aufrufe der libc
+  folgen der System-V-ABI (ARM64: AAPCS64). Dort nicht möglich: eine Funktion, die einen Zeiger in die Daten der libc
+  oder auf den Stack liefert (`getenv`, `strerror`). cbelle für beide übersetzt sich selbst (x64 0,13 s in WSL, ARM64
+  0,5 s in `qemu-aarch64`); `check.sh` lässt die Testprogramme laufen (x64 direkt, ARM64 in `qemu-aarch64`; nicht auf
+  einem echten ARM64-Linux geprüft).
+- **cBelle läuft selbst auf Linux**: `cbelle cbelle.c cbelle_linux --target linux-x86` (oder `linux-arm`) ergibt einen
+  Compiler für Linux, der sich dort Byte für Byte gleich übersetzt und dieselben Programme schreibt wie auf Windows
+  (`cbelle.c` hat einen Teil über kernel32.dll und einen über die libc). `check.sh` prüft das (x86 direkt, ARM in
+  `qemu-arm`).
+
+### Geändert
+- **Project > Target > Windows (x64)** übersetzt eine C-Datei mit cBelle für x64 (vorher: für x86). aBelle-Programme
+  behalten `abelle64`.
+
+### Behoben
+- **`asmodbgx64`: Ein x64-Programm, das Windows unter 2 GB verschiebt** (dynamische Basis ohne „large address
+  aware“), lief an seinem ersten Halt vorbei: Die Startadresse im Debug-Ereignis ist nicht die, an der es läuft. Der
+  Server nimmt den Einsprung jetzt aus dem PE-Kopf im Prozess.
+
 ## 0.19.2 – 2026-12-04
 
 ### Neu
