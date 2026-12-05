@@ -6,7 +6,7 @@ Versionsnummern: MAJOR.MINOR.PATCH. Solange MAJOR 0 ist, darf ein MINOR-Schritt 
 vorhandene Quelltexte bedeuten; solche Änderungen stehen unter „Geändert“ und sind mit
 **(Quelltexte)** markiert.
 
-## 0.22.0
+## 0.22.0 – 2026-12-06
 
 ### Neu
 - **cBelle hat ein eigenes Repository:** [github.com/NilsBe/cbelle](https://github.com/NilsBe/cbelle) (MIT-Lizenz) mit

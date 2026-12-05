@@ -5,7 +5,7 @@ What changed from version to version. German: [docs/de/aenderungen.md](docs/de/a
 Version numbers: MAJOR.MINOR.PATCH. While MAJOR is 0, a MINOR step may change what
 existing sources mean; such changes are listed under "Changed" and marked **(sources)**.
 
-## 0.22.0
+## 0.22.0 – 2026-12-06
 
 ### New
 - **cBelle has a repository of its own:** [github.com/NilsBe/cbelle](https://github.com/NilsBe/cbelle) (MIT license)
