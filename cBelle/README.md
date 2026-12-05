@@ -15,14 +15,14 @@ für Windows x86) und folgt demselben Prinzip:
 
   | Ziel (`--target`) | Ausgabe | Befehlssatz |
   |---|---|---|
-  | `windows-x86` (Vorgabe) | Konsolen-EXE (PE, 32 Bit) | x86 |
-  | `windows-x64` | Konsolen-EXE für Windows x64 (PE32+) | x64 |
-  | `windows-arm` | Konsolen-EXE für Windows on ARM mit 32 Bit (PE32, ARMNT) | Thumb |
-  | `windows-arm64` | Konsolen-EXE für Windows on ARM (PE32+) | A64 |
-  | `linux-x86` | Konsolenprogramm für Linux (ELF, 32 Bit), gegen die libc gelinkt | x86 |
-  | `linux-x64` | Konsolenprogramm für Linux auf x64 (ELF, 64 Bit), gegen die libc gelinkt | x64 |
-  | `linux-arm64` | Konsolenprogramm für Linux auf ARM64 (ELF, 64 Bit), gegen die libc gelinkt | A64 |
-  | `linux-arm` | Konsolenprogramm für Linux auf ARM (ELF, armhf: Raspberry Pi), gegen die libc gelinkt | Thumb |
+  | `windows-x86` (Vorgabe) | EXE (PE, 32 Bit) für die Konsole oder, mit `#pragma subsystem windows`, mit Fenstern | x86 |
+  | `windows-x64` | EXE für Windows x64 (PE32+) | x64 |
+  | `windows-arm` | EXE für Windows on ARM mit 32 Bit (PE32, ARMNT) | Thumb |
+  | `windows-arm64` | EXE für Windows on ARM (PE32+) | A64 |
+  | `linux-x86` | Programm für Linux (ELF, 32 Bit), gegen die libc gelinkt | x86 |
+  | `linux-x64` | Programm für Linux auf x64 (ELF, 64 Bit), gegen die libc gelinkt | x64 |
+  | `linux-arm64` | Programm für Linux auf ARM64 (ELF, 64 Bit), gegen die libc gelinkt | A64 |
+  | `linux-arm` | Programm für Linux auf ARM (ELF, armhf: Raspberry Pi), gegen die libc gelinkt | Thumb |
   | `pico`, `pico2` | Abbild für den RAM ab 0x20000000, für die Konsole des Boards | Thumb-1 |
   | `esp32`, `esp32s3` | Code für den IRAM, Daten für den DRAM | Xtensa |
   | `esp32c3`, `esp32s31` | ein Stück ab 0x40380000 (C3) bzw. 0x2F000000 (S31) | RISC-V (RV32IM) |
@@ -65,6 +65,8 @@ Exit-Codes: 0 = ok, 1 = Übersetzungsfehler, 2 = Aufruf- oder Dateifehler, 3 = k
 | `pico_emu.py` | Ein Programm für den Pico ohne Board: im Thumb-Emulator von `abelle\tests\thumbemu.py`, die Funktionen der Konsole in Python. `check.cmd` lässt `board_test` darin laufen (wenn es Python gibt). |
 | `esp32_emu.py` | Dasselbe für den ESP32: im Xtensa-Emulator von `abelle\tests\xtemu.py`. |
 | `a64_emu.py` | Ein Programm für Windows on ARM64 ohne einen solchen Rechner: die EXE (PE32+) in einem Emulator der A64-Befehle, die cbelle schreibt; die Funktionen der DLLs (Konsole, Dateien im aktuellen Ordner, Heap, Kommandozeile, Zeit, `printf`, `sprintf`, `strlen`, `CharUpperA`) in Python. `check.cmd` lässt darin `test.c`, `imports.c`, `unsigned.c`, `struct_test.c`, `board_test.c`, `console_test.c` und die Windows-Beispiele mit `// expect-output:` laufen, `check.sh` `test.c` (gleiche Ausgabe wie gcc). |
+| `longlong_test.c`, `longlong_test.out` | `long long` und `unsigned long long`: jede Operation an ihren Grenzen, Felder, Arrays, Zeiger, Casts, Aufrufe, `printf("%lld")`. Die Ausgabe ist die von gcc; `check.cmd` prüft windows-x64 (direkt) und windows-arm64 (in `a64_emu.py`), `check.sh` linux-x64 und linux-arm64 (in qemu-aarch64). |
+| `plan_long_long.md` | Der Arbeitsplan für `long long` auf den 64-Bit-Zielen, mit dem Stand. |
 | `unsigned.c`, `unsigned.out` | `unsigned *`, `unsigned`-Arrays, ein Zeiger mit einer Adresse; `check.cmd` vergleicht die Ausgabe (clang gibt dieselbe). |
 | `console_test.c`, `console_test.out` | Prüft die Konsolenfunktionen; `check.cmd` vergleicht die Ausgabe. |
 | `same_bytes.py` | Werkzeug für Änderungen am Compiler: `python same_bytes.py <cbelle.exe> <ordner>` übersetzt alle Programme (`cbelle.c`, die Testprogramme, `tests\`, die Beispiele in `..\examples`) für jedes ihrer Ziele mit Map in den Ordner, auch die, die für ein Ziel nicht übersetzen (dann zählt ihre Meldung); `python same_bytes.py --compare <a> <b>` nennt jede Datei, die abweicht. Vorher mit der alten, nachher mit der neuen `cbelle.exe`: Programme und Maps müssen Byte für Byte gleich sein. |
@@ -98,7 +100,8 @@ Maschinencode als Hex-Text mit dem Befehl als Kommentar, Konstantenfamilien mit 
 
 Die verbindliche Beschreibung steht im Kopfkommentar von `cbelle.c`. Kurzfassung:
 
-- **Typen:** `int`, `unsigned`, `char *`, `int *`, `unsigned *`, `struct name *`; `void` für Funktionen ohne Wert.
+- **Typen:** `int`, `unsigned`, `char *`, `int *`, `unsigned *`, `struct name *`; `void` für Funktionen ohne Wert;
+  auf den 64-Bit-Zielen dazu `long long`, `unsigned long long` und ihre Zeiger (siehe `long long` unten).
 - **Oberste Ebene:** `enum { A = 1, B };`, `int x = 5;`, `char *p;`, `int a[10];`, `unsigned u[4];`,
   `char text[80];`, ein Zeiger mit einer Adresse (`unsigned *sio = (unsigned *)0xD0000000;`, die Register eines
   Boards), Funktionen. Hinter einem Typ stehen auch mehrere Deklaratoren, jeder mit seinem eigenen `*`:
@@ -111,6 +114,19 @@ Die verbindliche Beschreibung steht im Kopfkommentar von `cbelle.c`. Kurzfassung
   Parameter und Rückgabewert). Zugriff `g.value`, `nodes[i].name[j]`, `p->next->value`, `p[i].value`; links vom `=`
   ebenso. `&g`, `&nodes[i]`, `&p->value`, `&text[i]` liefern die Adresse; `sizeof(struct node)` ist eine Konstante.
   Die Register eines Boards lassen sich als `struct` beschreiben: `struct uart *u = (struct uart *)0x60000000;`.
+- **`long long`** (nur `windows-x64`, `windows-arm64`, `linux-x64`, `linux-arm64`): `long long`, `unsigned long long`
+  (auch `long long int`), `long long *`, `unsigned long long *`; als Local (zwei Slots), Globale (auch mit einem
+  Startwert von 64 Bit), Parameter, Rückgabewert, Feld einer `struct`, Array und hinter einem Zeiger, mit jedem
+  Operator, als Bedingung und als Argument einer Funktion der DLL oder der libc (ganz in seinem Register:
+  `printf("%lld")`). Ein Feld mit 8 Bytes liegt auf einem Vielfachen von 8 in seiner `struct`, und die `struct` wird
+  auf ein Vielfaches von 8 aufgerundet, wie Windows und Linux sie anordnen (`CONTEXT` & Co.). Eine Zahl, die nicht in
+  32 Bit passt, ist ein `long long` (hex ab `0x8000000000000000` ein `unsigned long long`); `LL` und `ULL` dahinter
+  machen sie dazu. Eine solche Zahl passt zu `long long` und `unsigned long long` wie eine kleine zu `int` und
+  `unsigned`. `(long long)i` erweitert mit Vorzeichen, `(unsigned long long)u` und ein Zeiger mit Nullen,
+  `(int)x` behält die untere Hälfte. Auf den 32-Bit-Zielen und den Boards ist `long long` ein Fehler (dort bräuchte
+  ein Wert zwei Register). Der Debugger von Asmonite zeigt die Werte ganz. Auf x64 bekommen die Operationen das
+  Präfix `REX.W`, auf ARM64 das Bit `sf` (die `x`-Register); eine Bedingung wird erst 1 oder 0 (`test rax, rax` /
+  `cmp x0, #0`). `longlong_test.c` prüft jede Operation gegen gcc; der Plan dazu steht in `plan_long_long.md`.
 - **Funktionen:** müssen über ihrer Verwendung deklariert sein. Eine deklarierte Funktion ohne Rumpf in der Datei
   wird aus einer DLL importiert: aus kernel32.dll (stdcall), oder aus der DLL der letzten Zeile
   `#pragma import <datei> [cdecl]` darüber. `cdecl` (msvcrt.dll): Der Aufrufer räumt die Argumente ab; nur dort
@@ -163,7 +179,10 @@ Die verbindliche Beschreibung steht im Kopfkommentar von `cbelle.c`. Kurzfassung
   r9, `al` = 0), auf ARM64 dem AAPCS64 (x0 .. x7, wie auf Windows). Eine Funktion, die einen Zeiger in die Daten der
   libc oder auf den Stack liefert (`getenv`, `strerror`), geht dort nicht. Die Konsolenfunktionen holt ein Programm mit
   `#include "console.c"` und `-I lib\linux -I lib`. Die Netzbeispiele laufen auf Linux noch nicht (es fehlen `wifi.c`
-  und `tcp.c` für Linux), Asmonite debuggt die Programme noch nicht. cbelle selbst läuft auch auf Linux: `cbelle
+  und `tcp.c` für Linux). Asmonite startet (F9) und debuggt die Programme in WSL unter `qemu-x86_64`, `qemu-i386`,
+  `qemu-aarch64` bzw. `qemu-arm` (`#pragma target linux-...` oder *Project > Target > Linux ... (in WSL)*); der
+  Debugger spricht mit dem GDB-Stub von qemu, die Ausgabe kommt Zeile für Zeile während des Laufs (Plan und Stand:
+  `plan_linux_debug.md`). cbelle selbst läuft auch auf Linux: `cbelle
   cbelle.c cbelle_linux --target linux-x86` (`linux-x64`, `linux-arm`, `linux-arm64`) ergibt ein cbelle, das sich dort
   Byte für Byte gleich übersetzt (`cbelle.c` hat einen Teil über kernel32.dll und einen über die libc, gewählt mit
   `#ifdef`). Auf ARM ist jeder Sprung in einer Funktion ein `bl` (±4 MB; ein `b` von Thumb-1 reicht nur ±2 KB).
@@ -173,9 +192,26 @@ Die verbindliche Beschreibung steht im Kopfkommentar von `cbelle.c`. Kurzfassung
   ohne Rumpf legt sie an diese Adresse (die Funktionen der Konsole des Pico: `#pragma at 0x20039E20` / `void
   put_char(int c);`). Die Adressen jedes Boards stehen in `lib\<board>\console.c`; ein Programm holt sie mit `#include
   "console.c"`.
-- **Schalter:** `#define NAME` (ohne Wert; eine Konstante ist ein `enum`), `#ifdef NAME`, `#ifndef NAME`, `#else`,
-  `#endif`, auch verschachtelt. Eine Gruppe, die die Bedingung auslässt, wird nicht gelesen (auch ein `#include`
-  oder `#pragma` darin nicht); ihre Zeilen zählen weiter. Ein `#ifdef` hat sein `#endif` in derselben Datei. cbelle
+- **`#define` mit Wert:** `#define PORT 23457`, `#define NAME "asmodbg"`, `#define MASK (A | B)`: Ab dort steht der
+  Name für die Token seines Werts, wie in C (auch ohne Klammern: `#define N 1 + 2` macht `N * 3` zu 7). Ein Wert darf
+  wieder einen Namen mit Wert enthalten; Strings hintereinander werden einer. Der Wert reicht bis zum Zeilenende
+  oder zu `//`; ein `/* */` in der Zeile wird übersprungen. Keine Makros mit Parametern, kein `#undef`; dasselbe
+  `#define` zweimal ist erlaubt, ein anderer Wert für denselben Namen ein Fehler. Kostet ein Programm nichts: Der
+  Lexer setzt die Token ein, der erzeugte Code ist derselbe wie mit der Zahl oder dem String an ihrer Stelle.
+- **`const` und `static`:** `const` wird überlesen (`const char *p`, `char *const p`, `(const char *)x`); in C
+  verbietet es nur das Schreiben, cbelle prüft das nicht. `static` vor einer globalen Variablen oder Funktion wird
+  überlesen (ein cBelle-Programm ist für C eine einzige Datei); in einer Funktion ist es ein Fehler, denn dort hieße
+  es „behält seinen Wert“ (dafür eine globale Variable über der Funktion).
+- **`typedef`** (oberste Ebene): `typedef unsigned DWORD, *LPDWORD;`, `typedef unsigned char BYTE;`,
+  `typedef char *LPSTR;`, `typedef struct node NODE;`, `typedef struct node { ... } NODE;` und ohne Namen der
+  `struct`: `typedef struct { int x, y; } POINT;` (die `struct` heißt dann `POINT`, in der Map wie im Debugger). Der
+  Name steht überall, wo ein Typ stehen darf: Deklaration, Parameter, Rückgabetyp, Cast `(DWORD)x`, `sizeof(POINT)`
+  (die ganze `struct`). Ein `typedef` auf einen anderen ist erlaubt (`typedef DWORD WORD32;`), dasselbe zweimal auch.
+  Nicht da: `typedef` eines Arrays oder einer Funktion und Zeiger auf Zeiger (`LPSTR *p`). Der Debugger zeigt den
+  echten Typ (`unsigned` statt `DWORD`). `unsigned char` ist dasselbe wie `char` (in cbelle ohne Vorzeichen).
+- **Schalter:** `#define NAME` (ohne Wert), `#ifdef NAME`, `#ifndef NAME`, `#else`, `#endif`, auch verschachtelt.
+  Eine Gruppe, die die Bedingung auslässt, wird nicht gelesen (auch ein `#include` oder `#pragma` darin nicht); ihre
+  Zeilen zählen weiter. Ein `#ifdef` hat sein `#endif` in derselben Datei. cbelle
   definiert für das Ziel `__CBELLE__`, die Namen von gcc und clang für das System (`_WIN32`, `_WIN64`, `__linux__`,
   `__i386__`, `__x86_64__`, `__aarch64__`, `__arm__` für Linux auf ARM und die Picos, `__xtensa__`, `__riscv`) und
   `CBELLE_` mit dem Ziel in Großbuchstaben (`CBELLE_WINDOWS_X86`, `CBELLE_LINUX_ARM`, `CBELLE_PICO2`,
@@ -196,21 +232,26 @@ Die verbindliche Beschreibung steht im Kopfkommentar von `cbelle.c`. Kurzfassung
 - **`sizeof x`:** die Größe einer Variablen und ihrer Kette wie in C: ein ganzes Array (`char text[80]`: 80,
   `int a[10]`: 40, auch ein Array in einer `struct`), ein Element (`sizeof p[0]`, `sizeof *p`), ein Feld
   (`sizeof p->name`), eine `struct` über ihren Zeiger. Der Ausdruck wird nicht gerechnet und erzeugt keinen Code.
-- **Nicht enthalten:** Präprozessor (außer `#include`, den Schaltern und `#pragma import`, `target`, `at`,
-  `subsystem`; kein
-  `#define` mit Wert, kein Makro, kein `#if`), `typedef`,
-  `goto`, Komma-Operator (außer im `for`), `sizeof` einer Rechnung (`sizeof(a + 1)`), Gleitkomma, `&` einer
+- **Nicht enthalten:** Präprozessor (außer `#include`, `#define`, den Schaltern und `#pragma import`, `target`, `at`,
+  `subsystem`; kein Makro mit Parametern, kein `#undef`, kein `#if` und `#elif`), `typedef` eines Arrays oder einer
+  Funktion, `static` in einer Funktion, `goto`, Komma-Operator (außer im `for`), `sizeof` einer Rechnung (`sizeof(a + 1)`), Gleitkomma, `&` einer
   Variablen, lokale Arrays und `struct`-Variablen, eine `struct` als Wert (kopieren, übergeben, zurückgeben), ein
   Feld aus einem `char`, initialisierte Arrays, Zuweisung als Ausdruck.
 - **Strenger als C:**
-  - `int` und `unsigned` mischen sich nur mit Cast.
+  - `int` und `unsigned` mischen sich nur mit Cast, ebenso `long long` mit `int`, `unsigned` oder `unsigned long
+    long`. `long` allein ist ein Fehler (es hat auf Windows 32, auf Linux 64 Bit): `int` oder `long long`.
   - Ein Local darf keinen Namen der obersten Ebene und keinen eines noch lebenden Locals tragen.
   - Zeigerarithmetik nur mit dem Zeiger vorn und einem `int`: `p + n`, `p - n`, `p += n`, `p++`, `p - q` (gleicher
     Typ); `n + p` und `p + u` mit einem `unsigned u` sind Fehler.
-  - `?:` will auf beiden Seiten einen Typ (eine Zahl passt zu `int` und `unsigned`, `0` zu einem Zeiger).
+  - `?:` will auf beiden Seiten einen Typ (eine Zahl passt zu `int` und `unsigned`, `0` zu einem Zeiger). Eine Zahl
+    links vom `:` neben einem `long long` rechts braucht einen Cast (`c ? (long long)1 : x`).
+  - Ein Index ist ein `int`, auch bei einem `long long` (`p[(int)i]`); `switch` nimmt kein `long long`.
   - Eine `struct` steht über ihrer Verwendung (ein Feld darf auf die eigene `struct` zeigen).
-  - Dezimalzahlen über 2147483647 und Zahlen mit führender 0 (oktal) werden abgelehnt.
-  - Hex-Zahlen ab `0x80000000` haben wie in C den Typ `unsigned`.
+  - Dezimalzahlen über 2147483647 (auf den 64-Bit-Zielen: über 9223372036854775807 ohne `ULL`) und Zahlen mit
+    führender 0 (oktal) werden abgelehnt.
+  - Hex-Zahlen ab `0x80000000` haben wie in C den Typ `unsigned`, ebenso eine Zahl mit `u` oder `U` dahinter
+    (`0xCCu`, `3000000000u`; auf den 64-Bit-Zielen ist eine solche Zahl über 32 Bit ein `unsigned long long`).
+    `UL` geht nicht (`long` gibt es nicht).
   - Escapes nur `\n \r \t \0 \\ \' \"` und `\x` mit genau zwei Hex-Ziffern; kein Oktal (`\0` mit einer Ziffer
     dahinter ist ein Fehler).
 
@@ -287,7 +328,7 @@ Alles Folgende leistet `./check.sh` auf einem System mit gcc:
 2. Stufe A übersetzt `cbelle.c` zu einer EXE (Stufe B).
 3. Die EXE übersetzt im Emulator `cbelle.c` erneut (Stufe C), deren Ergebnis noch einmal (Stufe D). B, C und D sind
    Byte für Byte gleich, die Map ebenso.
-4. `test.c` liefert mit gcc und mit cbelle dieselbe Ausgabe (155 Zeilen, seit `#ifdef`) und
+4. `test.c` liefert mit gcc und mit cbelle dieselbe Ausgabe (161 Zeilen, seit `typedef`) und
    denselben Exit-Code (42).
 5. Die abgelegte `cbelle.exe` stimmt mit dem Ergebnis überein.
 6. bis 9.: `test.c` für ARM64 im Emulator, x64 (gleiche Bytes von Stufe A und im Emulator), die Programme für

@@ -5,6 +5,45 @@ What changed from version to version. German: [docs/de/aenderungen.md](docs/de/a
 Version numbers: MAJOR.MINOR.PATCH. While MAJOR is 0, a MINOR step may change what
 existing sources mean; such changes are listed under "Changed" and marked **(sources)**.
 
+## 0.21.0 – 2026-12-05
+
+### New
+- **cBelle: `long long` and `unsigned long long` on the 64-bit targets** (`windows-x64`, `windows-arm64`, `linux-x64`,
+  `linux-arm64`): integers of 64 bits as locals, globals (also with a first value of 64 bits), parameters, return
+  values, fields of a struct (on a multiple of 8, as Windows and Linux lay them out), arrays and pointers
+  (`long long *`), with every operator, as a condition and in `printf("%lld")`. Numbers up to 64 bits, with `LL` and `ULL` behind
+  them. As between `int` and `unsigned`, a `long long` and an `int` mix only with a cast (`(long long)i` widens with the
+  sign, `(int)x` keeps the low half); numbers go with both. `long` alone is an error (32 bits on Windows, 64 on Linux):
+  it names `int` and `long long`. On the 32-bit targets and the boards `long long` is an error. The debugger shows
+  them with all 64 bits (watch, hover, elements of an array, fields of a struct: `-5  (0xFFFFFFFFFFFFFFFB)`).
+- **cBelle: `#define` with a value, `const`, `static`, `U` behind a number**: `#define PORT 23457`, `#define NAME
+  "asmodbg"`, `#define MASK (A | B)` make the name stand for the tokens of the value, as in C (no macros with
+  parameters, no `#undef`; another value for the same name is an error). `const` is left out (cbelle does not check
+  it), `static` in front of a global or a function too; `static` in a function is an error. `0xCCu`, `3000000000u`
+  are `unsigned`. Generated code is unchanged; the compiler is as fast as before. So more C sources translate as
+  they are, and a constant no longer needs an `enum`.
+- **cBelle: `typedef` and `unsigned char`**: `typedef unsigned DWORD, *LPDWORD;`, `typedef char *LPSTR;`,
+  `typedef struct node NODE;`, `typedef struct { int x, y; } POINT;` (a `struct` without a name is called `POINT`)
+  at the top level; the name stands wherever a type may stand (declarations, parameters, return types, casts,
+  `sizeof`). No `typedef` of an array or a function, no pointer to a pointer. `unsigned char` is `char`. Generated
+  code is unchanged.
+- **Asmonite: C programs for Linux run and are debugged in WSL (all four Linux targets)**: a C file with `#pragma
+  target linux-x64` (`linux-x86`, `linux-arm64`, `linux-arm`; without the pragma: *Project > Target > Linux x64 (in
+  WSL)* and the three others) is compiled into an ELF (without extension) and starts
+  (F9) or is debugged (F7, F8, breakpoints, variables, registers) in the Windows Subsystem for Linux under
+  `qemu-x86_64` (`qemu-i386`, `qemu-aarch64`, `qemu-arm` with the libc of WSL for that architecture), whose GDB stub
+  the x64 debugger (for linux-x86 in a 32-bit mode with the registers eax .. edi), the ARM64 or the ARM32 debugger
+  talks to; the program's output comes into the output window line by line while it runs (WSL starts it under
+  `script`, which gives it a pseudo terminal). Needs WSL with qemu-user (`sudo apt
+  install qemu-user`; for x86 the 32-bit libc `libc6-i386`, for ARM `libc6-arm64-cross` and `libc6-armhf-cross`).
+  If something is missing, Asmonite says what: no Linux distribution in WSL, no qemu-user, no libc for the
+  architecture.
+
+### Changed
+- **`cbelle --help`** starts with what cBelle is ("cBelle, Asmonite's C compiler: translates a subset of C straight
+  into a program for Windows, Linux or a microcontroller board, with no assembler or linker needed") and names the
+  Linux targets.
+
 ## 0.20.0 – 2026-12-04
 
 ### New
