@@ -36,7 +36,7 @@ void set_led(int on) {
         gpio_write(LED_PIN, on);
 }
 
-void main() {
+int main() {
     println("blink: the LED of the board, every half second (Ctrl+C ends it)");
     gpio_output(LED_PIN);
     while (1) {

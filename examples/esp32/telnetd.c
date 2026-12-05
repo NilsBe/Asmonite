@@ -222,7 +222,7 @@ int sh_number(char *s) {
     return v;
 }
 
-// "192.168.178.1" into sh_ip; 1 or 0
+// "192.168.1.1" into sh_ip; 1 or 0
 int sh_dotted(char *s) {
     int k = 0;
     for (int part = 0; part < 4; part++) {

@@ -6,6 +6,40 @@ Versionsnummern: MAJOR.MINOR.PATCH. Solange MAJOR 0 ist, darf ein MINOR-Schritt 
 vorhandene Quelltexte bedeuten; solche Änderungen stehen unter „Geändert“ und sind mit
 **(Quelltexte)** markiert.
 
+## 0.22.0
+
+### Neu
+- **cBelle hat ein eigenes Repository:** [github.com/NilsBe/cbelle](https://github.com/NilsBe/cbelle) (MIT-Lizenz) mit
+  dem Quelltext des Compilers, seinen Startpunkten für Windows und Linux, der Bibliothek, neuen Beispielen, dem
+  Bootstrap mit gcc, clang oder tcc und einem Geschwindigkeitsvergleich mit gcc, clang und tcc. Das öffentliche
+  Repository von Asmonite verweist darauf, statt die Bibliothek von cBelle selbst zu enthalten; das ZIP von Asmonite
+  enthält weiter `cbelle.exe` und `cBelle\lib`.
+- **cBelle: Programme für macOS auf Intel** (`--target macos-x64`): ein Mach-O, das dyld gegen die libSystem linkt, mit
+  dem Code und den Aufrufen von `linux-x64`; die Funktionen der Konsole mit `-I cBelle\lib\macos -I cBelle\lib`. cBelle
+  übersetzt sich auch auf macOS selbst, Byte für Byte; `tests/check_macos.sh` prüft das auf einem Mac (mit dem Bootstrap
+  durch clang). Wie auf Linux bleiben `int` und Zeiger 32 Bit: `malloc`, `fopen` und `getenv` gehen nicht. Geprüft auf
+  macOS 15 (Intel) und macOS 26 (Apple Silicon, dort laufen die Programme unter Rosetta 2; ein natives Ziel für arm64
+  geht mit 32-Bit-Zeigern nicht); noch nicht aus Asmonite debuggbar.
+- **cBelle hat eine eigene Version:** `cbelle --version` nennt `cBelle 1.0.0`, `--help` ebenfalls. cBelle zählt ab
+  jetzt eigenständig (seine Releases auf GitHub), unabhängig von der Version von Asmonite.
+- **cBelle ist auch C++:** Der Compiler, seine Bibliothek, Tests und Beispiele übersetzen sich mit g++ als C++17
+  (ohne `-fpermissive`) und bedeuten dort dasselbe; Texte stehen in `const char *`, die Funktionen von DLLs und der
+  libc in `extern "C"`. Der Bootstrap geht auch mit g++ und ergibt dieselben Bytes. Der Maschinencode jedes
+  Programms bleibt gleich. Die Beispiele `hello`, `args`, `runs`, `bench` und `blink` haben jetzt `int main()`.
+
+### Geändert
+- **cBelle: Eine Umwandlung belegt keinen Platz im Rahmen:** Das Typwort einer Umwandlung (`(unsigned)x`) oder von
+  `sizeof(int)` zählt nicht mehr als mögliches Local. Auf Thumb (Pico, Pico 2, Windows und Linux auf ARM), Xtensa,
+  RISC-V und ARM64 hat eine solche Funktion einen kleineren Rahmen; auf x86 und x64 bekommen mehr Funktionen die
+  kurze Form von `sub esp`.
+
+### Entfernt
+- **aBelle ist nicht mehr Teil von Asmonite**: Die fünf Compiler von aBelle, seine
+  Bibliothek und seine F1-Hilfe sind nicht mehr im ZIP, und Asmonite übersetzt keine `.abel`-Dateien mehr. Eine solche
+  Datei öffnet sich weiter als Text; Starten (F9) und Übersetzen sagen, dass aBelle mit 0.22.0 gegangen ist und C
+  (cBelle) sein Nachfolger ist. Asmonite 0.21.0 ist die letzte Version mit aBelle. Die C-Ziele unter *Project >
+  Target* bleiben gleich.
+
 ## 0.21.0 – 2026-12-05
 
 ### Neu
@@ -843,7 +877,7 @@ vorhandene Quelltexte bedeuten; solche Änderungen stehen unter „Geändert“ 
   ESP32, mit zwei Feldern mehr). Getestet auf einem Pico 2 W, auch vom PC aus: Ping
   (auch über den mDNS-Namen, während telnetd läuft) und telnet mit seinen Befehlen; auf einem Pico W der Start,
   `name`, `passwd`, das Paket N, die Beispiele und telnetd. `ping.abel` (ESP32, ESP32-S3,
-  Pico W, Pico 2 W) pingt das Ziel seines Arguments: `ping 192.168.178.20` oder `ping example.com` in der Konsole.
+  Pico W, Pico 2 W) pingt das Ziel seines Arguments: `ping 192.168.1.2` oder `ping example.com` in der Konsole.
 - **Pico und Pico 2 ohne Probe debuggen:** Die Konsolen haben einen Debug-Monitor (`boards/pico2/console_mon.asm`,
   `boards/pico/console_mon.asm`). Ist der Reiter Serial an der USB-Konsole des Boards (oder steckt keine Probe und das Board mit seiner Konsole) und
   das Programm fürs RAM,

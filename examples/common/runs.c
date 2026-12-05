@@ -38,7 +38,7 @@ int digits_of(int n, char *t) {
     return k;
 }
 
-void main() {
+int main() {
     int runs = 0;
     int size = file_size("runs.txt");
     if (size < 0) {
@@ -57,11 +57,12 @@ void main() {
         print("runs.txt could not be written (file_write: ");
         print_int(r);
         println("; -5: no file system: type format in the console)");
-        return;
+        return 0;
     }
     print("This program has run ");
     print_int(runs);
     print(" time(s); runs.txt now has ");
     print_int(file_size("runs.txt"));
     println(" bytes.");
+    return 0;
 }

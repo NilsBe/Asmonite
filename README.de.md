@@ -35,7 +35,7 @@ Kostenlos, eine kleine ZIP-Datei, nichts zu installieren. Aktuelle Version: **0.
 - **C mit cBelle**, dem kleinen C-Compiler von Asmonite (`cbelle.exe` im ZIP): eine Teilmenge von C ohne Gleitkomma,
   übersetzt in Millisekunden. Ein Programm für jedes Board: ohne Zeile `#pragma target` übersetzt Asmonite für das
   Board im Reiter Serial. Die Sprache: [asmonite.com/de/c.html](https://asmonite.com/de/c.html) und
-  [cBelle/README.md](cBelle/README.md).
+  sein eigenes Repository [NilsBe/cbelle](https://github.com/NilsBe/cbelle).
 - **Debuggen über das USB-Kabel**: Asmonite lädt das Programm hoch und startet es (F9), dann Breakpoints, F7 / F8, bis
   zum Cursor, Pause, die Variablen in Watch und unter der Maus; Register und Speicher bei Assembler. Ohne JTAG-Probe,
   ohne BOOT-Taste, ohne Reset. Ausgabe und Stop im Reiter Serial.
@@ -68,7 +68,7 @@ void wait_ms(int n) {
     while (millis() - t < n) { }
 }
 
-void main() {
+int main() {
     println("blink");
     gpio_output(LED_PIN);
     while (1) {
@@ -122,7 +122,6 @@ Mit den Prüfsummen lässt sich nachprüfen, dass die Datei die veröffentlichte
 |--------|--------|
 | [`docs/`](docs) | Anleitungen für die Boards, den Board Manager und die Konsole, und die Unterschiede zu NASM, auf Deutsch und Englisch |
 | [`examples/`](examples) | Die Beispielprogramme, jedes auf seinen Boards getestet: in `examples/common` Programme in C für jedes Board, in `examples/<board>` die für ein Board |
-| [`cBelle/`](cBelle) | Die Bibliothek von cBelle, die die Beispiele mit `#include` einbinden: `lib/` (`net.c`: das kleine IP-Netz, `tcp.c`, `tls.c`, `console_text.c`) und je Board `console.c`, `wifi.c` und `cpuclock.c`; dazu die Beschreibung der Sprache (`README.md`); dieselben Dateien wie in der ZIP-Datei |
 | [`boards/`](boards) | Die Konsolen der Boards, in Assembler |
 | [`reference/`](reference) | Die Befehlsinfo der Programme (F1) als Text: Xtensa, RISC-V, ARM, ARM64, x86, x64, Windows-API, DOS |
 | [`CHANGELOG.md`](CHANGELOG.md) | Was sich in welcher Version geändert hat |

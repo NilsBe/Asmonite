@@ -89,8 +89,9 @@ The boards with serial output have an example that writes "Hello, world!" this w
 ## What the consoles can do
 
 The console of Asmonite on each board, its WiFi (the W of the Pico) and the programs in C for it, as the code has them
-now. The programs are compiled by cBelle, the C compiler of Asmonite ([cBelle/README.md](../../cBelle/README.md), in
-German); before it came aBelle, a small language of its own with the look of Python. "–" is missing yet; the aim is the
+now. The programs are compiled by cBelle, the C compiler of Asmonite
+([github.com/NilsBe/cbelle](https://github.com/NilsBe/cbelle)); before it came aBelle, a small language of its own with
+the look of Python. "–" is missing yet; the aim is the
 same on every board, as far as its hardware allows.
 
 | | ESP32 | ESP32-S3 | Pico, Pico 2 (W) | ESP32-C3 | ESP32-S31 |

@@ -6,6 +6,7 @@
 // expect-output: Hello, world!
 #include "console.c"
 
-void main() {
+int main() {
     println("Hello, world!");
+    return 0;
 }

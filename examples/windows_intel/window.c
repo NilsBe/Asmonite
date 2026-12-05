@@ -14,7 +14,8 @@
 //             and gives everything else to DefWindowProcA.
 //
 // "#pragma subsystem windows" makes it a program with windows: Windows starts it without a console. The name of a
-// __stdcall function is its address (wc.lpfnWndProc = WndProc). A handle is an unsigned here, as an address is.
+// __stdcall function is its address (wc.lpfnWndProc = (unsigned)WndProc; the cast makes it C++ too). A handle is an
+// unsigned here, as an address is.
 // For x64 and ARM64 (--target windows-x64 or windows-arm64, or Project > Target) the structures of Windows have
 // fields of 8 bytes: there the high half of each one is a word of its own (0: the program lies below 2 GB).
 //
@@ -22,10 +23,14 @@
 
 #pragma subsystem windows
 
+// (a C++ compiler takes the functions of the DLLs by their names of C)
+#ifdef __cplusplus
+extern "C" {
+#endif
 #pragma import user32.dll
 unsigned RegisterClassA(unsigned *wndclass);
-unsigned CreateWindowExA(unsigned ex_style, char *class_name, char *title, unsigned style, int x, int y, int width,
-                         int height, unsigned parent, unsigned menu, unsigned instance, unsigned param);
+unsigned CreateWindowExA(unsigned ex_style, const char *class_name, const char *title, unsigned style, int x, int y,
+                         int width, int height, unsigned parent, unsigned menu, unsigned instance, unsigned param);
 int DefWindowProcA(unsigned hwnd, unsigned message, unsigned wparam, unsigned lparam);
 int GetMessageA(unsigned *msg, unsigned hwnd, unsigned first, unsigned last);
 int TranslateMessage(unsigned *msg);
@@ -34,7 +39,7 @@ void PostQuitMessage(int code);
 unsigned LoadCursorA(unsigned instance, unsigned name);
 unsigned CreateMenu();
 unsigned CreatePopupMenu();
-int AppendMenuA(unsigned menu, unsigned flags, unsigned id, char *text);
+int AppendMenuA(unsigned menu, unsigned flags, unsigned id, const char *text);
 int GetWindowTextA(unsigned hwnd, char *buffer, int size);
 int SetWindowTextA(unsigned hwnd, char *text);
 int DestroyWindow(unsigned hwnd);
@@ -42,6 +47,9 @@ unsigned SetFocus(unsigned hwnd);
 
 #pragma import kernel32.dll
 unsigned GetModuleHandleA(char *name);
+#ifdef __cplusplus
+}
+#endif
 
 enum {
     WM_CREATE = 1, WM_DESTROY = 2, WM_COMMAND = 0x111,
@@ -74,7 +82,7 @@ struct wndclass {
     unsigned background_high;
     char *menu_name;
     unsigned menu_name_high;
-    char *class_name;
+    const char *class_name;
     unsigned class_name_high;
 };
 #else
@@ -89,7 +97,7 @@ struct wndclass {
     unsigned cursor;
     unsigned background;        // a brush, or a system color + 1
     char *menu_name;
-    char *class_name;
+    const char *class_name;
 };
 #endif
 
@@ -104,7 +112,8 @@ unsigned label;
 char buffer[64];                // the text of the input line is copied here
 
 // a child window (a control) of the window parent: an EDIT, a BUTTON or a STATIC with its ID
-unsigned control(unsigned parent, char *class_name, char *text, unsigned style, int x, int y, int width, unsigned id) {
+unsigned control(unsigned parent, const char *class_name, const char *text, unsigned style, int x, int y, int width,
+                 unsigned id) {
     return CreateWindowExA(0, class_name, text, WS_CHILD | WS_VISIBLE | style, x, y, width, 24, parent, id,
                            instance, 0);
 }
@@ -146,7 +155,7 @@ struct msg m;
 
 int main() {
     instance = GetModuleHandleA((char *)0);
-    wc.wndproc = WndProc;
+    wc.wndproc = (unsigned)WndProc;
     wc.instance = instance;
     wc.cursor = LoadCursorA(0, IDC_ARROW);
     wc.background = COLOR_WINDOW + 1;

@@ -6,7 +6,8 @@ one by one. They are in C (cBelle, the C compiler of Asmonite); of the examples 
 
 `common/` holds programs that run on every board (ESP32, ESP32-S3, ESP32-C3, ESP32-S31, Raspberry Pi Pico and
 Pico 2, also with WiFi); Asmonite translates them for the board you use. What they take in with `#include`
-(`console.c`, `net.c`) is the library of cBelle in [`cBelle/lib`](../cBelle/lib): `lib/` for every board,
+(`console.c`, `net.c`) is the library of cBelle ([`lib`](https://github.com/NilsBe/cbelle/tree/main/lib) in its
+repository): `lib/` for every board,
 `lib/<board>/` for one; in the ZIP it lies in `cBelle\lib` next to Asmonite.exe. `<board>/` holds programs for one
 board only, because they use its hardware (pins, sensors, its display); `windows_intel/` those for Windows.
 

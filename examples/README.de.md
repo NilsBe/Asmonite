@@ -6,7 +6,8 @@ Assembler sind die ersten hier (siehe am Ende), die anderen kommen Board für Bo
 
 `common/` enthält Programme, die auf jedem Board laufen (ESP32, ESP32-S3, ESP32-C3, ESP32-S31, Raspberry Pi Pico und
 Pico 2, auch mit WLAN); Asmonite übersetzt sie für das Board, das du benutzt. Was sie mit `#include` einbinden
-(`console.c`, `net.c`), ist die Bibliothek von cBelle in [`cBelle/lib`](../cBelle/lib): `lib/` für jedes Board,
+(`console.c`, `net.c`), ist die Bibliothek von cBelle ([`lib`](https://github.com/NilsBe/cbelle/tree/main/lib) in seinem
+Repository): `lib/` für jedes Board,
 `lib/<board>/` für eines; in der ZIP-Datei liegt sie in `cBelle\lib` neben Asmonite.exe. `<board>/` enthält Programme
 nur für ein Board, weil sie seine Hardware nutzen (Pins, Sensoren, sein Display); `windows_intel/` die für Windows.
 

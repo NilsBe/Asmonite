@@ -6,11 +6,11 @@
 // expect-output: no arguments: set some in Run > Parameters, or type them behind the name in the console (args one two)
 #include "console.c"
 
-void main() {
+int main() {
     char *a = args();
     if (a[0] == 0) {
         println("no arguments: set some in Run > Parameters, or type them behind the name in the console (args one two)");
-        return;
+        return 0;
     }
     print("the arguments: \"");
     print(a);
@@ -37,4 +37,5 @@ void main() {
         println(" word");
     else
         println(" words");
+    return 0;
 }

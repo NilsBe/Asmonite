@@ -438,5 +438,5 @@ USB-PLL statt von clk_sys. Am Programmende schaltet die Konsole nur zurück, wen
 - Die Bibliotheken: `cBelle/lib/esp32/cpuclock.c`, `cBelle/lib/esp32s3/cpuclock.c`,
   `cBelle/lib/esp32c3/cpuclock.c`, `cBelle/lib/esp32s31/cpuclock.c`, `cBelle/lib/pico/cpuclock.c`,
   `cBelle/lib/pico2/cpuclock.c` (der Kopf jeder Datei beschreibt sie genau).
-- Der Compiler cBelle und sein C: [cBelle/README.md](../../cBelle/README.md).
+- Der Compiler cBelle und sein C: [github.com/NilsBe/cbelle](https://github.com/NilsBe/cbelle).
 - Die Boards und ihre Konsolen: [boards.md](boards.md).

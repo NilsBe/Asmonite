@@ -5,6 +5,37 @@ What changed from version to version. German: [docs/de/aenderungen.md](docs/de/a
 Version numbers: MAJOR.MINOR.PATCH. While MAJOR is 0, a MINOR step may change what
 existing sources mean; such changes are listed under "Changed" and marked **(sources)**.
 
+## 0.22.0
+
+### New
+- **cBelle has a repository of its own:** [github.com/NilsBe/cbelle](https://github.com/NilsBe/cbelle) (MIT license)
+  with the source of the compiler, its starting points for Windows and Linux, the library, new examples, the bootstrap
+  with gcc, clang or tcc and a speed comparison with gcc, clang and tcc. The public repository of Asmonite links to it
+  instead of holding the library of cBelle itself; the ZIP of Asmonite still has `cbelle.exe` and `cBelle\lib`.
+- **cBelle: programs for macOS on Intel** (`--target macos-x64`): a Mach-O that dyld links against the libSystem,
+  with the code and the calls of `linux-x64`; the console functions with `-I cBelle\lib\macos -I cBelle\lib`.
+  cBelle translates itself on macOS too, byte for byte; `tests/check_macos.sh` checks it on a Mac (with the bootstrap
+  by clang). Like on Linux, `int` and pointers stay 32 bits: `malloc`, `fopen` and `getenv` do not fit. Tested on
+  macOS 15 (Intel) and on macOS 26 (Apple Silicon, where the programs run under Rosetta 2; a native arm64 target is
+  not possible with 32-bit pointers); not yet debugged from Asmonite.
+- **cBelle has a version of its own:** `cbelle --version` says `cBelle 1.0.0`, and `--help` names it too. cBelle
+  counts on its own from here on (its releases on GitHub), independent of the version of Asmonite.
+- **cBelle is C++ too:** the compiler, its library, tests and examples translate as C++17 with g++ (without
+  `-fpermissive`) and mean the same there; strings go into `const char *`, the functions of DLLs and of the libc
+  stand in `extern "C"`. The bootstrap also works with g++ and gives the same bytes. The machine code of every
+  program stays the same. The examples `hello`, `args`, `runs`, `bench` and `blink` have `int main()` now.
+
+### Changed
+- **cBelle: a cast takes no room in the frame:** the type word of a cast (`(unsigned)x`) or of `sizeof(int)` no
+  longer counts as a possible local. On Thumb (Pico, Pico 2, Windows and Linux on ARM), Xtensa, RISC-V and ARM64
+  such a function has a smaller frame; on x86 and x64 more functions get the short form of `sub esp`.
+
+### Removed
+- **aBelle is no longer part of Asmonite**: the five aBelle compilers, its library and its F1 help are no longer in
+  the ZIP, and Asmonite no longer compiles `.abel` files. Such a file still opens as text; run
+  (F9) and compile say that aBelle left in 0.22.0 and that C (cBelle) is its successor. Asmonite 0.21.0 is the last
+  version with aBelle. The C targets in *Project > Target* are unchanged.
+
 ## 0.21.0 – 2026-12-05
 
 ### New
@@ -810,7 +841,7 @@ existing sources mean; such changes are listed under "Changed" and marked **(sou
   for a password (the packet N, as on the ESP32, with two fields more). Tested on a Pico 2 W, also from a PC: ping
   (also by the mDNS name while telnetd runs) and telnet with its commands; on a Pico W the start, name, passwd, the
   packet N, the examples and telnetd. `ping.abel` (ESP32, ESP32-S3, Pico W,
-  Pico 2 W) pings the host of its argument: `ping 192.168.178.20` or `ping example.com` in the console.
+  Pico 2 W) pings the host of its argument: `ping 192.168.1.2` or `ping example.com` in the console.
 - **Debugging the Pico and the Pico 2 without the probe:** the consoles have a debug monitor
   (`boards/pico2/console_mon.asm`, `boards/pico/console_mon.asm`). When the tab Serial is at the USB console of
   the board (or no probe is plugged in and the board is there with its console) and the program is for the RAM, F9 with a breakpoint, F8 and F7 debug over the USB cable: breakpoints,

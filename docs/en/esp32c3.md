@@ -141,7 +141,8 @@ renewed only while the console runs.
 ## C on the ESP32-C3
 
 Asmonite compiles C with its own compiler cBelle (`cbelle.exe`, a subset of C without floating point;
-[cBelle/README.md](../../cBelle/README.md)). A program with `#pragma target esp32c3` (or without a line `#pragma target`
+[github.com/NilsBe/cbelle](https://github.com/NilsBe/cbelle)). A program with `#pragma target esp32c3` (or without a
+line `#pragma target`
 when **Project > Target** is the C3) becomes code for the RAM of the programs from `0x40380000`; Asmonite loads it
 over the USB JTAG and debugs it **in its source** (F9, F7, F8): breakpoints, one F8 per line, the variables under the
 mouse and in the window Watch. The console starts it (the stack of the programs, Ctrl+C, `exit`; its output and "Program

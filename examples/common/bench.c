@@ -77,7 +77,7 @@ int fib(int n) {
 }
 
 // the line of a task: its name, its result, its time; the time into total_ms
-void report(char *name, int result, int start) {
+void report(const char *name, int result, int start) {
     int ms = millis() - start;
     total_ms[0] += ms;
     print(name);
@@ -87,7 +87,7 @@ void report(char *name, int result, int start) {
     println(" ms");
 }
 
-void main() {
+int main() {
     println("bench: four tasks, the same work on every board (a smaller time is faster)");
     total_ms[0] = 0;
     for (int i = 0; i < CRC_BYTES; i++)
@@ -117,4 +117,5 @@ void main() {
     print("  total                                  ");
     print_int(total_ms[0]);
     println(" ms");
+    return 0;
 }

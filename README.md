@@ -35,7 +35,7 @@ Free, one small ZIP, nothing to install. Current version: **0.21.0** | Website:
 - **C with cBelle**, the small C compiler of Asmonite (`cbelle.exe` in the ZIP): a subset of C without
   floating point, compiled in milliseconds. One program for every board: without a line `#pragma target` Asmonite
   compiles for the board of the tab Serial. The language: [asmonite.com/en/c.html](https://asmonite.com/en/c.html)
-  and [cBelle/README.md](cBelle/README.md) (in German).
+  and its own repository [NilsBe/cbelle](https://github.com/NilsBe/cbelle).
 - **Debugging over the USB cable**: Asmonite uploads and runs the program (F9), then breakpoints, F7 / F8, run to
   cursor, pause, the variables in Watch and under the mouse; registers and memory for assembly. No JTAG probe, no BOOT
   button, no reset. Output and Stop in the tab Serial.
@@ -68,7 +68,7 @@ void wait_ms(int n) {
     while (millis() - t < n) { }
 }
 
-void main() {
+int main() {
     println("blink");
     gpio_output(LED_PIN);
     while (1) {
@@ -122,7 +122,6 @@ The sums show whether the file is the one that was published.
 |--------|---------|
 | [`docs/`](docs) | Guides for the boards, the Board Manager and the console, and the differences to NASM, in English and German |
 | [`examples/`](examples) | The example programs, each one tested on its boards: in `examples/common` programs in C for every board, in `examples/<board>` the ones for one board |
-| [`cBelle/`](cBelle) | The library of cBelle that the examples take in with `#include`: `lib/` (`net.c`: the small IP stack, `tcp.c`, `tls.c`, `console_text.c`) and for each board `console.c`, `wifi.c` and `cpuclock.c`; with the description of the language (`README.md`, in German); the same files as in the ZIP |
 | [`boards/`](boards) | The consoles of the boards, in assembly |
 | [`reference/`](reference) | The instruction help of the programs (F1) as text: Xtensa, RISC-V, ARM, ARM64, x86, x64, Windows API, DOS |
 | [`CHANGELOG.md`](CHANGELOG.md) | What changed in each version |

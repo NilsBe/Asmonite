@@ -92,7 +92,8 @@ Die Boards mit serieller Ausgabe haben ein Beispiel, das auf diesem Weg „Hello
 ## Was die Konsolen können
 
 Die Konsole von Asmonite auf jedem Board, ihr WLAN (beim Pico das W) und die Programme in C dafür, wie der Code sie
-jetzt hat. Die Programme übersetzt cBelle, der C-Compiler von Asmonite ([cBelle/README.md](../../cBelle/README.md));
+jetzt hat. Die Programme übersetzt cBelle, der C-Compiler von Asmonite
+([github.com/NilsBe/cbelle](https://github.com/NilsBe/cbelle));
 sein Vorgänger war aBelle, eine eigene kleine Sprache mit der Schreibweise von Python. „–“ fehlt noch; das Ziel ist auf
 jedem Board dasselbe, soweit seine Hardware es hergibt.
 

@@ -143,7 +143,8 @@ dafür keinen Platz hat; dort wird die Adresse nur erneuert, während die Konsol
 ## C auf dem ESP32-C3
 
 Asmonite übersetzt C mit seinem eigenen Compiler cBelle (`cbelle.exe`, eine Teilmenge von C ohne Gleitkomma;
-[cBelle/README.md](../../cBelle/README.md)). Ein Programm mit `#pragma target esp32c3` (oder ohne Zeile `#pragma
+[github.com/NilsBe/cbelle](https://github.com/NilsBe/cbelle)). Ein Programm mit `#pragma target esp32c3` (oder ohne
+Zeile `#pragma
 target`, wenn **Project > Target** auf dem C3 steht) wird zu Code für das RAM der Programme ab `0x40380000`; Asmonite
 lädt es über den USB-JTAG und debuggt es **in seinem Quelltext** (F9, F7, F8): Breakpoints, ein F8 je Zeile, die
 Variablen unter der Maus und im Fenster Watch. Die Konsole startet es (der Stack der Programme, Strg+C, `exit`; seine
