@@ -147,7 +147,7 @@ when **Project > Target** is the C3) becomes code for the RAM of the programs fr
 over the USB JTAG and debugs it **in its source** (F9, F7, F8): breakpoints, one F8 per line, the variables under the
 mouse and in the window Watch. The console starts it (the stack of the programs, Ctrl+C, `exit`; its output and "Program
 ended" in the tab Serial) and is at its prompt again afterwards. So that it is not interrupted in the middle of its WiFi
-service, it stops by itself at a safe place for the debugger (console 7; **Prepare Board** replaces an older one).
+service, it stops by itself at a safe place for the debugger (from console 7; **Prepare Board** replaces an older one).
 Compile and Upload puts the program onto the board as a file.
 
 `#include "console.c"` brings the functions of the console (from `cBelle/lib/esp32c3/`), `wifi.c` the WiFi over the

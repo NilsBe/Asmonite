@@ -11,5 +11,7 @@
 ;   6: one number for all boards; E takes the arguments of the program behind the entry (F9: Run > Parameters)
 ;   7: the ESP32-C3 and the ESP32-S31 stop by themselves for the debugger (packet T; only they have it, but the
 ;      debugger needs it there, so the Board Manager shall offer Prepare Board)
+;   8: the debug monitor in the console of the ESP32-C3 (packet T entry: the debugger of the VS Code extension of
+;      cBelle, over the USB port, without the USB JTAG)
 
-CON_VERSION equ 7
+CON_VERSION equ 8

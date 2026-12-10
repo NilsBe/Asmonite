@@ -74,6 +74,16 @@ exc_entry:
     la   t0, prog_running
     lw   t0, 0(t0)
     beqz t0, exc_console
+    la   t0, mon_on                     ; an ebreak under the debug monitor (console_mon.asm): it stands there
+    lw   t0, 0(t0)
+    beqz t0, exc_prog
+    csrr t0, mcause
+    slli t0, t0, 20                     ; (the code of the exception: bits 11..0)
+    srli t0, t0, 20
+    addi t0, t0, -3
+    bnez t0, exc_prog
+    j    mon_trap                       ; (far: a branch does not reach it)
+exc_prog:
     la   t0, prog_cause
     csrr t1, mcause                     ; (t1, t2 are the program's no more: it ends)
     slli t1, t1, 20                     ; the code of the exception only (bits 11..0: the CLIC keeps MPP, MPIE and
@@ -157,6 +167,9 @@ irq_none:                               ; nobody wants it: off in the CLIC (else
 irq_key:
     call key_isr
     beqz a0, irq_back
+    la   t0, mon_on                     ; under the debug monitor: it stands (mon_pause)
+    lw   t0, 0(t0)
+    bnez t0, irq_pause
     la   t0, re_key                     ; Ctrl+C: the program ends there
     sw   t0, 64(sp)
     lw   t0, 68(sp)
@@ -184,11 +197,21 @@ irq_back:
     li   t0, SVC_HOOK
     sw   zero, 0(t0)
 irq_stop:
+    la   t0, mon_on
+    lw   t0, 0(t0)
+    bnez t0, irq_pause
     la   t0, re_key
     sw   t0, 64(sp)
     lw   t0, 68(sp)
     andi t0, t0, -129                   ; MPIE 0: the console goes on with the interrupts off
     sw   t0, 68(sp)
+    j    irq_out
+irq_pause:                              ; the program goes on at mon_pause, an ebreak, with all its registers; the
+    lw   t0, 64(sp)                     ; monitor takes the pc of the interrupt from mon_regs + 136
+    la   t1, mon_regs
+    sw   t0, 136(t1)
+    la   t0, mon_pause
+    sw   t0, 64(sp)
 irq_out:
     lw   t0, 64(sp)
     csrw mepc, t0
@@ -275,6 +298,9 @@ key_hook:
     lw   t0, 0(t0)
     beqz t0, kh_ret
     la   t0, flash_busy
+    lw   t0, 0(t0)
+    bnez t0, kh_ret
+    la   t0, mon_on                     ; under the debug monitor: the next interrupt stops it (irq_back)
     lw   t0, 0(t0)
     bnez t0, kh_ret
     la   t0, key_stop
@@ -1166,6 +1192,7 @@ re_stopped:                             ; Program stopped: exception c at pc 0x.
     call print
     call print_cause
 re_back:
+    call mon_end                        ; under the debug monitor: x and the code
     la   t0, prog_mie                   ; the interrupts as before the program
     lw   t0, 0(t0)
     csrs mstatus, t0

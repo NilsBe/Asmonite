@@ -977,6 +977,7 @@ pd_out:
 .include "console_fs.asm"
 .include "console_pk.asm"
 .include "console_run.asm"
+.include "console_mon.asm"
 .include "console_wifi.asm"
 .include "console_net.asm"
 
@@ -1028,6 +1029,10 @@ rooms:                                  ; segment_fits: from, up to (exclusive),
   dd 0x40000000, 0x54000000, 2          ; the flash through the cache (esptool IROM_MAP, DROM_MAP of the S31)
   dd 0, 0, 0
 prog_running: dd 0                      ; a program runs (exc_entry: its exception ends it)
+mon_on:      dd 0                       ; it runs under the debug monitor (console_mon.asm: packet T entry)
+mon_in:      dd 0                       ; the monitor reads packets (wait_byte: no net_tick)
+mon_regs:    dd 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+             dd 0, 0, 0                 ; x0 .. x31, the pc (+128), mstatus (+132), the pc of a Ctrl+C (+136)
 prog_cause:  dd 0, 0, 0                 ; the exception: mcause, mepc, mtval
 prog_entry:  dd 0                       ; the entry of the program (segments, packet E)
 prog_args:   dd 0                       ; the text of its arguments
@@ -1065,7 +1070,7 @@ net_ip:      dd 0                       ; the address of the board (wifi_get_ip;
 line:        db 0
   align 4
              dd 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
-s_hello:   db 13, 10, 'Asmonite console 7 for the ESP32-S31 (help shows the commands)', 13, 10, 0
+s_hello:   db 13, 10, 'Asmonite console 8 for the ESP32-S31 (help shows the commands)', 13, 10, 0
   align 4
 s_conver_v: dd CON_VERSION              ; the answer to V
 s_version: db 'Asmonite console 2', 0
@@ -1142,6 +1147,7 @@ e_notopen: db 'No file is open for writing.', 0
 e_place:   db 'The bytes are not at their place in the file.', 0
 e_fcrc:    db 'The file in the flash does not match its CRC-32.', 0
 e_noprog:  db 'This is not a program (an image as Asmonite writes it into the flash).', 0
+e_mon_where: db 'Not in the RAM of the debug monitor.', 0
 e_where:   db 'The program does not fit: its code and data must be in 0x2F000000..0x2F039FFF.', 0
 e_damaged: db 'The file is damaged: its CRC-32 does not match.', 0
 e_area:    db 'The address is not in the room of the WiFi package (0x100000 .. 0x1FFFFF, whole sectors).', 0

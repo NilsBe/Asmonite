@@ -149,7 +149,7 @@ target`, wenn **Project > Target** auf dem C3 steht) wird zu Code für das RAM d
 lädt es über den USB-JTAG und debuggt es **in seinem Quelltext** (F9, F7, F8): Breakpoints, ein F8 je Zeile, die
 Variablen unter der Maus und im Fenster Watch. Die Konsole startet es (der Stack der Programme, Strg+C, `exit`; seine
 Ausgabe und „Program ended“ im Reiter Serial) und ist danach wieder am Prompt. Damit sie dabei nicht mitten in ihrem
-WLAN-Dienst unterbrochen wird, hält sie für den Debugger selbst an einer sicheren Stelle an (Konsole 7; eine ältere
+WLAN-Dienst unterbrochen wird, hält sie für den Debugger selbst an einer sicheren Stelle an (ab Konsole 7; eine ältere
 ersetzt **Prepare Board**). Compile and Upload legt das Programm als Datei auf das Board.
 
 `#include "console.c"` bringt die Funktionen der Konsole (aus `cBelle/lib/esp32c3/`), `wifi.c` das WLAN über den

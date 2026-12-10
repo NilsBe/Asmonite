@@ -256,6 +256,7 @@ lit_s_bin:    dd s_bin
 lit_s_keystop: dd s_keystop
 lit_s_dbgstop: dd s_dbgstop
 lit_dbghost:  dd dbg_host
+lit_monvec:   dd mon_vectors
 lit_rom_uvec: dd 0x40000343         ; the UserExceptionVector of the boot ROM behind its first instruction
                                      ; (wsr a0, excsave1)
 lit_wifi_lo:  dd 0x100000           ; the WiFi package in the flash (packets A and Y): from 1 MB
@@ -1573,7 +1574,8 @@ pm_ok:
 ;   E entry [args] -> k  the program R put into the RAM starts at its entry (as X: then it runs, and ends as there)
 ;   T [0 [flags]]  -> k  the debugger of Asmonite (USB JTAG, M2): the console calls its host dbg_host as a program,
 ;                         which stops at once (a break); the debugger loads the program and starts it from there.
-;                         flags bit 0: that program takes the room of the WiFi: the WiFi stops first, until it ends
+;                         flags bit 0: that program takes the room of the WiFi: the WiFi stops first, until it ends;
+;                         bit 1: the debug monitor of the console (console_mon.asm) in place of the USB JTAG
 ;   A address length crc -> k  as O, for the room of the WiFi package in the flash (0x100000 .. 0x1FFFFF; address a
 ;                         multiple of 4 KB): its sectors are erased; then W and C as for a file, C puts nothing into the
 ;                         directory. The WiFi stops first (its code and data come from this room)
@@ -2574,7 +2576,8 @@ pe_args:
 
 ; T [entry [flags]]: k, then dbg_host as a program (as E), with the mark of a debug session (vars+188: rf_after stops
 ; there). flags bit 0: the program of the debugger takes the room of the WiFi (the large window): the WiFi stops
-; first, and starts again when the program ends
+; first, and starts again when the program ends. flags bit 1: the debug monitor of the console takes the breaks
+; (console_mon.asm: its vectors, vars+264), not the USB JTAG
   align 4
 pk_debug:
   entry a1, 32
@@ -2582,9 +2585,17 @@ pk_debug:
   bne   a2, a3, pt_go
   l32r  a3, lit_pkt
   l32i  a3, a3, 8
+  bbci  a3, 1, pt_wifi
+  l32r  a4, lit_vars                 ; flags bit 1: under the debug monitor of the console (console_mon.asm)
+  movi  a5, 1
+  s32i  a5, a4, 264
+pt_wifi:
   bbci  a3, 0, pt_go
   call8 wlan_yield
   beqz  a10, pt_go
+  l32r  a4, lit_vars
+  movi  a5, 0
+  s32i  a5, a4, 264
   call8 send_err
   retw
 pt_go:
@@ -3100,6 +3111,10 @@ rf_placed:
   s32i  a6, a5, 164                  ; no Ctrl+C yet
   s32i  a6, a5, 168                  ; the flash is not busy
   l32r  a6, lit_vectors
+  l32i  a7, a5, 264
+  beqz  a7, rf_vectors
+  l32r  a6, lit_monvec               ; under the debug monitor of the console (T flags bit 1): its vectors
+rf_vectors:
   wsr   a6, vecbase
   call8 key_on                       ; the USB port to the NMI: Ctrl+C stops the program
   rsr   a6, intenable
@@ -3188,6 +3203,7 @@ ra_go:
   s32i  a6, a5, 164                  ; no Ctrl+C waits (fl_done)
   s32i  a6, a5, 168
   s32i  a6, a5, 188                  ; no debug session
+  s32i  a6, a5, 264
   l32i  a6, a5, 0                    ; what the program did not read is not for the console
   s32i  a6, a5, 4
   call8 uart_drain
@@ -5422,6 +5438,7 @@ glitch_off:
 
 .include "../esp32/console_dhcp.asm"                ; DHCP: the address of the board (net_tick)
 .include "console_clock.asm"                        ; the clock of the core after a program (cpu_clock)
+.include "console_mon.asm"                          ; the debug monitor (T flags bit 1)
 
 .data 0x3FCD8000
 vars:    dd 0                       ; +0 the ring: where the next byte goes
@@ -5487,9 +5504,13 @@ vars:    dd 0                       ; +0 the ring: where the next byte goes
           dd 0                       ; +252 the time to ask again (half the lease)
           dd 0                       ; +256 the address said last (0: none)
           dd 0                       ; +260 ccount at the last look of net_tick
+          dd 0                       ; +264 1: the debug session runs under the monitor of the console (T flags bit 1)
+mon_save: dd 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ; the registers at a stop of the monitor (console_mon.asm)
+          dd 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+mon_ntmp: dd 0, 0, 0                 ; a1 .. a3 of its NMI before it knows whether it stops
 wname:    dd 0, 0, 0, 0, 0           ; its name (20 bytes)
 digits:   db 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
-s_hello:  db 13, 10, 'Asmonite console 7 for the ESP32-S3 (help shows the commands)', 13, 10, 0
+s_hello:  db 13, 10, 'Asmonite console 8 for the ESP32-S3 (help shows the commands)', 13, 10, 0
 s_nofs:   db 'There is no file system in the flash yet: format makes one.', 13, 10, 0
 s_prompt: db '> ', 0
 s_crlf:   db 13, 10, 0

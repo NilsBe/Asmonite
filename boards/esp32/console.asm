@@ -5557,7 +5557,7 @@ vars:    dd 0                       ; +0 the ring: where the next byte goes
           dd 0                       ; +264 deep_wake: 1 woken from deep sleep by the timer, 2 another way, 0 neither
 wname:   dd 0, 0, 0, 0, 0           ; its name (20 bytes)
 digits:   db 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
-s_hello:  db 13, 10, 'Asmonite console 7 for the ESP32 (help shows the commands)', 13, 10, 0
+s_hello:  db 13, 10, 'Asmonite console 8 for the ESP32 (help shows the commands)', 13, 10, 0
 s_nofs:   db 'There is no file system in the flash yet: format makes one.', 13, 10, 0
 s_prompt: db '> ', 0
 s_crlf:   db 13, 10, 0

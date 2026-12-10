@@ -27,6 +27,7 @@
 ;   H              -> k  the chip: "ESP32-C3" (the USB port of the C3 looks like the one of the S3)
 ; e and a text: what went wrong (a damaged packet: the PC sends it again). N (the network) and A (the room of the WiFi
 ; package in the flash) are in console_wifi.asm.
+;   T entry        -> k  the program that R put into the RAM starts under the debug monitor (console_mon.asm)
 ;   T              -> k  then the console stops at an ebreak (pk_debug): the debugger of Asmonite (over the USB
 ;                         JTAG) asks for it before it loads a program, so the core halts here and not wherever
 ;                         it is (in the WiFi service, say)
@@ -168,6 +169,9 @@ wtb_loop:
     andi t1, t1, 4
     bnez t1, wtb_got
     beqz s2, wtb_time
+    la   t1, mon_in                     ; in the debug monitor: no WiFi (the interrupts are off)
+    lw   t1, 0(t1)
+    bnez t1, wtb_time
     la   t1, net_keep
     lw   t1, 0(t1)
     beqz t1, wtb_time
@@ -970,6 +974,8 @@ pe_go:
     li   a1, 1                          ; started by a packet
     call run_entry
 pe_end:
+    la   t0, mon_on                     ; (T entry: not for the next E)
+    sw   zero, 0(t0)
     lw   ra, 12(sp)
     addi sp, sp, 16
     ret
@@ -981,6 +987,10 @@ pe_end:
 ; (a fresh stack, so the one of packet_mode is given up: pk_mode off here). Without a debugger that takes the
 ; ebreak it is an exception; when one lets the core go on behind it: the prompt
 pk_debug:
+    li   t0, 4                          ; T entry: the debug monitor of the console (console_mon.asm)
+    bne  a0, t0, pd_jtag
+    j    mon_start
+pd_jtag:
     call send_ok
     la   t0, pk_mode
     sw   zero, 0(t0)

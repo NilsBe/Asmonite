@@ -325,7 +325,7 @@ main:
     bl   jt_init
     bl   wifi_detect                ; (console_wifi.asm) a Pico W?
     bl   print_inline
-    db   13, 10, 'Asmonite console 7 for the RP2040 (', 0
+    db   13, 10, 'Asmonite console 8 for the RP2040 (', 0
     align 2
     bl   put_board
     bl   print_inline

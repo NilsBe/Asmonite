@@ -50,7 +50,7 @@ USB-Seriell-Chip zuerst, sonst der USB-Anschluss eines ESP32-S3 oder ESP32-C3): 
 eingesteckt wird. Er hält den Port; der Board Manager, der Debugger und das Boot-ROM bekommen ihn, solange sie ihn
 brauchen, danach verbindet sich der Reiter wieder. **Disconnect** gibt den Port frei, etwa für ein anderes Terminal;
 dann bleibt der Reiter getrennt, bis das Board abgezogen oder Connect gedrückt wird. Meldet sich die Konsole von
-Asmonite nach einem Reset („Asmonite console 7 for the ESP32 …“), zeigt der Kopf des Reiters den Chip, die Konsole und
+Asmonite nach einem Reset („Asmonite console 8 for the ESP32 …“), zeigt der Kopf des Reiters den Chip, die Konsole und
 die Uhrzeit des Starts. Bis dahin zeigt er, was die USB-Angaben sagen („ESP32 at COM14 (Silicon Labs CP210x …)“,
 „ESP32-S3 or ESP32-C3 at COM21“: beide haben dieselbe USB-Kennung); um mehr zu erfahren, sendet der Reiter nichts, ein
 laufendes Programm bekäme es sonst als Eingabe. Ging eine Debug-Sitzung auf dem ESP32 über das Boot-ROM (ohne Konsole
@@ -108,7 +108,7 @@ jedem Board dasselbe, soweit seine Hardware es hergibt.
 | antwortet auf Ping, auch während ein Programm läuft | ✓ (der WLAN-Dienst auf Kern 1) | ✓ | ✓ (W, Klon: die Konsole im Hintergrund, alle 10 ms) | ✓ (der WLAN-Dienst, alle 10 ms) | ✓ (wie beim C3) |
 | die Adresse per DHCP: auch während eines Programms erneuert | – (am Prompt) | – | – (am Prompt) | ✓ | ✓ |
 | `name.local` (mDNS) | ✓ (am Prompt) | ✓ (am Prompt) | ✓ (W, Klon: auch während ein Programm läuft) | ✓ (der WLAN-Dienst: auch während ein Programm läuft) | ✓ (wie beim C3) |
-| `led(an)` für Programme (die Konsole) | – (Programme schalten GPIO 2) | – (Programme: die RGB-LED an GPIO 48) | ✓ | – | – (`rgb(60, farbe)`: die RGB-LED) |
+| `led(an)` für Programme (die Konsole) | – (Programme schalten GPIO 2) | – (Programme: die RGB-LED an GPIO 48, `rgb(48, farbe)` mit `rgb.c`) | ✓ | – | – (`rgb(60, farbe)`: die RGB-LED) |
 | C: starten (F9) über die Konsole, `gpio_output`, `gpio_write` | ✓ | ✓ | ✓ | ✓ | ✓ |
 | C: debuggen (Breakpoints, F7, F8), die Variablen | ✓ | ✓ | ✓ | ✓ | ✓ |
 | C: Netzwerkprogramme (`ping`, `dns`, `ntp`, `httpget` …) | ✓ | ✓ | ✓ (W) | ✓ | ✓ |

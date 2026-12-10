@@ -38,9 +38,8 @@ void main() {
 ```
 
 `#include "cpuclock.c"` comes after `#include "console.c"`. Asmonite takes the board's file from
-`cBelle/lib/<board>/`. It is a file of its own rather than part of `console.c` because cBelle compiles every
-function of an included file: every program would otherwise grow by several KB (about 6 KB on the ESP32), even one
-that never changes the clock.
+`cBelle/lib/<board>/`. It is a file of its own rather than part of `console.c`. A program holds only the functions
+`main` reaches; one that never changes the clock pays nothing for it.
 
 Ready-made examples: `examples/esp32/clockspeed.c`, `examples/esp32s3/clockspeed.c`,
 `examples/esp32c3/clockspeed.c`, `examples/esp32s31/clockspeed.c`, `examples/pico/clockspeed.c` and

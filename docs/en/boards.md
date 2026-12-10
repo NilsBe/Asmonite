@@ -48,7 +48,7 @@ the program writes by itself:
 first, else the USB port of an ESP32-S3 or ESP32-C3): when Asmonite starts and as soon as the board is plugged in. It
 holds the port; the Board Manager, the debugger and the boot ROM get it while they need it, then the tab connects again.
 **Disconnect** lets the port go, for another terminal say; then the tab stays off until the board is unplugged or
-Connect is pressed. When the console of Asmonite says hello after a reset ("Asmonite console 7 for the ESP32 …"),
+Connect is pressed. When the console of Asmonite says hello after a reset ("Asmonite console 8 for the ESP32 …"),
 the header of the tab shows the chip, the console and the time of the start. Until then it shows what the USB tells
 ("ESP32 at COM14 (Silicon Labs CP210x …)", "ESP32-S3 or ESP32-C3 at COM21": both have the same USB id); the tab sends
 nothing to find out more, a program that runs would take it as its input. When a debug session on the ESP32 went over
@@ -105,7 +105,7 @@ same on every board, as far as its hardware allows.
 | answers ping, also while a program runs | ✓ (the WiFi service on core 1) | ✓ | ✓ (W, clone: the console in the background, every 10 ms) | ✓ (the WiFi service, every 10 ms) | ✓ (as on the C3) |
 | the address by DHCP: renewed also while a program runs | – (at the prompt) | – | – (at the prompt) | ✓ | ✓ |
 | `name.local` (mDNS) | ✓ (at the prompt) | ✓ (at the prompt) | ✓ (W, clone: also while a program runs) | ✓ (the WiFi service: also while a program runs) | ✓ (as on the C3) |
-| `led(on)` for programs (the console) | – (programs switch GPIO 2) | – (programs: the RGB LED at GPIO 48) | ✓ | – | – (`rgb(60, colour)`: the RGB LED) |
+| `led(on)` for programs (the console) | – (programs switch GPIO 2) | – (programs: the RGB LED at GPIO 48, `rgb(48, colour)` with `rgb.c`) | ✓ | – | – (`rgb(60, colour)`: the RGB LED) |
 | C: run (F9) over the console, `gpio_output`, `gpio_write` | ✓ | ✓ | ✓ | ✓ | ✓ |
 | C: debug (breakpoints, F7, F8), the variables | ✓ | ✓ | ✓ | ✓ | ✓ |
 | C: network programs (`ping`, `dns`, `ntp`, `httpget` …) | ✓ | ✓ | ✓ (W) | ✓ | ✓ |

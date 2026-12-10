@@ -6,6 +6,159 @@ Versionsnummern: MAJOR.MINOR.PATCH. Solange MAJOR 0 ist, darf ein MINOR-Schritt 
 vorhandene Quelltexte bedeuten; solche Änderungen stehen unter „Geändert“ und sind mit
 **(Quelltexte)** markiert.
 
+## 0.23.0 – 2026-12-10
+
+Mit cBelle 1.2.0 (`cbelle --version`), das auch einzeln erscheint:
+[github.com/NilsBe/cBelle](https://github.com/NilsBe/cBelle).
+
+### Neu
+- **cBelle: `short` und `unsigned short`** in Arrays und hinter Zeigern (`short a[10]`, `unsigned short *p`) auf jedem
+  Ziel: 2 Bytes, gelesen als `int` mit Vorzeichen bzw. mit Nullen, gespeichert als ihre unteren 16 Bit;
+  `sizeof(short)` ist 2. Der Debugger von Asmonite zeigt solche Arrays.
+- **cBelle: `char`- und `short`-Variablen** (`char c = 'a';`, `short s;`, `unsigned short u;`) als Local, Globale,
+  `static`, Parameter und Rückgabewert auf jedem Ziel: gerechnet wird mit ihnen als `int`, jedes Speichern kürzt den
+  Wert (`char c = 300` gibt 44, `c++` von 255 gibt 0), ebenso ein `return` und die Casts `(char)x`, `(short)x`;
+  `&c` ist ein `char *` auf ihr Byte, `sizeof(c)` 1. Der Debugger zeigt sie.
+- **cBelle: mehrdimensionale Arrays** (`int m[3][4]`, `char names[3][8]`, `short cube[2][3][4]`) als Globale, Local
+  und `static` auf jedem Ziel: `m[i][j]`, `m[i]` als Adresse einer Zeile, Werte mit inneren Klammern oder flach,
+  Strings als Zeilen aus `char`, ein offenes erstes Maß mit Werten, Parameter `int m[][4]` (und `int a[]`), `sizeof m`
+  und `sizeof m[0]`. Die Map-Datei hat alle Maße (`i32[3][4]`); der Debugger von Asmonite zeigt die Zeilen
+  (`[[1, 2, 3, 4], ...]  (3 x 4 elements)`) und wertet `m[1][2]` aus, der der VS-Code-Erweiterung klappt Zeile für
+  Zeile auf.
+- **cBelle in VS Code: der Debugger zeigt `char`, `short` und `unsigned short`** (allein, in Arrays und als Felder)
+  mit ihrer eigenen Größe; vorher las er ein ganzes Wort.
+- **cBelle: Funktionszeiger** (`int (*f)(int, int) = add;`, `typedef int (*op_fn)(int, int);`) auf jedem Ziel:
+  Variablen, Parameter (Rückrufe), Rückgabewerte, Felder einer `struct`, Arrays (globale mit Werten:
+  `op_fn ops[] = {add, sub};`); Aufrufe `f(a, b)`, `(*f)(a, b)`, `ops[i](a, b)`, `p->press(x)`; `&add`, `f == add`.
+  Die Argumente werden gegen die Signatur geprüft. Nur Funktionen des Programms.
+- **cBelle: `struct` als Wert, `union`**: `a = b;`, `*p = *q;`, `a[i] = x;`, `struct p y = x;` kopieren die ganze
+  `struct` auf jedem Ziel; `union` legt alle Felder an Platz 0. Eine `struct` als Parameter (eine Kopie) und als
+  Rückgabewert (`struct p make(int x, int y)`, `y = make(1, 2);`, `make(1, 2).x`), bei Funktionen des Programms.
+- **cBelle: Felder einer `struct` wie in C:** ein einzelnes `char` oder `short` (`unsigned short`) und Arrays aus
+  `short` sind Felder; jedes Feld liegt auf einem Vielfachen seiner Größe, die `struct` wird auf ihr größtes Feld
+  aufgerundet (`struct { char a; short b; int c; }` 8 Bytes, `struct { unsigned char r, g, b; }` 3, im Array 3
+  auseinander), so passen `sizeof` und die Lage zu gcc und zu den Strukturen des Systems. Strukturen aus ganzen
+  Wörtern liegen wie bisher. Der Debugger zeigt die neuen Felder.
+- **cBelle: `long`:** `long`, `long int`, `unsigned long` und die Endungen `L`, `UL` sind `int` und `unsigned` auf den
+  Zielen, wo C `long` 32 Bit gibt (Windows, die 32-Bit-Ziele, die Boards, WebAssembly). Auf `linux-x64`,
+  `linux-arm64` und macOS, wo `long` in C 64 Bit hat, gibt cbelle eine Meldung statt eines stillen Unterschieds zu
+  gcc (`int` oder `long long` schreiben).
+- **cBelle: `rgb(pin, farbe)` auf dem ESP32-S3:** `#include "rgb.c"` gibt der RGB-LED (ein WS2812, GPIO 48 beim
+  DevKitC) die Farbe 0xRRGGBB über das RMT, derselbe Aufruf wie `rgb` der Konsole des ESP32-S31 (dort ist `rgb.c`
+  leer), so dient eine Quelle beiden Boards.
+- **cBelle: lokale Arrays und Structs, `&x`:** Eine Funktion kann `char buf[80]`, `int a[n]`, `struct node s` und
+  `struct node a[n]` haben (`n` eine Konstante), und `&x` gibt die Adresse eines Locals, eines Parameters oder einer
+  globalen Variablen (`swap(&a, &b)`, `divide(17, 5, &q, &r)`). Die Map-Datei enthält sie, der Debugger zeigt sie also.
+  Unter Windows wird ein Rahmen, der größer als eine Seite ist, am Anfang der Funktion Seite für Seite berührt, wie
+  es `__chkstk` tut. Auf linux-x64, linux-arm64 und macOS, deren Stack über 4 GB liegt, startet ein Programm auf einem
+  eigenen Stack: 8 MB im Programm zwischen Code und Daten, unter 2 GB (ein übergelaufener Stack stürzt am Code
+  darunter ab). Programme ohne sie ergeben dieselben Bytes wie vorher, außer auf diesen vier Zielen, wo jedes Programm
+  den neuen Start hat.
+- **cBelle: Zuweisung und `++` / `--` als Wert**, wie in C: `a = b = 0`, `if ((p = f()) != 0)`,
+  `while ((c = s[i]) != 0)`, `p[n++] = c`, `*p++ = c`, `c = *p++`, `++x` (der neue Wert), `x++` (der alte), auch bei
+  Elementen und Feldern (`a[i]++`, `p->n--`); ein `char`-Element gibt das gespeicherte Byte. Programme ohne sie
+  ergeben dieselben Bytes wie vorher.
+- **cBelle: `int` und `unsigned` gemischt ohne Cast**, wie in C: das `int` wird zum `unsigned`, in einer Rechnung,
+  einer Zuweisung, einem Argument, einem `return`, bei `?:` und `p + u`. Die ersten Warnungen von cbelle: bei `<`,
+  `<=`, `>`, `>=`, `/` und `%` eines `int` mit einem `unsigned` (`datei.c(12): warning: ...`, Exit-Code 0), denn dort
+  zählt `-1` als 4294967295. Die Erweiterung und die Tasks zeigen sie als Warnung. Programme, die schon vorher
+  übersetzt wurden, ergeben dieselben Bytes.
+- **cBelle: Arrays mit Startwerten**, global und lokal: `int t[] = {1, 2, 3};` (die Größe aus den Werten),
+  `unsigned m[4] = {0xFF};` (der Rest 0), `char s[] = "abc";`, `char d[] = {'a', 0};`, `long long v[] = {1, -2};`
+  auf den 64-Bit-Zielen. Die Werte eines globalen Arrays liegen in den Daten der Datei; ein lokales bekommt sie
+  jedes Mal, wenn seine Deklaration läuft, bei `int`, `unsigned` und `long long` aus beliebigen Ausdrücken
+  (`int p[2] = {a, b + 1};`).
+- **cBelle: `static` in einer Funktion**, wie in C: `static int aufrufe = 0;` behält seinen Wert von Aufruf zu
+  Aufruf. Es ist eine globale Variable mit dem Namen eines Locals ihres Blocks: Ihr Startwert (eine Konstante) steht
+  in den Daten, Arrays mit Startwerten, Puffer und `struct` gehen auch, und ihre Adresse bleibt nach dem `return`
+  gültig. Programme ohne `static` ergeben dieselben Bytes wie vorher.
+- **cBelle: `#if` und `#elif`** mit einer Bedingung, wie in C: Zahlen, Zeichen, `defined(NAME)`, `defined NAME` und
+  die Operatoren von C (`#if LEVEL > 2 && !defined(FAST)`); ein `#define`-Wert wird an seiner Stelle gelesen, ein
+  Name, den cbelle definiert (`_WIN32`), ist 1, ein unbekannter Name 0. Gerechnet wird mit `int`; `&&`, `||` und
+  `?:` lassen die andere Seite aus, `#if N && 10 / N` ist also keine Division durch 0. Programme ohne sie ergeben
+  dieselben Bytes wie vorher.
+- **cBelle: `goto`** zu einer Marke derselben Funktion, nach vorn oder zurück, wie in C (`goto fehler;` ...
+  `fehler: return -1;`), auch aus Schleifen und einem `switch` heraus; Marken haben eigene Namen. Programme ohne
+  `goto` ergeben dieselben Bytes wie vorher.
+- **cBelle: der Komma-Operator und die Escapes von C:** `a = 1, b = 2;`, `while (c = next(), c != 0)`,
+  `x = (a++, a * 2)`; oktale Escapes (`\012`, bis `\377`) und `\a \b \f \v \?`, auch in `#if`. `inline`, `register`
+  und `volatile` werden wie `const` überlesen (cbelle liest und schreibt jeden Zugriff, wie er dasteht). Programme
+  ohne sie ergeben dieselben Bytes wie vorher.
+- **cBelle: eigene Funktionen mit `...`**, wie in C: `int sum(int n, ...)` liest seine weiteren Argumente mit
+  `va_list`, `va_start`, `va_arg` (`int`, `unsigned`, ein Zeiger, auf den 64-Bit-Zielen `long long`), `va_end` und
+  `va_copy` nach `#include <stdarg.h>` (der eine Header, den cbelle ohne Datei kennt); eine `va_list` lässt sich
+  weitergeben. Die Argumente hinter `...` werden zuerst ausgerechnet, vom letzten an (C lässt die Reihenfolge offen).
+  Auf jedem Ziel. Programme ohne sie ergeben dieselben Bytes wie vorher.
+- **cBelle: `printf` auf jedem Ziel:** `#include "printf.c"` hinter `console.c` gibt `printf`, `sprintf`,
+  `snprintf`, `vprintf`, `vsprintf` und `vsnprintf`, in cBelle geschrieben (`cBelle\lib\printf.c`), mit demselben Text
+  auf dem PC, im Browser und auf den Boards: `%d %i %u %o %x %X %c %s %p %%`, die Flags, Breite und Genauigkeit (auch
+  `*`), `hh h l j z t` und auf den 64-Bit-Zielen `ll`; kein `%f` (cBelle hat kein `float`).
+- **cBelle: `#include <stdio.h>` und die anderen Header von C:** `stdio.h`, `stdlib.h`, `string.h`, `ctype.h`,
+  `stddef.h`, `stdbool.h`, `limits.h` in `cBelle\lib\include` (gefunden über `-I cBelle\lib`), ihre
+  Funktionen in cBelle geschrieben (`getchar`, `putchar`, `puts`, `atoi`, `rand`, `strlen`, `strcmp`, `memcpy`,
+  `isdigit`, `toupper` ...). Ein Header und was er mitbringt, wird nur einmal gelesen, so passen `<stdio.h>` und
+  `"console.c"` zusammen; eine eigene Datei des Programms zweimal bleibt ein Fehler. Ein Programm aus dem Buch,
+  das mit `printf` schreibt und mit `getchar` liest, läuft jetzt unverändert.
+- **cBelle: WebAssembly** (`--target wasm32-wasi`): ein `.wasm`-Modul für WASI, das in Node
+  (`node cBelle\tests\wasm_run.mjs hello.wasm`), in wasmtime oder in einem Browser mit einer WASI-Anbindung läuft. Die
+  Funktionen ohne Rumpf sind Importe von WASI; `-I cBelle\lib\wasi -I cBelle\lib` gibt `print`, `put_char`,
+  `get_char`, `args`, `millis`, Dateien und `exit`, `malloc.c` gibt `malloc` und `free`. WebAssembly kennt keine freien
+  Sprünge, darum ist jede Funktion eine Schleife mit einem Block je Label, die jeden Sprung erlaubt. cBelle übersetzt sich selbst in
+  `cBelle\bin\cbelle.wasm`, das in Node dieselben Bytes wie `cbelle.exe` erzeugt.
+- **cBelle im Browser** (`cBelle\web`): eine Seite mit Editor, 17 Beispielen, dem Compiler `cbelle.wasm` und dem
+  Programm, das er schreibt; beide laufen in der Seite (ein Worker mit eigener WASI-Anbindung über Dateien im
+  Speicher), nichts geht an einen Server. Für jedes andere Ziel (Windows, Linux, macOS, die Boards) bietet die Seite
+  das Programm und seine Map-Datei zum Herunterladen an; das Beispiel `cbelle.c` gibt den Compiler selbst für jedes
+  System, mit den Bytes von `cBelle\bin`. `python cBelle\web\build.py` schreibt die Seite nach `cBelle\web\out`;
+  geprüft in Chrome, Edge und Firefox. Online unter https://asmonite.com/cbelle/ und
+  https://nilsbe.github.io/cBelle/.
+- **cBelle im Browser, aufs Board:** In Chrome und Edge (Web Serial) verbindet sich die Seite mit dem USB-Port eines
+  Boards, bringt das Programm in seinen RAM oder sein Flash, zeigt, was das Board schreibt, und nimmt eine Zeile für
+  es an; Prepare Board schreibt die Konsole von Asmonite aufs Board (die ESP32-Familie über ihr Boot-ROM, einen Pico
+  als UF2-Datei auf das Laufwerk seines USB-Boots, das man auf der Seite auswählt). Das macht der Uploader `cbrun` von
+  cBelle, übersetzt als `cbrun.wasm`: Seinen Port bedient Web Serial, und JSPI lässt sein C auf den Port warten. So
+  bleibt der ganze Weg vom Quelltext bis zum laufenden Board im Browser, ohne etwas zu installieren.
+- **Konsole 8: ein Debug-Monitor in den Konsolen von ESP32-S3, ESP32-C3 und ESP32-S31.** Ein Programm startet unter ihm
+  über denselben USB-Port, ohne USB-JTAG: Die Breakpoints sind Break-Befehle im RAM, Strg+C hält das Programm mit allen
+  Registern an, und der Debugger liest und schreibt Register und Speicher. Auf C3 und S31 ist es das Paket `T` mit einem
+  Einsprung (`ebreak` als Breakpoints), auf dem S3 `T 0 2` (der Debug-Monitor des ESP32, mit den Vektoren der Konsole).
+  Der Debugger der VS-Code-Erweiterung von cBelle nutzt ihn; Asmonite debuggt diese Boards wie bisher über USB-JTAG. Der
+  Board Manager bietet für eine ältere Konsole „Prepare Board“ an.
+- **cBelle: Programme für macOS auf Apple Silicon** (`--target macos-arm64`, cBelle 1.1.0): ein Mach-O für arm64, das
+  nativ läuft, ohne Rosetta 2 (das Apple nach macOS 27 beendet). macOS hält die unteren 4 GB eines arm64-Programms
+  frei, darum ist ein Zeiger von cBelle dort ein Abstand von 32 Bit zum Anfang des Programms, den das Register x28
+  hält; der Heap ist ein Segment des Programms. `int` und Zeiger bleiben 32 Bit, die Sprache bleibt gleich. macOS
+  startet ein solches Programm nur signiert: `codesign -s - <programm>`. cBelle übersetzt sich auch auf Apple Silicon
+  nativ selbst (in 0,09 s), und sein Bootstrap mit clang braucht kein Rosetta mehr. Geprüft auf macOS 26; aus
+  Asmonite noch nicht debuggbar.
+- **cBelle: `malloc` auf jedem System:** `#include "malloc.c"` mit `-I cBelle\lib\<system> -I cBelle\lib` gibt
+  `malloc`, `calloc`, `realloc` und `free` mit derselben Quelle auf Windows, Linux und macOS. Auf macOS kommen sie aus
+  einem Heap des Programms (das `malloc` der libSystem gibt Adressen, die ein Zeiger von cBelle nicht erreicht), auf
+  Windows und Linux aus der C-Bibliothek.
+- **cBelle: `->`, `[ ]` und `.` hinter einer Klammer:** `(p + 1)->value`, `(p + 1)[i]`, auch links vom `=` und hinter
+  `&` (`&(p + 1)->value`), wie in C. Bisher hörte cBelle an der `)` auf und meldete etwas Irreführendes (ein fehlendes
+  `,` oder einen falschen Typ bei `return`).
+- **cBelle: Zeiger auf Zeiger und Arrays von Zeigern**, wie in C: `char **argv`, `int **pp`, `struct node **link`,
+  `char ***p` als Variablen, Parameter, Rückgabewerte, Felder und Casts; `&p` eines Zeigers ist ein Zeiger auf ihn,
+  `*pp` und `pp[i]` sind wieder Zeiger, `p[i][j]` ein Zeichen. Arrays von Zeigern (`char *names[10];`) auf oberster
+  Ebene, lokal und als Feld, auch mit Strings als Startwerten (`char *words[] = {"pear", "fig"};`), und
+  `char *msg = "hi";` auf oberster Ebene (`main` setzt die Adressen an seinem Anfang ein). `int main(int argc,
+  char **argv)` auf jedem Ziel mit `#include "console.c"`: `argv[0]` der Name des Programms (auf einem Board ""),
+  dahinter die Wörter von `args()` (ein Text in `"..."` ein Wort), `argv[argc]` 0. Programme ohne sie ergeben
+  dieselben Bytes wie vorher, und cbelle übersetzt sich so schnell wie vorher.
+- **cBelle: Ins Programm kommen nur die Funktionen, die `main` erreicht** (aufgerufen, mit `&` genommen oder als
+  Argument übergeben, auch über andere Funktionen). Eine Bibliothek kostet nur, was ein Programm davon nutzt:
+  `int main() { return 0; }` mit `#include <stdio.h>` hat 2048 statt 8704 Bytes, ein `printf`-Programm 6144 statt
+  8704; die Tests und Beispiele sind zusammen 12,7 % kleiner. Jede Funktion wird weiter übersetzt und geprüft, ein
+  Fehler in einer ungenutzten bleibt ein Fehler; die Map-Datei nennt nur die Funktionen im Programm.
+
+### Behoben
+- **cBelle unter Linux und macOS:** `cbelle --help` zeigte `-I lib\pico`; unter Linux ist das kein Ordner, und cbelle
+  nahm mit einer rätselhaften Meldung die `console.c` von Windows. Die Hilfe schreibt jetzt `/`, und unter Linux und
+  macOS ist ein `\` in einem Pfad ein `/`. `bootstrap.sh` baut `linux-arm` auf einem 32-Bit-System mit 64-Bit-Kernel
+  (Raspberry Pi OS 32 Bit auf einem Pi 4), und `cbelle.c` lässt sich mit tcc auf ARM übersetzen, wo `arm` ein Makro
+  ist (gemeldet im Raspberry-Pi-Forum).
+
 ## 0.22.0 – 2026-12-06
 
 ### Neu
