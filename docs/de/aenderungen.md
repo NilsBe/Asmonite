@@ -6,6 +6,26 @@ Versionsnummern: MAJOR.MINOR.PATCH. Solange MAJOR 0 ist, darf ein MINOR-Schritt 
 vorhandene Quelltexte bedeuten; solche Änderungen stehen unter „Geändert“ und sind mit
 **(Quelltexte)** markiert.
 
+## 0.25.0 – 2026-12-17
+
+Mit cBelle 1.3.0 (`cbelle --version`; der Compiler unverändert, seine Bibliothek mit den Namen `con_` unten).
+
+### Geändert
+
+- **(Quelltexte) cBelle: Ein Programm mit `<stdio.h>` darf eigene Funktionen `print`, `millis`, `args` ... haben, wie
+  in C.** Die Bibliothek nennt die Funktionen der Konsole `con_print`, `con_println`, `con_millis`, `con_args`,
+  `con_put_char`, `con_file_read` ... (`lib\<Ziel>\console_core.c`), und die Header nehmen nur diese Namen.
+  `#include "console.c"` gibt einem Programm die kurzen Namen wie bisher, als Makros (`#define print con_print`); die
+  Programme für die Boards bleiben gleich, Byte für Byte. Ein Programm, das mit `<stdio.h>` allein `print` oder
+  `millis` rief, braucht jetzt auch `#include "console.c"`. Map-Datei und Debugger zeigen die Namen mit `con_`. Eine
+  lokale Variable mit dem Namen einer Konsolenfunktion (`int args`) holt diese Funktion nicht mehr ins Programm. 70
+  der 87 K&R-Programme geben die Ausgabe von gcc (6.8 mit eigenem `print`).
+
+### Behoben
+
+- **C in Asmonite: `#include <stdio.h>` fand nichts.** Das ZIP hatte die Bibliothek von cBelle ohne ihre Header
+  (`cBelle\lib\include`, seit 0.23.0); jetzt sind sie drin, und `release.py` bricht ab, wenn `stdio.h` fehlt.
+
 ## 0.24.0 – 2026-12-16
 
 Mit cBelle 1.3.0 (`cbelle --version`), das auch einzeln erscheint:

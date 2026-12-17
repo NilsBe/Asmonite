@@ -5,6 +5,26 @@ What changed from version to version. German: [docs/de/aenderungen.md](docs/de/a
 Version numbers: MAJOR.MINOR.PATCH. While MAJOR is 0, a MINOR step may change what
 existing sources mean; such changes are listed under "Changed" and marked **(sources)**.
 
+## 0.25.0 – 2026-12-17
+
+With cBelle 1.3.0 (`cbelle --version`; the compiler unchanged, its library with the names `con_` below).
+
+### Changed
+
+- **(sources) cBelle: a program with `<stdio.h>` may name its own functions `print`, `millis`, `args` ..., as in C.**
+  The library calls the functions of the console `con_print`, `con_println`, `con_millis`, `con_args`, `con_put_char`,
+  `con_file_read` ... (`lib\<target>\console_core.c`), and the headers take only these names. `#include "console.c"`
+  gives a program the short names as before, as macros (`#define print con_print`), so the programs for the boards
+  stay the same, byte for byte. A program that called `print` or `millis` with only `<stdio.h>` now needs
+  `#include "console.c"` as well. The map and the debugger show the `con_` names. A local variable with the name of a
+  function of the console (`int args`) no longer brings that function into the program. 70 of the 87 K&R programs
+  give the output of gcc (6.8 with its own `print`).
+
+### Fixed
+
+- **C in Asmonite: `#include <stdio.h>` found nothing.** The ZIP had the library of cBelle without its headers
+  (`cBelle\lib\include`, since 0.23.0); now they are in it, and `release.py` stops if `stdio.h` is missing.
+
 ## 0.24.0 – 2026-12-16
 
 With cBelle 1.3.0 (`cbelle --version`), released on its own at
