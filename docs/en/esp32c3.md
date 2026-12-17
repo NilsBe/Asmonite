@@ -14,8 +14,8 @@ flash, **with one USB cable, without a debug probe, without OpenOCD and without 
 
 Tested with the LuatOS ESP32C3-CORE (the simple version with one USB-C port at the chip; 4 MB flash, run in DIO mode;
 LEDs at GPIO 12 and 13) and with a board with two USB-C ports and an RGB LED WS2812 at GPIO 8 (one port goes to the
-chip, the other one to UART0 over a CH340). Other boards whose USB port goes straight to the chip (GPIO 18 and 19) should work the same way;
-boards with a USB-serial chip of their own (CP2102, CH340, CH343) give no USB JTAG.
+chip, the other one to UART0 over a CH340). Other boards whose USB port goes straight to the chip (GPIO 18 and 19)
+should work the same way; boards with a USB-serial chip of their own (CP2102, CH340, CH343) give no USB JTAG.
 
 ## Requirements
 
@@ -25,10 +25,10 @@ boards with a USB-serial chip of their own (CP2102, CH340, CH343) give no USB JT
 
 ## Setting up once: the USB JTAG
 
-Windows gives the JTAG part of the USB port the driver WinUSB by itself, but not the entry that programs need to open it.
-In Asmonite: **Debug > Debug targets > ESP32-C3 > Set up the USB JTAG**. Windows asks for administrator rights once; then
-**Test the connection** should say that the board answers. Windows keeps this for each board (it knows the board by its
-serial number, the MAC address of the chip), at every USB port of the computer: a second board needs the button once
+Windows gives the JTAG part of the USB port the driver WinUSB by itself, but not the entry that programs need to open
+it. In Asmonite: **Debug > Debug targets > ESP32-C3 > Set up the USB JTAG**. Windows asks for administrator rights once;
+then **Test the connection** should say that the board answers. Windows keeps this for each board (it knows the board by
+its serial number, the MAC address of the chip), at every USB port of the computer: a second board needs the button once
 more.
 
 ## A program in the RAM
@@ -118,37 +118,35 @@ terminal on the COM port of the board (the tab Serial):
 | `name`, `name set name`, `name clear` | the name of the board in the network (DHCP, mDNS: `name.local`) |
 | `info`, `reset`, `help` | the chip, a reset, the commands |
 
-A program for the console runs in the RAM from `0x40380000` (up to `0x403A7FFF`; above it lie the WiFi and the
-console): `.target esp32c3`, `.arch riscv32`, `.imagebase 0x40380000`, then **Debug > Upload and Run** (or
-**Project > Compile and Upload** and `run name` in the terminal later). It gets the text of its arguments in `a0` and ends with `ret` (its code in
-`a0`), with `exit(code)` from any depth, by an exception (the console says which one and where) or by Ctrl+C. The
+A program for the console runs in the RAM from `0x40380000` (up to `0x403A7FFF`; above it lie the WiFi and the console):
+`.target esp32c3`, `.arch riscv32`, `.imagebase 0x40380000`, then **Debug > Upload and Run** (or **Project > Compile and
+Upload** and `run name` in the terminal later). It gets the text of its arguments in `a0` and ends with `ret` (its code
+in `a0`), with `exit(code)` from any depth, by an exception (the console says which one and where) or by Ctrl+C. The
 functions of the console for programs are at `0x403CC200`, a jump of 4 bytes each, in the order of the ESP32: exit,
 version, put_char, get_char, poll_char, print, millis, file_size, file_read, file_write, flash_read, args.
 `boards/esp32c3/contest.asm` uses some of them.
 
-The WiFi: `wlan set` asks for the name of the network and its password (without echo; the board keeps the key of
-WPA2, not the password). The board connects in the background, gets an address by DHCP (`WiFi: connected, address
-a.b.c.d (esp32c3-xxxx.local).`), answers ARP, ping and mDNS for its name, and starts the WiFi by itself after a
-reset; `wlan off` keeps it off, also after a reset. `name set keller` gives the board another name (for the router
-and `keller.local`; `name clear`: the one of the MAC again); `wlan set` and `wlan clear` keep it. The C3 has one
-core: the WiFi service at `0x403A8000` gives the tasks of the WiFi a turn every 10 ms by a timer, also while a
-program computes, and its own task keeps the connection, answers ARP, ping and mDNS and renews the address
-(`wlan/wlannet_c3.asm`). A program that needs the WiFi calls the service itself (see
-`wlan/wlansvc_c3.asm`; `wifi_get_ip` gives the address, the mask, the router and the name server). On the ESP32 and
-the ESP32-S3 DHCP is in the console instead, only because their service has no room for it; there the address is
-renewed only while the console runs.
+The WiFi: `wlan set` asks for the name of the network and its password (without echo; the board keeps the key of WPA2,
+not the password). The board connects in the background, gets an address by DHCP (`WiFi: connected, address a.b.c.d
+(esp32c3-xxxx.local).`), answers ARP, ping and mDNS for its name, and starts the WiFi by itself after a reset;
+`wlan off` keeps it off, also after a reset. `name set keller` gives the board another name (for the router and
+`keller.local`; `name clear`: the one of the MAC again); `wlan set` and `wlan clear` keep it. The C3 has one core: the
+WiFi service at `0x403A8000` gives the tasks of the WiFi a turn every 10 ms by a timer, also while a program computes,
+and its own task keeps the connection, answers ARP, ping and mDNS and renews the address (`wlan/wlannet_c3.asm`). A
+program that needs the WiFi calls the service itself (see `wlan/wlansvc_c3.asm`; `wifi_get_ip` gives the address, the
+mask, the router and the name server). On the ESP32 and the ESP32-S3 DHCP is in the console instead, only because their
+service has no room for it; there the address is renewed only while the console runs.
 
 ## C on the ESP32-C3
 
-Asmonite compiles C with its own compiler cBelle (`cbelle.exe`, a subset of C without floating point;
+Asmonite compiles C with its own compiler cBelle (`cbelle.exe`, a subset of C, on the boards without floating point;
 [github.com/NilsBe/cbelle](https://github.com/NilsBe/cbelle)). A program with `#pragma target esp32c3` (or without a
-line `#pragma target`
-when **Project > Target** is the C3) becomes code for the RAM of the programs from `0x40380000`; Asmonite loads it
-over the USB JTAG and debugs it **in its source** (F9, F7, F8): breakpoints, one F8 per line, the variables under the
-mouse and in the window Watch. The console starts it (the stack of the programs, Ctrl+C, `exit`; its output and "Program
-ended" in the tab Serial) and is at its prompt again afterwards. So that it is not interrupted in the middle of its WiFi
-service, it stops by itself at a safe place for the debugger (from console 7; **Prepare Board** replaces an older one).
-Compile and Upload puts the program onto the board as a file.
+line `#pragma target` when **Project > Target** is the C3) becomes code for the RAM of the programs from `0x40380000`;
+Asmonite loads it over the USB JTAG and debugs it **in its source** (F9, F7, F8): breakpoints, one F8 per line, the
+variables under the mouse and in the window Watch. The console starts it (the stack of the programs, Ctrl+C, `exit`; its
+output and "Program ended" in the tab Serial) and is at its prompt again afterwards. So that it is not interrupted in
+the middle of its WiFi service, it stops by itself at a safe place for the debugger (from console 7; **Prepare Board**
+replaces an older one). Compile and Upload puts the program onto the board as a file.
 
 `#include "console.c"` brings the functions of the console (from `cBelle/lib/esp32c3/`), `wifi.c` the WiFi over the
 service and `cpuclock.c` the clock. The examples in `examples/common/` run here too; those with WiFi (`scan`,

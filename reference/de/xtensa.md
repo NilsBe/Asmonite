@@ -10,7 +10,6 @@ Neu bei Xtensa? Lies zuerst `xtensa` (der Prozessor in Kürze), `registers`, `wi
 
 Xtensa ist ein 32-Bit-RISC-Prozessor von Cadence, den jeder Chiphersteller für seine Zwecke zusammenstellt; der ESP32
 hat einen LX6, der ESP32-S3 einen LX7 (mit `salt` und `saltu`, die dem LX6 fehlen). Das Besondere:
-
 - **Befehle mit 24 Bit**, und Kurzformen mit 16 Bit und `.n` (`add.n`, `l32i.n`, `mov.n`, `ret.n` …): die Option
   Code Density. Der Assembler wählt keine Kurzform von selbst: Schreib `.n`, wo du sie willst.
 - **Registerfenster:** 16 Register `a0` bis `a15` sind ein Fenster auf 64 echte; ein Aufruf dreht das Fenster, so
@@ -52,12 +51,12 @@ Verwandt: `window`, `rsr`, `sar`
 
 ## window, call4, call8, call12, callx4, callx8, callx12, entry, retw, retw.n – Aufrufe mit Registerfenster
 
-Die 16 Register `a0` .. `a15` sind ein Fenster auf 64 echte Register (`WINDOWBASE` sagt, wo es beginnt). `call8
-func` legt die Rücksprungadresse in `a8` ab und merkt sich den Schritt (8) in `PS.CALLINC`; `entry a1, 32` am Anfang
-von `func` dreht das Fenster um 8 Register und legt den Stackrahmen an: Das `a8` des Aufrufers ist jetzt das `a0` von
-`func`, seine `a10` .. `a15` sind die `a2` .. `a7` von `func` (die Argumente), und das neue `a1` ist das alte weniger
-32. `retw` dreht das Fenster zurück und kehrt zurück: Der Aufrufer hat seine Register `a0` .. `a7` wie vorher, das
-Ergebnis steht in seinem `a10` (dem `a2` von `func`).
+Die 16 Register `a0` .. `a15` sind ein Fenster auf 64 echte Register (`WINDOWBASE` sagt, wo es beginnt). `call8 func`
+legt die Rücksprungadresse in `a8` ab und merkt sich den Schritt (8) in `PS.CALLINC`; `entry a1, 32` am Anfang von
+`func` dreht das Fenster um 8 Register und legt den Stackrahmen an: Das `a8` des Aufrufers ist jetzt das `a0` von
+`func`, seine `a10` .. `a15` sind die `a2` .. `a7` von `func` (die Argumente), und das neue `a1` ist das alte
+weniger 32. `retw` dreht das Fenster zurück und kehrt zurück: Der Aufrufer hat seine Register `a0` .. `a7` wie vorher,
+das Ergebnis steht in seinem `a10` (dem `a2` von `func`).
 
 ```asm
 _start:

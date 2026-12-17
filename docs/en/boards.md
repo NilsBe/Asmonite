@@ -84,15 +84,15 @@ the console into the flash over the boot ROM and makes its file system when ther
 
 The boards with serial output have an example that writes "Hello, world!" this way: `examples/esp32/hello_uart_ram.asm`,
 `examples/esp32s3/hello_usb_ram.asm`, `examples/esp32c3/blink_ram.asm` (a line at each change of the LEDs),
-`examples/pico2/hello_console.asm`, `examples/pico/hello_console.asm` (through the console), `examples/stm32/hello_uart_ram.asm`.
+`examples/pico2/hello_console.asm`, `examples/pico/hello_console.asm` (through the console),
+`examples/stm32/hello_uart_ram.asm`.
 
 ## What the consoles can do
 
 The console of Asmonite on each board, its WiFi (the W of the Pico) and the programs in C for it, as the code has them
 now. The programs are compiled by cBelle, the C compiler of Asmonite
 ([github.com/NilsBe/cbelle](https://github.com/NilsBe/cbelle)); before it came aBelle, a small language of its own with
-the look of Python. "–" is missing yet; the aim is the
-same on every board, as far as its hardware allows.
+the look of Python. "–" is missing yet; the aim is the same on every board, as far as its hardware allows.
 
 | | ESP32 | ESP32-S3 | Pico, Pico 2 (W) | ESP32-C3 | ESP32-S31 |
 |---|---|---|---|---|---|
@@ -126,7 +126,7 @@ the frames over UART0 (460800 baud) to the console, which does ARP, ping and DHC
 ESP8285 came with (an AT firmware) is overwritten.
 
 Files go onto every board over the packets of its console (Board Manager: Upload File...; Compile and Upload); no
-console has a command to type a file in. The functions of the console for programs: the ESP32, the S3, the C3 and the S31 have the same twelve
-(exit … args), the C3 and the S31 also `wifi_up` (the WiFi on), the S31 `rgb` (the RGB LED); the Pico and the Pico 2 also `led` and `wl_call` (their WiFi);
-`file_write` writes a file there too (as on the ESP boards), only `flash_read` answers -1 there yet (a program reads
-the flash at 0x10000000 itself).
+console has a command to type a file in. The functions of the console for programs: the ESP32, the S3, the C3 and the
+S31 have the same twelve (exit … args), the C3 and the S31 also `wifi_up` (the WiFi on), the S31 `rgb` (the RGB LED);
+the Pico and the Pico 2 also `led` and `wl_call` (their WiFi); `file_write` writes a file there too (as on the ESP
+boards), only `flash_read` answers -1 there yet (a program reads the flash at 0x10000000 itself).

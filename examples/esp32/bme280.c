@@ -12,7 +12,7 @@
 // boards with a BME280 have pull-ups of their own; the pull-ups inside the ESP32 are switched on as well.
 //
 // The formulas that turn the raw values into degrees, pascal and percent are the ones of the datasheet of Bosch, in
-// whole numbers of 32 bits (cBelle has no floating point): the temperature in 1/100 degree, the pressure in pascal
+// whole numbers of 32 bits (cBelle has no floating point on the boards): the temperature in 1/100 degree, the pressure in pascal
 // (1/100 hPa), the humidity in 1/1024 percent.
 
 #pragma target esp32

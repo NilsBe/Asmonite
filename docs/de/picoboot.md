@@ -77,10 +77,10 @@ hält das Programm am Befehl an: „a HardFault at ...“. Auch ein `bkpt` im Pr
 
 Ein kleiner Stub von Asmonite (268 Bytes bei `0x2003F000`, `src/debugger/picobootstub.asm`) wird vom Boot-ROM
 aufgerufen (der Befehl EXEC von PICOBOOT). Er hebt die Register des Boot-ROMs auf, schaltet die Interrupts ab, setzt
-eine eigene Vektortabelle ein, lädt die Register des Programms und springt an seinen pc. Ohne einen Debugger an seinen SWD-Pins
-macht der Cortex-M0+ aus einem `bkpt` einen HardFault: Der Stub nimmt ihn an, hebt die Register des Programms auf, stellt alles
-des Boot-ROMs wieder her und kehrt zu ihm zurück. Dann antwortet der USB-Boot wieder, und Asmonite liest die Register
-und den Speicher über USB.
+eine eigene Vektortabelle ein, lädt die Register des Programms und springt an seinen pc. Ohne einen Debugger an seinen
+SWD-Pins macht der Cortex-M0+ aus einem `bkpt` einen HardFault: Der Stub nimmt ihn an, hebt die Register des Programms
+auf, stellt alles des Boot-ROMs wieder her und kehrt zu ihm zurück. Dann antwortet der USB-Boot wieder, und Asmonite
+liest die Register und den Speicher über USB.
 
 Ein Breakpoint ist ein `bkpt`, das Asmonite nur während des Laufs ins RAM schreibt; beim Halt steht der Befehl wieder
 dort. Ein Schritt setzt ein `bkpt` an jede Adresse, zu der der Befehl gehen kann (der nächste, das Ziel eines Sprungs,
@@ -119,9 +119,9 @@ neben einer Sitzung über den USB-Boot.
   des Flashs, das Asmonite noch nicht macht) und nicht die Peripherie (das Programm selbst kann sie benutzen).
 - Das Programm läuft mit den Takten, die das Boot-ROM für USB eingerichtet hat (48 MHz).
 - **Der Pico 2 (RP2350) lässt sich so nicht debuggen**; er wird über seine Konsole debuggt
-  ([riscv-pico2.md](riscv-pico2.md)). Sein USB-Boot hat zwar auch PICOBOOT, und Windows nimmt ihn ohne jede Einrichtung, aber zwei Dinge
-  fehlen (ausprobiert an einem Pico 2): Es gibt den Befehl EXEC nicht mehr (die Antwort ist „unbekannter Befehl“),
-  das Boot-ROM kann den Stub also nicht aufrufen und die Kontrolle zurückbekommen; und ein Halt über einen Neustart in
-  den USB-Boot ist auch kein Ausweg, denn das Boot-ROM des RP2350 löscht das ganze RAM, bevor es in den USB-Boot geht:
-  Programm, Stack und Daten wären weg. Über seinen USB-Boot ließe sich ein Programm nur laden und starten, ohne Halt:
-  Das macht die UF2-Datei auf dem Laufwerk `RP2350` schon.
+  ([riscv-pico2.md](riscv-pico2.md)). Sein USB-Boot hat zwar auch PICOBOOT, und Windows nimmt ihn ohne jede
+  Einrichtung, aber zwei Dinge fehlen (ausprobiert an einem Pico 2): Es gibt den Befehl EXEC nicht mehr (die Antwort
+  ist „unbekannter Befehl“), das Boot-ROM kann den Stub also nicht aufrufen und die Kontrolle zurückbekommen; und ein
+  Halt über einen Neustart in den USB-Boot ist auch kein Ausweg, denn das Boot-ROM des RP2350 löscht das ganze RAM,
+  bevor es in den USB-Boot geht: Programm, Stack und Daten wären weg. Über seinen USB-Boot ließe sich ein Programm nur
+  laden und starten, ohne Halt: Das macht die UF2-Datei auf dem Laufwerk `RP2350` schon.

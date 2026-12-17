@@ -6,10 +6,10 @@
 tool. **Program. Upload. Run and test.**
 
 Asmonite builds programs in **C** or **assembly** for the board on the USB cable and runs them there (F9). The
-debugger works right on the board: breakpoints, single step (step into), step over and run to cursor, in the C
-source as well as in assembly. The same C program runs on each of these boards. The Asmonite console on the board
-provides the WiFi: ping, DHCP, `name.local`, even while a program is running.
-**Without ESP-IDF, without an SDK, without OpenOCD, without a debug probe.**
+debugger works right on the board: breakpoints, single step (step into), step over and run to cursor, in the C source
+as well as in assembly. The same C program runs on each of these boards. The Asmonite console on the board provides
+the WiFi: ping, DHCP, `name.local`, even while a program is running. **Without ESP-IDF, without an SDK, without
+OpenOCD, without a debug probe.**
 
 | Architecture | Boards |
 |---|---|
@@ -20,7 +20,7 @@ provides the WiFi: ping, DHCP, `name.local`, even while a program is running.
 These chips are in a great many current boards: the DevKits of Espressif, boards from LilyGO, Seeed (XIAO),
 M5Stack, the Picos and their clones. Tested with the boards listed in [docs/en/boards.md](docs/en/boards.md).
 
-Free, one small ZIP, nothing to install. Current version: **0.23.0** | Website:
+Free, one small ZIP, nothing to install. Current version: **0.24.0** | Website:
 [asmonite.com](https://asmonite.com) | Chat: [Discord](https://discord.gg/vVf7yqpyR)
 
 ![A C program on the ESP32 at a breakpoint while the WiFi runs](assets/esp32-wifi-debug.png)
@@ -32,10 +32,11 @@ Free, one small ZIP, nothing to install. Current version: **0.23.0** | Website:
   board type by itself. After that: the files and programs on the board, the WiFi, the clock, and for each board only
   the buttons that fit it. A console that needs an update shows in orange.
   [docs/en/board-manager.md](docs/en/board-manager.md)
-- **C with cBelle**, the small C compiler of Asmonite (`cbelle.exe` in the ZIP): a subset of C without
-  floating point, compiled in milliseconds. One program for every board: without a line `#pragma target` Asmonite
-  compiles for the board of the tab Serial. The language: [asmonite.com/en/c.html](https://asmonite.com/en/c.html)
-  and its own repository [NilsBe/cbelle](https://github.com/NilsBe/cbelle).
+- **C with cBelle**, the small C compiler of Asmonite (`cbelle.exe` in the ZIP): a subset of C (floating point and
+  `<math.h>` on x86, x64, ARM64 and WebAssembly, not yet on the boards), compiled in milliseconds. One program for every
+  board: without a line `#pragma target` Asmonite compiles for the board of the tab Serial. The language:
+  [asmonite.com/en/c.html](https://asmonite.com/en/c.html) and its own repository
+  [NilsBe/cbelle](https://github.com/NilsBe/cbelle).
 - **Debugging over the USB cable**: Asmonite uploads and runs the program (F9), then breakpoints, F7 / F8, run to
   cursor, pause, the variables in Watch and under the mouse; registers and memory for assembly. No JTAG probe, no BOOT
   button, no reset. Output and Stop in the tab Serial.
@@ -91,7 +92,8 @@ The tool began as an assembler for Windows, and all of that is still there:
 - **Assembler for Windows and DOS**: real programs from `.asm` files, Windows PE (x86, x64, ARM64, ARM32/Thumb-2)
   and DOS (`.com`, `.exe`); syntax like NASM/MASM in Intel notation, plus `func`, `call Name(args)`, `if` / `else`
   and `do ... while`. Differences to NASM: [docs/en/nasm-differences.md](docs/en/nasm-differences.md). C for Windows
-  too (an x86 exe, functions of DLLs with `#pragma import`).
+  too (x86, x64, ARM and ARM64): console programs, programs with windows through `<windows.h>` (with an icon and a
+  manifest), DLLs of its own (`#pragma dll`), functions of DLLs with `#pragma import`.
 - **Debugger**: Windows programs on this computer, x64 through a helper process, ARM programs on a Windows-on-ARM
   computer, DOS programs in QEMU with FreeDOS. F1 also explains the imported Windows functions and DOS and BIOS
   interrupts.

@@ -210,6 +210,7 @@ Asmonite außerdem, ob das angeschlossene Gerät das richtige ist (die Chip-ID),
 Pico; `rp2040` geht auch)
 
 Was `.target pico2` prüft:
+
 - `.arch riscv32` (die RISC-V-Kerne) oder `.arch thumb` (die Arm-Kerne)
 - `.imagebase` im RAM (`0x20000000`, 520 KB) oder im Flash (`0x10000000`, 4 MB), und das Programm passt hinein
 - ein Programm für den Flash hat in seinen ersten 4 KB einen IMAGE_DEF-Block, dessen IMAGE_TYPE zu `.arch`
@@ -218,6 +219,7 @@ Was `.target pico2` prüft:
   mit gesetztem Bit 0 (`dd _start + 1`)
 
 Was `.target pico` prüft:
+
 - `.arch thumb`, und nur die Befehle des Cortex-M0+ (ARMv6-M): von den 32-Bit-Befehlen nur `bl`, `msr`, `mrs`,
   `dmb`, `dsb`, `isb`; kein `movw`/`movt`, keine `.w`-Formen, kein `cbz`, `cbnz`, `it`
 - `.imagebase` im RAM (`0x20000000`, 264 KB) oder im Flash (`0x10000000`, 2 MB), und das Programm passt hinein

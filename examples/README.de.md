@@ -6,14 +6,14 @@ Assembler sind die ersten hier (siehe am Ende), die anderen kommen Board für Bo
 
 `common/` enthält Programme, die auf jedem Board laufen (ESP32, ESP32-S3, ESP32-C3, ESP32-S31, Raspberry Pi Pico und
 Pico 2, auch mit WLAN); Asmonite übersetzt sie für das Board, das du benutzt. Was sie mit `#include` einbinden
-(`console.c`, `net.c`), ist die Bibliothek von cBelle ([`lib`](https://github.com/NilsBe/cbelle/tree/main/lib) in seinem
-Repository): `lib/` für jedes Board,
-`lib/<board>/` für eines; in der ZIP-Datei liegt sie in `cBelle\lib` neben Asmonite.exe. `<board>/` enthält Programme
-nur für ein Board, weil sie seine Hardware nutzen (Pins, Sensoren, sein Display); `windows_intel/` die für Windows.
+(`console.c`, `net.c`), ist die Bibliothek von cBelle ([`lib`](https://github.com/NilsBe/cbelle/tree/main/lib) in
+seinem Repository): `lib/` für jedes Board, `lib/<board>/` für eines; in der ZIP-Datei liegt sie in `cBelle\lib`
+neben Asmonite.exe. `<board>/` enthält Programme nur für ein Board, weil sie seine Hardware nutzen (Pins, Sensoren,
+sein Display); `windows_intel/` die für Windows.
 
-So startest du eines: Starten (F9) übersetzt es für das Board im Tab Serial und lässt es laufen; Argumente kommen
-in Run > Parameters. Oder du lädst es im Board Manager hoch (oder mit Project > Compile and Upload) und tippst seinen Namen in
-die Konsole des Boards, die Argumente nach dem Namen: `ping 192.168.1.20`, nicht `run ping 192.168.1.20`.
+So startest du eines: Starten (F9) übersetzt es für das Board im Tab Serial und lässt es laufen; Argumente kommen in
+Run > Parameters. Oder du lädst es im Board Manager hoch (oder mit Project > Compile and Upload) und tippst seinen
+Namen in die Konsole des Boards, die Argumente nach dem Namen: `ping 192.168.1.20`, nicht `run ping 192.168.1.20`.
 
 <!-- EXAMPLES_BEGIN: made from catalog.txt by tools/examples_build.py, change it there -->
 
@@ -154,6 +154,10 @@ von Zeile zu Zeile.
   Label; „Show“ kopiert den Text ins Label. Windows ruft die Fensterprozedur auf (`__stdcall`), `#pragma subsystem
   windows` startet es ohne Konsole. Für jedes Windows-Ziel (*Project > Target*), unter x64 und ARM64 mit den Feldern
   von 8 Bytes in `WNDCLASS`.
+- `windows_intel/draw.c`: **Zeichnen mit der Maus.** Ein Fensterprogramm im üblichen Stil von C mit `<windows.h>`:
+  `WinMain`, `LRESULT CALLBACK WndProc`, Menü mit Häkchen. Die linke Maustaste zeichnet, die rechte (oder *Color*)
+  wechselt die Farbe, Esc löscht; `WM_PAINT` zeichnet das Bild aus der Liste der Punkte neu. Für jedes Windows-Ziel
+  (*Project > Target*).
 - `windows_intel/wol.c`: **Wake-on-LAN vom PC.** Weckt einen anderen PC mit dem „Magic Packet“ (UDP-Broadcast an Port
   9) über jedes Netz des PCs; die MAC aus *Run > Parameters* oder oben in `pc_mac()`, mit einer Adresse dahinter
   pingt es den PC, bis er antwortet.

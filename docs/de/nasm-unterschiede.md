@@ -95,16 +95,15 @@ braucht, ist dabei; **nicht** vorhanden sind unter anderem:
 Die aktuelle Liste der noch nicht übersetzbaren Befehle, die der Disassembler ausgibt, steht in
 `src/tests/instr_known.txt` (179 Familien).
 
-Unterstützt sind: `aaa aad aam aas adc add and bsf bsr bt btc btr bts call cbw cdq clc cld cli clts
-cmc cmp cmpsb cmpsd cmpsw cwd cwde daa das dec div enter hlt idiv imul in inc insb insd insw int into
-iret iretd ja jae jb jbe jc jcxz je jecxz jg jge jl jle jmp jna jnae jnb jnbe jnc jne jng jnge jnl jnle
-jno jnp jns jnz jo jp jpe jpo js jz lahf lds lea leave les lock lodsb lodsd lodsw loop loope loopne
-loopnz loopz mov movsb movsd movsw movsx movzx mul neg nop not or out outsb outsd outsw pop popa popad
-popf popfd push pusha pushad pushf pushfd rcl rcr rep repne ret retf retn rol ror sahf sal sar sbb scasb
-scasd scasw seta setae setb setbe setc sete setg setge setl setle setna setnae setnb setnbe setnc setne
-setng setnge setnl setnle setno setnp setns setnz seto setp setpe setpo sets setz shl shr shrd stc std
-sti stosb stosd stosw sub test wait xchg xlatb xor`
-(dazu die Präfixe `rep`, `repe`, `repz`, `repne`, `repnz`, `lock` und Segment-Präfixe).
+Unterstützt sind: `aaa aad aam aas adc add and bsf bsr bt btc btr bts call cbw cdq clc cld cli clts cmc cmp cmpsb cmpsd
+cmpsw cwd cwde daa das dec div enter hlt idiv imul in inc insb insd insw int into iret iretd ja jae jb jbe jc jcxz je
+jecxz jg jge jl jle jmp jna jnae jnb jnbe jnc jne jng jnge jnl jnle jno jnp jns jnz jo jp jpe jpo js jz lahf lds lea
+leave les lock lodsb lodsd lodsw loop loope loopne loopnz loopz mov movsb movsd movsw movsx movzx mul neg nop not or
+out outsb outsd outsw pop popa popad popf popfd push pusha pushad pushf pushfd rcl rcr rep repne ret retf retn rol ror
+sahf sal sar sbb scasb scasd scasw seta setae setb setbe setc sete setg setge setl setle setna setnae setnb setnbe
+setnc setne setng setnge setnl setnle setno setnp setns setnz seto setp setpe setpo sets setz shl shr shrd stc std sti
+stosb stosd stosw sub test wait xchg xlatb xor` (dazu die Präfixe `rep`, `repe`, `repz`, `repne`, `repnz`, `lock` und
+Segment-Präfixe).
 
 ## 7. Bekannte Probleme (Fehler, keine Absicht)
 

@@ -47,10 +47,10 @@ halten**: Dann geht jeder Reset in den Download-Modus. (Ein Kondensator von etwa
 dauerhaft.)
 
 Große Übertragungen laufen mit **921600 Baud** statt 115200: der Flash über das Boot-ROM, ein Programm ab 16 KB unter
-dem Debugger, Dateien ab 16 KB im Board Manager. Asmonite schaltet die Rate um, prüft sie mit einem kurzen
-Austausch und fällt auf 115200 zurück, wenn das Board sie nicht schafft; gelingt die Prüfung und scheitert erst die Übertragung,
-schreibt Asmonite das Ganze noch einmal mit 115200. Bevor das Programm läuft, gilt wieder 115200, wie es das
-Programm erwartet. Die Umgebungsvariable `ASMONITE_ESP_BAUD` setzt eine andere Rate (`115200`: nie schneller).
+dem Debugger, Dateien ab 16 KB im Board Manager. Asmonite schaltet die Rate um, prüft sie mit einem kurzen Austausch und
+fällt auf 115200 zurück, wenn das Board sie nicht schafft; gelingt die Prüfung und scheitert erst die Übertragung,
+schreibt Asmonite das Ganze noch einmal mit 115200. Bevor das Programm läuft, gilt wieder 115200, wie es das Programm
+erwartet. Die Umgebungsvariable `ASMONITE_ESP_BAUD` setzt eine andere Rate (`115200`: nie schneller).
 
 ## Ein Programm im RAM
 
@@ -101,22 +101,22 @@ Interrupt-Stufe 5: nur die Debug-Ausnahme und NMI kommen durch). Eine Ausnahme d
 Laden von einer Adresse ohne Speicher, ein Byte-Speichern ins IRAM) hält es am Befehl an, mit dem Grund im
 Ausgabefenster. Nach einem Reset (EN) läuft wieder die Firmware aus dem Flash.
 
-So funktioniert es: Der Monitor (`src/debugger/esp32mon.asm`, gut 2 KB bei `0x400C0000` im RTC-FAST-Speicher, der 8 KB hat
-und nur Kern 0 gehört) setzt `VECBASE` auf seine
-eigene Vektortabelle: `break 1,15` (ein Breakpoint), der Schritt von `ICOUNT` und jede Ausnahme landen dort; er sichert
-die Register und beantwortet die Befehle von Asmonite über UART0 (Register, Speicher in Wörtern, laufen, Schritt, die
-Rate). Er hat die Handler der Registerfenster (Überlauf und Unterlauf von `call4`, `call8`, `call12`), wie jedes
-Xtensa-Programm sie braucht, und legt unter den ersten `sp` einen Rahmen für einen Aufrufer von `_start`, den es nicht
-gibt: So geht auch eine Aufrufkette, die tiefer ist, als die 64 Register fassen. Für die Pause leitet er den
-Interrupt von UART0 (ein Byte im Empfangspuffer) über die Interrupt-Matrix auf den CPU-Interrupt 14, das NMI
-(Stufe 7, über der Stufe 5 des Programms); eingeschaltet ist er nur, während das Programm läuft.
+So funktioniert es: Der Monitor (`src/debugger/esp32mon.asm`, gut 2 KB bei `0x400C0000` im RTC-FAST-Speicher, der 8 KB
+hat und nur Kern 0 gehört) setzt `VECBASE` auf seine eigene Vektortabelle: `break 1,15` (ein Breakpoint), der Schritt
+von `ICOUNT` und jede Ausnahme landen dort; er sichert die Register und beantwortet die Befehle von Asmonite über UART0
+(Register, Speicher in Wörtern, laufen, Schritt, die Rate). Er hat die Handler der Registerfenster (Überlauf und
+Unterlauf von `call4`, `call8`, `call12`), wie jedes Xtensa-Programm sie braucht, und legt unter den ersten `sp` einen
+Rahmen für einen Aufrufer von `_start`, den es nicht gibt: So geht auch eine Aufrufkette, die tiefer ist, als die 64
+Register fassen. Für die Pause leitet er den Interrupt von UART0 (ein Byte im Empfangspuffer) über die Interrupt-Matrix
+auf den CPU-Interrupt 14, das NMI (Stufe 7, über der Stufe 5 des Programms); eingeschaltet ist er nur, während das
+Programm läuft.
 
 Das RAM von `0x40080000` bis `0x4009BFFF` (112 KB) nimmt der Debugger für das Programm an; darüber liegt die Konsole,
 der Monitor liegt nicht im IRAM. Das normale Fenster, das C-Programme nutzen und mit dem auch das WLAN läuft, endet bei
-`0x40092FFF` (76 KB); ab `0x40093000` liegen der Dienst des WLAN und `wlan.rom`. Ein größeres Programm läuft im
-**großen Fenster** bis `0x4009BFFF`, dann ohne WLAN (siehe „Das WLAN“). Es ist
-**Befehls-RAM**: Der Kern liest und schreibt es nur in Wörtern zu 32 Bit. `l32i` und `s32i` gehen, `l8ui`, `l16ui`,
-`s8i` halten mit einer Ausnahme an (LoadStoreError). Ein großes Programm (63 KB) lädt in knapp 6 Sekunden.
+`0x40092FFF` (76 KB); ab `0x40093000` liegen der Dienst des WLAN und `wlan.rom`. Ein größeres Programm läuft im **großen
+Fenster** bis `0x4009BFFF`, dann ohne WLAN (siehe „Das WLAN“). Es ist **Befehls-RAM**: Der Kern liest und schreibt es
+nur in Wörtern zu 32 Bit. `l32i` und `s32i` gehen, `l8ui`, `l16ui`, `s8i` halten mit einer Ausnahme an (LoadStoreError).
+Ein großes Programm (63 KB) lädt in knapp 6 Sekunden.
 
 ### Daten im DRAM: `.data`
 
@@ -195,10 +195,10 @@ Ports, das setzt den Chip zurück, und ein Programm im RAM ist weg.
 
 Was die Konsole ist und kann, auf jedem Board: [konsole.md](konsole.md). Hier, was beim ESP32 dazukommt.
 
-`boards/esp32/console.asm` macht aus dem Board einen kleinen Rechner mit einem Dateisystem im Flash: Es reicht von
-2 MB bis zum Ende des Flash (bei 4 MB also 2 MB, bei 8 MB wie auf einem WROVER 6 MB; die Konsole liest die Größe beim
-Start aus dem Flash-Chip). Jedes Terminalprogramm arbeitet mit ihr (`ls`, `cat`, `rm`, `df`, `format`, `run`,
-`boot`, `wlan`, `reset`, `help`), und der **Board Manager** von Asmonite (Menü Board, siehe [board-manager.md](board-manager.md))
+`boards/esp32/console.asm` macht aus dem Board einen kleinen Rechner mit einem Dateisystem im Flash: Es reicht von 2 MB
+bis zum Ende des Flash (bei 4 MB also 2 MB, bei 8 MB wie auf einem WROVER 6 MB; die Konsole liest die Größe beim Start
+aus dem Flash-Chip). Jedes Terminalprogramm arbeitet mit ihr (`ls`, `cat`, `rm`, `df`, `format`, `run`, `boot`, `wlan`,
+`reset`, `help`), und der **Board Manager** von Asmonite (Menü Board, siehe [board-manager.md](board-manager.md))
 arbeitet mit ihr:
 
 - **Prepare Board** schreibt die Konsole in den Flash (über das Boot-ROM), legt ihr Dateisystem an, wenn es
@@ -212,22 +212,21 @@ arbeitet mit ihr:
   (`name.local`). Gleich nach einem Reset fehlt die Adresse noch ein paar Sekunden: **Refresh** liest sie neu.
 - **Upload File** und **Download** bringen Dateien jeder Art zwischen PC und Board hin und her (100 KB hoch in knapp
   4 Sekunden, herunter in 2), jede an ihrer CRC-32 geprüft; **Delete** löscht eine.
-- Das Programm im Editor (Assembler mit `.target esp32` oder C) kommt über das Menü auf das Board:
-  **Project > Compile and Upload** (Ctrl+Shift+F9) lädt es als das Image hoch, das das Boot-ROM aus dem Flash starten
-  würde, **Debug > Upload and Run** (Shift+F9) startet es danach. Im Board Manager startet **Run** eine Datei (das
-  Fenster schließt sich, der Reiter Serial zeigt, was sie schreibt), **Autostart** startet sie nach jedem Reset. Nach einem Reset wartet die
-  Konsole zuerst kurz: BOOT oder eine Taste im Terminal hält sie in der Konsole; **Reset** im Board Manager tut
-  das auch.
+- Das Programm im Editor (Assembler mit `.target esp32` oder C) kommt über das Menü auf das Board: **Project > Compile
+  and Upload** (Ctrl+Shift+F9) lädt es als das Image hoch, das das Boot-ROM aus dem Flash starten würde, **Debug >
+  Upload and Run** (Shift+F9) startet es danach. Im Board Manager startet **Run** eine Datei (das Fenster schließt sich,
+  der Reiter Serial zeigt, was sie schreibt), **Autostart** startet sie nach jedem Reset. Nach einem Reset wartet die
+  Konsole zuerst kurz: BOOT oder eine Taste im Terminal hält sie in der Konsole; **Reset** im Board Manager tut das
+  auch.
 - **Read Chip Details** (Rechtsklick auf die Zeile *Chip*) liest Chip, Revision, MAC, Quarz und Flash über das
   Boot-ROM (das Board startet dafür neu).
 - **Format** legt ein neues, leeres Dateisystem an.
-- **Erase Flash** löscht den ganzen Flash über das Boot-ROM, wie bei einem neuen Board: keine
-  Konsole, keine Dateien (8 bis 17 Sekunden bei 4 MB). Danach kommt ein kleines Parkprogramm in den Flash: Das
-  Board startet ruhig und sagt alle 3 Sekunden, dass es leer ist, und der Board Manager fragt, ob er gleich die
-  Konsole aufspielen soll (Prepare Board). Nach einem Reset mit leerem
-  Flash startet das Boot-ROM immer wieder neu („flash read err, 1000“; beim S3 und C3: „invalid header:
-  0xffffffff“): Board Manager und Reiter Serial sagen das, und Prepare Board macht daraus wieder ein Board für
-  Asmonite.
+- **Erase Flash** löscht den ganzen Flash über das Boot-ROM, wie bei einem neuen Board: keine Konsole, keine Dateien (8
+  bis 17 Sekunden bei 4 MB). Danach kommt ein kleines Parkprogramm in den Flash: Das Board startet ruhig und sagt alle 3
+  Sekunden, dass es leer ist, und der Board Manager fragt, ob er gleich die Konsole aufspielen soll (Prepare Board).
+  Nach einem Reset mit leerem Flash startet das Boot-ROM immer wieder neu („flash read err, 1000“; beim S3 und C3:
+  „invalid header: 0xffffffff“): Board Manager und Reiter Serial sagen das, und Prepare Board macht daraus wieder ein
+  Board für Asmonite.
 - **Install WiFi** schreibt das WLAN-Paket neu (selten nötig, siehe unten).
 - Ein Programm, das Asmonite im RAM startet (F9), passt unverändert: Sein Code darf `0x40080000..0x40092FFF` belegen
   (76 KB; ein größeres bis `0x4009BFFF`, dann ohne WLAN), seine Daten `0x3FFB0000..0x3FFCFFFF`; die Konsole liegt
@@ -242,14 +241,13 @@ endet auf drei Arten:
 - mit `exit(code)` aus jeder Aufruftiefe: `callx8` auf `0x4009C800` (die erste der Funktionen unten).
 - durch eine Ausnahme oder ein `break`: `Program stopped: exception c at pc p, address v` (c ist `EXCCAUSE`;
   `0x106` ein `break`).
-- mit **Ctrl+C** vom Terminal: `Program stopped (Ctrl+C).` Im Reiter Serial von Asmonite schickt der Knopf **Stop**
-  das Zeichen (oder Ctrl+C im Reiter, wie in einem Terminal; kopieren dort: Strg+Umschalt+C, Strg+Einfg oder das
-  Kontextmenü der rechten Maustaste), ohne
-  Debug-Sitzung auch **Debug > Stop** (Strg+F2). Das geht auch bei einer Endlosschleife
-  mit gesperrten Interrupts: Solange ein Programm läuft, löst jedes Byte auf UART0 das NMI aus. Die Konsole legt die
-  Bytes für `get_char` in ihren Puffer, Ctrl+C reicht sie nicht weiter. Schreibt das ROM gerade in den Flash, stoppt
-  das Programm erst nach diesem Befehl. Was das Programm nicht mehr gelesen hat, verwirft die Konsole. Nur ein
-  Programm, das selbst `VECBASE` oder `INTENABLE` umstellt, lässt sich so nicht stoppen; dann bleibt der Reset.
+- mit **Ctrl+C** vom Terminal: `Program stopped (Ctrl+C).` Im Reiter Serial von Asmonite schickt der Knopf **Stop** das
+  Zeichen (oder Ctrl+C im Reiter, wie in einem Terminal; kopieren dort: Strg+Umschalt+C, Strg+Einfg oder das Kontextmenü
+  der rechten Maustaste), ohne Debug-Sitzung auch **Debug > Stop** (Strg+F2). Das geht auch bei einer Endlosschleife mit
+  gesperrten Interrupts: Solange ein Programm läuft, löst jedes Byte auf UART0 das NMI aus. Die Konsole legt die Bytes
+  für `get_char` in ihren Puffer, Ctrl+C reicht sie nicht weiter. Schreibt das ROM gerade in den Flash, stoppt das
+  Programm erst nach diesem Befehl. Was das Programm nicht mehr gelesen hat, verwirft die Konsole. Nur ein Programm, das
+  selbst `VECBASE` oder `INTENABLE` umstellt, lässt sich so nicht stoppen; dann bleibt der Reset.
 
 Danach stellt die Konsole ihren Stack, `ps`, `VECBASE` und `INTENABLE` wieder her. Die Peripherie und der WLAN-Dienst
 auf Kern 1 bleiben, wie das Programm sie verlässt. Interrupts der Stufe 1 gibt die Konsole an die Vektoren des
@@ -274,19 +272,17 @@ ruft sie mit `callx8` auf, wie eine Funktion des ROMs: die Argumente in `a10` bi
 | `0x4009C828` | `flash_read(adresse, puffer, anzahl)`: 0, -1 wenn der Flash dort nicht lesbar ist |
 | `0x4009C82C` | `args()`: der Text der Argumente (siehe unten), leer bei `run` |
 
-**Programme als Befehle.** Ein Programm hat keine Endung: Aus `blink.c` wird `blink`, auf dem PC wie auf dem
-Board (Compile and Upload; ein gleichnamiges mit `.bin` von einem älteren Asmonite wird dabei gelöscht, und ein
-Autostart, der darauf zeigte, zeigt dann auf das neue). Ein Wort, das die Konsole nicht kennt, sucht sie als Datei:
-erst `name`, dann `name.bin` (die Programme älterer Versionen). Gibt es sie, startet die Konsole das Programm; der
-Rest der Zeile sind seine Argumente, in `a2` und über `args()`. `echo hallo welt` startet also `echo` mit
-`hallo welt`. Als Befehl
-meldet die Konsole kein `Running` davor und kein `Program ended (code 0)` danach, nur einen anderen Code, eine
-Ausnahme oder Ctrl+C. So lassen sich selten gebrauchte Befehle als Programme ins Dateisystem legen, statt die
-Konsole zu vergrößern.
+**Programme als Befehle.** Ein Programm hat keine Endung: Aus `blink.c` wird `blink`, auf dem PC wie auf dem Board
+(Compile and Upload; ein gleichnamiges mit `.bin` von einem älteren Asmonite wird dabei gelöscht, und ein Autostart, der
+darauf zeigte, zeigt dann auf das neue). Ein Wort, das die Konsole nicht kennt, sucht sie als Datei: erst `name`, dann
+`name.bin` (die Programme älterer Versionen). Gibt es sie, startet die Konsole das Programm; der Rest der Zeile sind
+seine Argumente, in `a2` und über `args()`. `echo hallo welt` startet also `echo` mit `hallo welt`. Als Befehl meldet
+die Konsole kein `Running` davor und kein `Program ended (code 0)` danach, nur einen anderen Code, eine Ausnahme oder
+Ctrl+C. So lassen sich selten gebrauchte Befehle als Programme ins Dateisystem legen, statt die Konsole zu vergrößern.
 
 In den Flash schreibt ein Programm nur über Dateien. So kann es weder die Konsole noch das Dateisystem beschädigen.
-`file_write` legt den neuen Inhalt erst an einer freien Stelle ab und trägt ihn dann ins Verzeichnis ein, wie ein Upload.
-`millis()` zählt die Takte des Kerns: Ein Programm muss es mindestens alle 100 Sekunden aufrufen (bei 40 MHz).
+`file_write` legt den neuen Inhalt erst an einer freien Stelle ab und trägt ihn dann ins Verzeichnis ein, wie ein
+Upload. `millis()` zählt die Takte des Kerns: Ein Programm muss es mindestens alle 100 Sekunden aufrufen (bei 40 MHz).
 
 In C bringt `#include "console.c"` (`cBelle/lib/esp32/`) diese Funktionen, dazu `println`, `print_int` und
 die anderen Ausgaben von `console_text.c` (`cBelle/lib/`). Das Beispiel `examples/common/runs.c` zählt
@@ -301,8 +297,8 @@ wurde, behält sein Dateisystem von 2 MB bis zum nächsten Format.
 
 ## C auf dem ESP32
 
-Asmonite übersetzt C mit seinem eigenen Compiler cBelle (`cbelle.exe`, eine Teilmenge von C ohne Gleitkomma). Ein
-Programm mit `#pragma target esp32` wird zu Code für das IRAM und Daten für das DRAM, genau wie ein
+Asmonite übersetzt C mit seinem eigenen Compiler cBelle (`cbelle.exe`, eine Teilmenge von C; auf den Boards ohne
+Gleitkomma). Ein Programm mit `#pragma target esp32` wird zu Code für das IRAM und Daten für das DRAM, genau wie ein
 Assemblerprogramm mit `.target esp32`; Asmonite lädt und debuggt es **in seinem Quelltext** (Breakpoints, F7/F8 Zeile
 für Zeile, Variablen unter der Maus und im Fenster Watch), Project > Write to Flash and Run (ESP32) schreibt es in den
 Flash.
@@ -366,15 +362,16 @@ Weile festhält. `wlan off` schaltet das WLAN ab, gibt RAM und Strom frei und bl
 schaltet es wieder ein. Ein Programm, das `wifi_connect_saved()` aufruft, wartet dann nur auf diese Verbindung (bis zu
 60 Sekunden) und ist sofort im Netz, wenn sie schon besteht.
 
-**Die Adresse und ping ohne Programm:** Steht die Verbindung, holt sich die Konsole per DHCP eine Adresse und meldet
-sie auf einer eigenen Zeile, zum Beispiel „WiFi: connected, address 192.168.1.50 (esp32-789a.local)“. Danach stehen der Prompt und das
-schon Getippte wieder da. Der WLAN-Dienst auf dem zweiten Kern beantwortet ab dann ARP-Anfragen und ping für diese
-Adresse selbst, auch während ein Programm läuft, das keine Pakete liest. So ist das Board nach einem Neustart oder
-einem Stromausfall per ping erreichbar, ohne dass ein Programm läuft. Die Konsole fragt nach der halben Leasedauer
-erneut (DHCP liegt in der Konsole, nicht im Dienst, nur weil der Dienst keinen Platz mehr dafür hat; ein Programm,
-das tagelang läuft, erneuert die Adresse dann nicht; auf dem ESP32-C3 macht der Dienst DHCP selbst). Geht die Verbindung verloren, meldet sie „WiFi: no connection.“ und holt nach dem nächsten Verbinden eine
-neue Adresse. Ein Netzprogramm, das selbst `dhcp_run` aufruft, gibt seine Adresse ebenso an den Dienst weiter. Im
-großen Fenster ist das WLAN aus, dann antwortet das Board nicht.
+**Die Adresse und ping ohne Programm:** Steht die Verbindung, holt sich die Konsole per DHCP eine Adresse und meldet sie
+auf einer eigenen Zeile, zum Beispiel „WiFi: connected, address 192.168.1.50 (esp32-789a.local)“. Danach stehen der
+Prompt und das schon Getippte wieder da. Der WLAN-Dienst auf dem zweiten Kern beantwortet ab dann ARP-Anfragen und ping
+für diese Adresse selbst, auch während ein Programm läuft, das keine Pakete liest. So ist das Board nach einem Neustart
+oder einem Stromausfall per ping erreichbar, ohne dass ein Programm läuft. Die Konsole fragt nach der halben Leasedauer
+erneut (DHCP liegt in der Konsole, nicht im Dienst, nur weil der Dienst keinen Platz mehr dafür hat; ein Programm, das
+tagelang läuft, erneuert die Adresse dann nicht; auf dem ESP32-C3 macht der Dienst DHCP selbst). Geht die Verbindung
+verloren, meldet sie „WiFi: no connection.“ und holt nach dem nächsten Verbinden eine neue Adresse. Ein Netzprogramm,
+das selbst `dhcp_run` aufruft, gibt seine Adresse ebenso an den Dienst weiter. Im großen Fenster ist das WLAN aus, dann
+antwortet das Board nicht.
 
 **Der Name des Boards:** Im Netz heißt das Board `esp32-` und die letzten vier Ziffern seiner MAC (der S3:
 `esp32s3-…`). Der Router lernt den Namen per DHCP, und die Konsole beantwortet am Prompt Anfragen nach `name.local`
@@ -508,7 +505,8 @@ und die Konsole (16 KB). Hier ist es eng; im DRAM dagegen ist Platz.
   Konsole dann Kern 1.
 - **PSRAM** (nur bei WROVER-Modulen, 4 bis 8 MB): ein RAM-Chip neben dem ESP32, ebenfalls über den Cache
   (`0x3F800000`) und nur für Daten. Asmonite nutzt ihn noch nicht.
-- **eFuses:** einmal beschreibbare Bits mit der MAC, der Chip-Version und dem Quarz (Read Chip Details im Board Manager).
+- **eFuses:** einmal beschreibbare Bits mit der MAC, der Chip-Version und dem Quarz (Read Chip Details im Board
+  Manager).
 
 Der ESP32-S3 folgt demselben Muster mit mehr Platz: 512 KB SRAM, die IRAM und DRAM freier teilen, und je nach Modul
 PSRAM, in dem dort sogar Code laufen kann.

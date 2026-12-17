@@ -45,9 +45,9 @@ not get there within 10 seconds, Asmonite asks for **BOOT to be held down**: the
 mode. (A capacitor of about 10 µF between EN and GND fixes it for good.)
 
 Big transfers go at **921600 baud** instead of 115200: the flash over the boot ROM, a program of 16 KB or more under
-the debugger, files of 16 KB or more in the Board Manager. Asmonite changes the rate, checks it with a short
-exchange and falls back to 115200 if the board does not manage it; if the check passes and the transfer fails, Asmonite writes the
-whole once more at 115200. Before the program runs, the rate is 115200 again, as the program expects it. The
+the debugger, files of 16 KB or more in the Board Manager. Asmonite changes the rate, checks it with a short exchange
+and falls back to 115200 if the board does not manage it; if the check passes and the transfer fails, Asmonite writes
+the whole once more at 115200. Before the program runs, the rate is 115200 again, as the program expects it. The
 environment variable `ASMONITE_ESP_BAUD` sets another rate (`115200`: never faster).
 
 ## A program in the RAM
@@ -98,14 +98,13 @@ instruction, a load from an address without memory, a byte store into the IRAM) 
 cause in the output window. After a reset (EN) the firmware of the flash runs again.
 
 How it works: the monitor (`src/debugger/esp32mon.asm`, a little over 2 KB at `0x400C0000` in the RTC FAST memory,
-which has 8 KB and belongs to core 0 only) points `VECBASE` at its
-own vector table: `break 1,15` (a breakpoint), the step of `ICOUNT` and every exception land there; it saves the
-registers and answers Asmonite's commands over UART0 (registers, memory in words, run, step, the rate). It has the
-handlers of the register windows (overflow and underflow of `call4`, `call8`, `call12`) that every Xtensa program
-needs, and puts a frame below the first `sp` for a caller of `_start` that does not exist: so a chain of calls deeper
-than the 64 registers hold works too. For the pause it routes the interrupt of UART0 (a byte in the receive buffer)
-through the interrupt matrix to the CPU interrupt 14, the NMI (level 7, above the level 5 of the program); it is on
-only while the program runs.
+which has 8 KB and belongs to core 0 only) points `VECBASE` at its own vector table: `break 1,15` (a breakpoint), the
+step of `ICOUNT` and every exception land there; it saves the registers and answers Asmonite's commands over UART0
+(registers, memory in words, run, step, the rate). It has the handlers of the register windows (overflow and underflow
+of `call4`, `call8`, `call12`) that every Xtensa program needs, and puts a frame below the first `sp` for a caller of
+`_start` that does not exist: so a chain of calls deeper than the 64 registers hold works too. For the pause it routes
+the interrupt of UART0 (a byte in the receive buffer) through the interrupt matrix to the CPU interrupt 14, the NMI
+(level 7, above the level 5 of the program); it is on only while the program runs.
 
 The debugger takes a program in the RAM from `0x40080000` to `0x4009BFFF` (112 KB); above it lies the console, the
 monitor is not in the IRAM. The normal window, which programs in C use and with which the WiFi runs, ends at
@@ -175,15 +174,14 @@ the input are off while the session lasts, the header says that the debugger has
 the tab is let go at the start of the session. The output window keeps the messages of the debugger.
 
 Without the debugger (a program from the flash after a reset) the tab **Serial** next to the output window is a small
-terminal: the characters as they come. What is typed into the tab goes to the board key by key, as in PuTTY: Enter
-as CR, Backspace as BS, Ctrl+V pastes the text of the clipboard; the console writes the characters back and takes
-one back with Backspace. For a program that writes nothing back the box **Line** in the header shows a line below,
-sent with Enter (with CR and LF). **Connect**
-opens the port with the port and the baud rate of the header, **Disconnect** lets it go for another terminal (PuTTY
-…); **Reset** (only with the USB serial chips of the ESP32 boards) resets the chip over RTS without closing the port,
-so the first lines of the boot ROM and of the program in the flash show. Asmonite's terminal leaves the lines DTR and
-RTS off: some terminal programs switch them when they open the port, which resets the chip, and a program in the RAM
-is gone.
+terminal: the characters as they come. What is typed into the tab goes to the board key by key, as in PuTTY: Enter as
+CR, Backspace as BS, Ctrl+V pastes the text of the clipboard; the console writes the characters back and takes one back
+with Backspace. For a program that writes nothing back the box **Line** in the header shows a line below, sent with
+Enter (with CR and LF). **Connect** opens the port with the port and the baud rate of the header, **Disconnect** lets
+it go for another terminal (PuTTY …); **Reset** (only with the USB serial chips of the ESP32 boards) resets the chip
+over RTS without closing the port, so the first lines of the boot ROM and of the program in the flash show. Asmonite's
+terminal leaves the lines DTR and RTS off: some terminal programs switch them when they open the port, which resets the
+chip, and a program in the RAM is gone.
 
 ## The console and its files
 
@@ -191,9 +189,9 @@ What the console is and does, on every board: [console.md](console.md). Here, wh
 
 `boards/esp32/console.asm` makes the board a small computer with a file system in the flash: it reaches from 2 MB to
 the end of the flash (2 MB on a flash of 4 MB, 6 MB on one of 8 MB such as a WROVER; the console reads the size from
-the flash chip when it starts). Any terminal program works with it (`ls`, `cat`, `rm`, `df`, `format`, `run`,
-`boot`, `wlan`, `reset`, `help`), and the **Board Manager** of Asmonite (menu Board, see [board-manager.md](board-manager.md)) works
-with it:
+the flash chip when it starts). Any terminal program works with it (`ls`, `cat`, `rm`, `df`, `format`, `run`, `boot`,
+`wlan`, `reset`, `help`), and the **Board Manager** of Asmonite (menu Board, see [board-manager.md](board-manager.md))
+works with it:
 
 - **Prepare Board** writes the console into the flash (over the boot ROM), makes its file system when there
   is none, and brings the WiFi package. When it runs a program (F9), Asmonite replaces a console of an older version by
@@ -209,17 +207,16 @@ with it:
 - The program in the editor (assembler with `.target esp32`, or C) goes to the board from the menus: **Project >
   Compile and Upload** (Ctrl+Shift+F9) uploads it as the image that the boot ROM would start from the flash, **Debug >
   Upload and Run** (Shift+F9) starts it then. In the Board Manager **Run** starts a file (the window closes, the tab
-  Serial shows what it writes), **Autostart** starts it after every reset. After a reset the console waits a short moment
-  first: BOOT or a key in the terminal keeps it in the console; **Reset** in the Board Manager does that too.
+  Serial shows what it writes), **Autostart** starts it after every reset. After a reset the console waits a short
+  moment first: BOOT or a key in the terminal keeps it in the console; **Reset** in the Board Manager does that too.
 - **Read Chip Details** (right-click the line *Chip*) reads the chip, revision, MAC, crystal and flash over the boot
   ROM (the board restarts for it).
 - **Format** makes a new, empty file system.
-- **Erase Flash** erases the whole flash over the boot ROM, as on a new board: no console, no
-  files (8 to 17 seconds on 4 MB). Then a small park program goes into the flash: the board starts quietly and says
-  every 3 seconds that it is empty, and the Board Manager asks whether to put the console on it right away (Prepare
-  Board). After a reset with an empty flash the boot ROM
-  restarts again and again ("flash read err, 1000"; the S3 and the C3: "invalid header: 0xffffffff"): the Board
-  Manager and the tab Serial say so, and Prepare Board makes it a board for Asmonite again.
+- **Erase Flash** erases the whole flash over the boot ROM, as on a new board: no console, no files (8 to 17 seconds on
+  4 MB). Then a small park program goes into the flash: the board starts quietly and says every 3 seconds that it is
+  empty, and the Board Manager asks whether to put the console on it right away (Prepare Board). After a reset with an
+  empty flash the boot ROM restarts again and again ("flash read err, 1000"; the S3 and the C3: "invalid header:
+  0xffffffff"): the Board Manager and the tab Serial say so, and Prepare Board makes it a board for Asmonite again.
 - **Install WiFi** writes the WiFi package anew (seldom needed, see below).
 - A program that Asmonite runs in the RAM (F9) fits as it is: its code may take `0x40080000..0x40092FFF` (76 KB; a
   larger one up to `0x4009BFFF`, then without the WiFi), its data `0x3FFB0000..0x3FFCFFFF`; the console lies above them.
@@ -234,9 +231,8 @@ of three ways:
 - by an exception or a `break`: `Program stopped: exception c at pc p, address v` (c is `EXCCAUSE`; `0x106` a
   `break`).
 - with **Ctrl+C** from the terminal: `Program stopped (Ctrl+C).` In the tab Serial of Asmonite the button **Stop**
-  sends it (or Ctrl+C in the tab, as in a terminal; copying there: Ctrl+Shift+C, Ctrl+Insert or the context menu
-  of the right mouse button), without a debug session
-  **Debug > Stop** (Ctrl+F2) too. This works in an endless loop with the
+  sends it (or Ctrl+C in the tab, as in a terminal; copying there: Ctrl+Shift+C, Ctrl+Insert or the context menu of the
+  right mouse button), without a debug session **Debug > Stop** (Ctrl+F2) too. This works in an endless loop with the
   interrupts off too: while a program runs, each byte on UART0 raises the NMI. The console puts the bytes into its
   buffer for `get_char`; Ctrl+C it does not pass on. While the ROM writes the flash, the program stops after that
   command. What the program did not read, the console drops. Only a program that changes `VECBASE` or `INTENABLE`
@@ -289,8 +285,8 @@ system of 2 MB until the next Format.
 
 ## C on the ESP32
 
-Asmonite compiles C with its own compiler cBelle (`cbelle.exe`, a subset of C without floating point). A program with
-`#pragma target esp32` becomes code for the IRAM and data for the DRAM, as an assembler program with
+Asmonite compiles C with its own compiler cBelle (`cbelle.exe`, a subset of C; on the boards without floating point). A
+program with `#pragma target esp32` becomes code for the IRAM and data for the DRAM, as an assembler program with
 `.target esp32`; Asmonite loads it and debugs it **in its source** (breakpoints, F7/F8 line by line, variables under the
 mouse and in the window Watch), Project > Write to Flash and Run (ESP32) writes it into the flash.
 
@@ -338,8 +334,8 @@ does the same by hand. When the WiFi runs on the second core, the console switch
 at the next start of the console or with `wlan on`.
 
 **The network of the board:** type `wlan set` once in the tab Serial (or another terminal), then the name of the
-network and its password (empty for an open network, else WPA2, 2.4 GHz). The console does not show the password (with **Line**
-the line below shows stars). The board keeps **not the password** but the key that WPA2 makes of it
+network and its password (empty for an open network, else WPA2, 2.4 GHz). The console does not show the password (with
+**Line** the line below shows stars). The board keeps **not the password** but the key that WPA2 makes of it
 (PBKDF2-SHA1 of the password and the name, about 2.5 seconds), in two sectors of its own below the WiFi package.
 Whoever reads the flash gets into this one network with it, but does not learn the password. `wlan` shows the name and
 whether the WiFi is connected, `wlan clear` forgets the network. `wlan scan` lists the networks in reach (channel,
@@ -354,14 +350,14 @@ program that calls `wifi_connect_saved()` then only waits for that connection (u
 at once when it is there already.
 
 **The address and ping without a program:** Once connected, the console gets an address by DHCP and says it on a line
-of its own, for example "WiFi: connected, address 192.168.1.50 (esp32-789a.local)"; then the prompt and what was typed so far come
-again. From then on the WiFi service on the second core answers ARP requests and ping for this address itself, also
-while a program runs that reads no frames. So the board answers ping after a restart or a power cut without any
-program running. The console asks again at half the lease time (DHCP is in the console, not in the service, only
-because the service has no room left for it; a program that runs for days does not renew the address then; on the
-ESP32-C3 the service does DHCP itself). When the connection is lost it says "WiFi: no
-connection." and gets a new address after the next connection. A network program that calls `dhcp_run` itself gives
-its address to the service the same way. In the large window the WiFi is off, the board does not answer then.
+of its own, for example "WiFi: connected, address 192.168.1.50 (esp32-789a.local)"; then the prompt and what was typed
+so far come again. From then on the WiFi service on the second core answers ARP requests and ping for this address
+itself, also while a program runs that reads no frames. So the board answers ping after a restart or a power cut
+without any program running. The console asks again at half the lease time (DHCP is in the console, not in the service,
+only because the service has no room left for it; a program that runs for days does not renew the address then; on the
+ESP32-C3 the service does DHCP itself). When the connection is lost it says "WiFi: no connection." and gets a new
+address after the next connection. A network program that calls `dhcp_run` itself gives its address to the service the
+same way. In the large window the WiFi is off, the board does not answer then.
 
 **The name of the board:** In the network the board is `esp32-` and the last four digits of its MAC (the S3:
 `esp32s3-...`). The router learns the name by DHCP, and the console answers questions for `name.local` at its prompt
@@ -491,7 +487,8 @@ the console (16 KB). It is tight here; in the DRAM there is room.
   flash is erased or written the cache is off; so the console parks core 1 then.
 - **PSRAM** (WROVER modules only, 4 to 8 MB): a RAM chip next to the ESP32, also through the cache (`0x3F800000`) and
   for data only. Asmonite does not use it yet.
-- **eFuses:** bits written once, with the MAC, the chip version and the crystal (Read Chip Details in the Board Manager).
+- **eFuses:** bits written once, with the MAC, the chip version and the crystal (Read Chip Details in the Board
+  Manager).
 
 The ESP32-S3 follows the same pattern with more room: 512 KB of SRAM that IRAM and DRAM share more freely, and,
 depending on the module, PSRAM in which even code can run there.

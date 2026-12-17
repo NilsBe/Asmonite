@@ -6,6 +6,272 @@ Versionsnummern: MAJOR.MINOR.PATCH. Solange MAJOR 0 ist, darf ein MINOR-Schritt 
 vorhandene Quelltexte bedeuten; solche Änderungen stehen unter „Geändert“ und sind mit
 **(Quelltexte)** markiert.
 
+## 0.24.0 – 2026-12-16
+
+Mit cBelle 1.3.0 (`cbelle --version`), das auch einzeln erscheint:
+[github.com/NilsBe/cBelle](https://github.com/NilsBe/cBelle).
+
+### Neu
+
+- Der Debug-Server `asmodbgx64` debuggt auch x86-Programme (32 Bit, unter WOW64), mit den Registern des
+  i386-Ziels von GDB; `qAsmodbg` endet für sie auf `;bits=32`. Die Erweiterung von cBelle für VS Code debuggt damit
+  die Programme unter Windows x64. Asmonite und Dismonite nehmen für x86 weiter ihren eigenen Debugger.
+- Der Debug-Server `asmodbg64` debuggt auf Windows on ARM64 auch x86-Programme (unter WOW64, mit der x86-Emulation
+  von Windows, die auch Windows 10 on ARM hat), selbst nativ als ARM64-Programm: Breakpoints `int3`, Schritte über
+  das Trap-Flag des emulierten Prozessors, die Register wie bei `asmodbgx64`. Die Erweiterung von cBelle für VS Code
+  (0.4.0) debuggt damit dort die Programme für `windows-x86`.
+- **cBelle: DLLs für alle vier Windows-Ziele.** `#pragma dll` (oder `--dll`) schreibt eine DLL statt einer EXE,
+  `#pragma export` über einer `__stdcall`-Funktion stellt sie in die Export-Tabelle. Jede Sprache, die die Windows-API
+  aufruft, ruft sie genauso auf; das Beispiel `cBelle/examples/dll` hat eine DLL (`textlib.c`) mit einem Aufrufer in
+  cBelle und einem in Delphi 7. Die DLL hat kein `main`, ihr Einsprung setzt die Zeiger mit Wert; sie liegt an
+  0x10000000 oder, von Windows umgesetzt, woanders (Basis-Relokationen). Auf ARM64 will sie an 0x180000000 mit dynamic
+  base (Windows lädt ARM64-Programme nur so) und Windows legt sie tief. Auf x64 und ARM64 muss sie unter 2 GB liegen,
+  ebenso die Zeiger, die ein Aufrufer übergibt (eine exe von cBelle, ein Aufrufer, der nicht „large address aware“
+  ist); ein übliches 64-Bit-Programm kann Zahlen übergeben und die Strings der DLL lesen.
+- **cBelle: `void *`**, auf jedem Ziel, wie in C: Er nimmt jeden Zeiger auf Daten und geht ohne Cast in jeden
+  (`int *p = malloc(n * sizeof(int));`), als Variable, Parameter, Rückgabewert, Feld, Element, `typedef`
+  (`typedef void *HANDLE;`) und `void **`, und vergleicht sich mit jedem Zeiger und mit 0. `*p`, `p[i]`, `->` und das
+  Rechnen brauchen erst einen Cast; Zeiger auf Funktionen gehen nicht hinein. `malloc`, `calloc`, `realloc`, `free`
+  und die mem-Funktionen von `string.h` nehmen und geben `void *`; neu in `stdlib.h`: `qsort` mit einem Vergleich
+  `int cmp(const void *, const void *)`. Ein Programm ohne `void *` behält seine Bytes.
+- **cBelle: Makros mit Parametern und `#undef`**, wie in C: `#define MAX(a, b) ((a) > (b) ? (a) : (b))`, Argumente
+  mit Kommas in Klammern oder Strings, Makros in Argumenten (`MAX(a, MAX(b, c))`, wie in C zuerst eingesetzt), `#x`
+  (ein Argument als String), `a ## b` (zwei Stücke zu einem), `...` mit `__VA_ARGS__`, ein `\` am Zeilenende setzt die
+  Zeile in der nächsten fort. Ein Makroname ohne `(` dahinter bleibt ein Name, ein Makro ruft sich in seinem eigenen
+  Text nicht selbst auf, die Zahl der Argumente wird geprüft. `#undef NAME` nimmt einen Namen zurück (ein anderer Wert
+  danach ohne Fehler). Die Ausgabe von `macro_test.c` gleicht der von gcc auf jedem Ziel; jedes Programm, das sich
+  schon übersetzen ließ, behält seine Bytes.
+- **cBelle: Startwerte einer `struct`**, wie in C: `struct point p = {1, 2};`, `struct key keytab[] = {{"auto", 0},
+  {"break", 0}};` (K&R 6.3), auf oberster Ebene, `static` und lokal; jedes Feld der Reihe nach (eine `union` ihr
+  erstes), der Rest 0, ein Array als Feld in `{ }` oder als String, die `{ }` eines Elements dürfen fehlen, die Größe
+  von `[]` aus den Werten. Oben Konstanten, ein String oder eine Funktion für einen Zeiger; lokal jeder Ausdruck. Die
+  Ausgabe von `struct_init_test.c` gleicht der von gcc auf jedem Ziel; jedes Programm, das sich schon übersetzen
+  ließ, behält seine Bytes.
+- **cBelle: eine `struct` als Feld einer `struct`** (`struct rect { struct point a, b; };`, K&R 6.2) und ein Array von
+  Structs als Feld, angeordnet wie in C: `r.a.x`, `p->a.x`, `r.pts[i].x`, `&r.a`, `r.a = q`, `r.a` als Parameter oder
+  Wert, Startwerte in geschachtelten `{ }`; Map-Datei und Debugger zeigen es als Feld `s:point`. **`enum` als Typ**:
+  `enum color { RED, GREEN } c;`, `enum color` für Locals, Parameter, Rückgabewerte und Felder,
+  `typedef enum { ... } kind;` (ein `int`, wie in C). Die Ausgabe von `nested_test.c` gleicht der von gcc auf jedem
+  Ziel; jedes Programm, das sich schon übersetzen ließ, behält seine Bytes.
+- **cBelle: die Kleinigkeiten von C**: `extern int x;` (auch Arrays, Structs, in einer Funktion; die Definition steht
+  im Programm mit demselben Typ, eine Verwendung darf darüber stehen), `signed int`/`signed short`/`signed`, unär
+  `+x`, `(void)x`, ein Wert allein als Anweisung (`x;`, `f() + 1;`, mit der Warnung von gcc, wenn er nichts tut),
+  `<stdint.h>` (`uint8_t` ... `uint32_t`, `intptr_t`, auf den 64-Bit-Zielen `int64_t`), `__func__`, `__LINE__`,
+  `__FILE__`, ein globaler Zeiger mit `&g` oder einem Array (`int *gp = &g;`), eine `struct` in einer Funktion. Die
+  Ausgabe von `small_c_test.c` gleicht der von gcc auf jedem Ziel; jedes Programm, das sich schon übersetzen ließ,
+  behält seine Bytes. `*s++;` allein, vorher ein Fehler, ist jetzt ein solcher Wert.
+- **cBelle: `<windows.h>`** für Programme mit Fenstern auf allen vier Windows-Zielen: die Typen, Strukturen
+  (`WNDCLASSEXA`, `MSG`, `RECT`, `PAINTSTRUCT`, `CREATESTRUCTA` ...), Konstanten und Makros (`LOWORD`, `RGB`,
+  `MAKEINTRESOURCE`) und die A-Funktionen von user32, gdi32 und kernel32; ein Fensterprogramm im üblichen Stil
+  (`LRESULT CALLBACK WndProc(HWND ...)`, `wc.lpfnWndProc = WndProc;`, `int WINAPI WinMain(...)` ohne `main`)
+  übersetzt unverändert. Dafür: `__stdcall` in einem Funktionszeiger (`WNDPROC`), der Name einer
+  `__stdcall`-Funktion ist ein solcher Zeiger (geht auch in ein `unsigned`, wie früher), `__stdcall` vor einer
+  Funktion einer DLL, `#define NAME` ohne Wert steht im Text für nichts (wie in C), ein Feld mit `__ptr64` hat auf
+  x64 und ARM64 8 Bytes (wie Windows dort Handles anlegt). `windows_test.c` läuft auf x86 und x64; jedes Programm,
+  das sich schon übersetzen ließ, behält seine Bytes.
+- **cBelle: importiert werden nur die Funktionen, die ein Programm aufruft.** Eine Deklaration ohne Rumpf, die der
+  Code nicht aufruft (das meiste aus `<windows.h>`, die unbenutzten Funktionen einer Bibliothek), kommt nicht mehr
+  unter die Importe, und eine DLL, von der keine Funktion aufgerufen wird, fällt weg: Ein Fensterprogramm wird 1,5
+  bis 2 KB kleiner, Programme mit der Konsolenbibliothek auf Windows, Linux und macOS ein paar hundert Bytes.
+- **Beispiel `examples\windows_intel\draw.c`:** Zeichnen mit der Maus, ein Fensterprogramm im üblichen Stil von C
+  mit `<windows.h>` (`WinMain`, Menü mit Häkchen, Stifte, `WM_PAINT` zeichnet das Bild neu); für jedes
+  Windows-Ziel, getestet auf x86, x64, ARM und ARM64.
+- **cBelle: Ressourcen** auf allen vier Windows-Zielen: `#pragma resource icon "app.ico"` legt ein Icon in die Exe
+  (Explorer, Taskleiste, `LoadIconA(instance, MAKEINTRESOURCE(1))`), `#pragma resource manifest` ein Manifest für die
+  Steuerelemente von heute (Common Controls 6) oder eine eigene Datei; in einer vierten Sektion `.rsrc`, wie jedes
+  Werkzeug sie erwartet. `<windows.h>` bekommt `FindResourceA`, `LoadImageA`, `LoadLibraryA`, `GetModuleFileNameA`,
+  `DrawIconEx` und ein paar GDI-Funktionen. Jedes Programm ohne Ressourcen behält seine Bytes.
+- **cBelle: `signed char`**, ein Byte mit Vorzeichen (`char` bleibt ohne), als Variable, Parameter, Rückgabewert,
+  Zeiger, Array, Feld und Cast, auf jedem Ziel; `int8_t`, `INT8_MIN` und `INT8_MAX` in `<stdint.h>`. Die Map-Datei
+  nennt es `i8`, die Debugger von Asmonite und der Erweiterung für VS Code zeigen es.
+- **cBelle: `typedef` eines Arrays** (`typedef int jmp_buf[6];`): Jede Deklaration damit ist ein Array dieser Größe
+  (global, lokal, `static`, `extern`, Feld), ein Parameter ein Zeiger auf sein erstes Element, wie in C.
+- **cBelle: mehr vom Präprozessor von C** (die kleinen Lücken eines Probelaufs mit dem Quelltext von tcc): Eine Datei
+  des Programms darf noch einmal eingebunden werden (X-Makros) und innerhalb von `{ }` (nicht im Rumpf einer
+  Funktion), `#pragma once`, `#error`, `#warning`, Oktalzahlen (`0666`), ein Kommentar hinter `#endif` und `#else`,
+  `\` am Ende einer `#if`-Zeile, ein Seitenvorschub als Leerraum; ein unbekanntes `#pragma` lässt cbelle mit einer
+  Warnung aus wie gcc, `#pragma pack` ist ein Fehler. Jedes Programm, das schon übersetzt wurde, behält seine Bytes.
+- **cBelle: `struct` und `union` an Ort und Stelle definiert und vorab deklariert**, wie in C: als Feld
+  (`union { int i; char b[4]; } u;`, auch ineinander und als Array), global und lokal mit Variablen dahinter
+  (`struct p { int x, y; } a, b;`, `struct { int n; } z;`), `static` in einer Funktion, im `typedef`; `struct node;`
+  (auch `typedef struct node NODE;` und `struct node *p` einer noch unbekannten) deklariert sie vorab, ein Zeiger auf
+  sie geht sofort, ihre Felder, `sizeof`, eine Variable von ihr und das Rechnen mit dem Zeiger, sobald ihre Felder
+  gekommen sind. Die Map-Datei nennt eine `struct` ohne Namen `{}` mit ihrer Nummer.
+- **cBelle: Bitfelder** aus `int` und `unsigned` (`unsigned flags : 3, mode : 2;`, `int level : 5;`, ohne Namen,
+  `: 0`), in einer `union` und einer `struct` in einer `struct`, mit jeder Zuweisung und in jedem Ausdruck, auf jedem
+  Ziel, gelegt wie bei gcc und Microsoft C (ein `char` oder `short` direkt neben Bitfeldern, wo die beiden verschieden
+  legen, ist ein Fehler). Die Map-Datei gibt ein Bitfeld als `u32:5:3` (sein unterstes Bit, seine Bits); die Debugger
+  von Asmonite und der VS-Code-Erweiterung zeigen seinen Wert. Dazu: ein Zeiger auf eine Funktion ohne Wert als
+  Parameter (`void (*cb)(int)`), `&(x)` wie `&x` und ein Platz in Klammern als Ziel einer Zuweisung
+  (`(((attr *)&r)->call) = 3;`), wie die Makros von C sie schreiben.
+- **cBelle: `FILE` in `<stdio.h>`**: `fopen` (`"r"`, `"w"`, `"a"`, jeweils mit `+`, ein `"b"` ändert nichts),
+  `fclose`, `fgetc`/`getc`, `ungetc`, `fgets`, `fread`, `fputc`/`putc`, `fputs`, `fwrite`, `fprintf`/`vfprintf`,
+  `fseek`, `ftell`, `rewind`, `feof`, `ferror`, `clearerr`, `fflush`, `setvbuf`, `remove`, `rename`, `stdin`,
+  `stdout`, `stderr`, `SEEK_SET`, `FOPEN_MAX`; `<stdio.h>` bringt `size_t` mit. Dateien unter Windows, Linux, macOS
+  und in WebAssembly (jede `console.c` dort hat jetzt Handles: `con_file_open` ...), auf den Boards gibt `fopen`
+  `NULL`. Gelesen wird über einen Puffer, geschrieben sofort in die Datei; ein Programm, das ohne `fclose` endet,
+  verliert nichts. Kein Textmodus (`"\n"` bleibt auch unter Windows ein Byte). `file_test.c` gibt die Ausgabe von gcc
+  unter Windows x86, x64, ARM64 (Emulator), Linux x86, x64, ARM, ARM64 und in WebAssembly. Programme mit
+  `<stdio.h>` oder `printf.c` ändern ihre Bytes (`fprintf` geht über einen neuen Zeiger in `printf.c`).
+- **cBelle: `offsetof`** in `<stddef.h>` (`__builtin_offsetof`, wie bei gcc und clang), eine Konstante: in den Werten
+  einer globalen Tabelle, einem `enum`, der Größe eines Arrays, einem `case` und als Wert; Felder von Feldern und
+  Elemente von Arrays (`offsetof(T, in.values[2])`). Die Form älterer Header, `((size_t)&((T *)0)->feld)`, ist
+  ebenfalls eine Konstante, ebenso Casts in einer Konstanten (`(unsigned char)300`). `&(p->feld)` wie `&p->feld`
+  (Makros setzen ihre Argumente in Klammern). `offsetof_test.c` gibt auf jedem Ziel die Ausgabe von gcc.
+- **cBelle: die Funktionen der Bibliothek, die tcc braucht.** `<string.h>`: `strerror` (die Texte von glibc),
+  `strcasecmp`, `strncasecmp`, `stricmp`, `strnicmp`, `strlwr`, `strupr`, auf dem PC und in WebAssembly `strdup`,
+  `strndup`. `<stdlib.h>`: `strtol`, `strtoul` (Basis 2 bis 36, 0 für `0x`/`0`), `atol`. Neue Header: `<errno.h>`
+  (`errno`, von der Bibliothek gesetzt: `ENOENT`, `EBADF`, `ERANGE` ...), `<unistd.h>` und `<fcntl.h>` (`open`,
+  `read`, `write`, `lseek`, `close`, `dup`, `unlink`, `getcwd` mit `O_RDONLY` ... `O_APPEND`, `O_BINARY`), `<time.h>`
+  (`time_t` ein `int` bis 2038, `struct tm`, `time`, `gmtime`, `localtime` in UTC, `mktime`, `clock`),
+  `<sys/timeb.h>` (`ftime`, `_ftime`). `<stdio.h>`: `fdopen`, `fileno` und `_snprintf`/`_vsnprintf` unter den Namen
+  von Windows. `<windows.h>`: `GetProcAddress`, `VirtualAlloc`, `VirtualProtect`, `VirtualFree`, `PAGE_*`, `MEM_*`
+  und jede A-Funktion auch unter ihrem Namen ohne A. Auf den Boards geben die Dateifunktionen -1 und `time` -1.
+  `libc_test.c` gibt auf Windows x86, x64, ARM64 (Emulator), Linux x86, x64, ARM, ARM64 und in WebAssembly die
+  Ausgabe von gcc. Programme mit `<stdio.h>` oder `<stdlib.h>` bekommen `errno` (4 Bytes Daten) und ändern ihre
+  Bytes, nicht ihre Größe; `-I lib` allein findet jetzt ein `malloc.c` (das von Windows), so gehen `<stdlib.h>` und
+  `<string.h>` auch dort.
+- **cBelle: der eigene Name eines Makros in seinem Wert bleibt ein Name**, wie in C: `#define snprintf _snprintf`
+  zusammen mit `#define _snprintf snprintf` gibt `snprintf` (vorher ein Fehler, „a #define whose value leads back to
+  its name“).
+- **cBelle: die kleinen Lücken von tcc** (plan_tcc.md 18–23): `++`, `--` und `=` einer Stelle in Klammern (`(x) = 1`,
+  `(k)++`, `*(++(p->buf))`, wie Makros sie schreiben); ein `typedef` in einer Funktion, bis zum Ende seines Blocks,
+  der einen gleichen Namen von außen verdeckt; `sizeof("text")` und eine Kette hinter Klammern in `sizeof`
+  (`sizeof((tab)[0])` eines Makros `countof`); eine Stelle hinter dem Wert eines Aufrufs (`strcpy(a, b)[n] = 0`,
+  `head()->value = 5`, auch `++` und als Wert); ein Zeiger auf eine Funktion in `void *` und zurück ohne Cast, wie gcc
+  es nimmt (`fp = GetProcAddress(m, "f")`). `gaps_test.c` gibt auf jedem Ziel die Ausgabe von gcc; jedes andere
+  Programm behält seine Bytes. Damit übersetzt cbelle das ganze tcc.c, sobald die Namen eines Blocks (Lücke 17)
+  umgangen sind.
+- **cBelle: ein Local verdeckt einen Namen von außerhalb seines Blocks** (plan_tcc.md 17), wie in C: eine globale
+  Variable, eine Funktion (auch eine der Bibliothek von cBelle wie `args`) und ein Local eines äußeren Blocks, bis zum
+  Ende seines Blocks; ebenso eine `static`-Variable in einer Funktion und das `i` im Rumpf von `for (int i ...)`.
+  Vorher war jedes davon ein Fehler („is a name of the top level“, „is there already“). Eine Konstante eines `enum`
+  und ein `typedef`-Name bleiben Fehler, ebenso ein zweiter gleicher Name im selben Block (die Parameter und der
+  äußerste Block einer Funktion sind ein Block, wie in C). `scope_test.c` gibt auf jedem Ziel die Ausgabe von gcc;
+  jedes andere Programm behält seine Bytes. Damit übersetzt cbelle das ganze tcc.c, in dem nur noch Gleitkomma und
+  `long long` durch `int` ersetzt sind.
+- **Die Debugger kennen den Block eines Locals** (cBelle): Die Map-Datei gibt einem Local eines inneren Blocks die
+  Zeilen, in denen er lebt (`local main x -12 i32 32 44`). Hover, Beobachten und die Liste der Locals in Asmonite und
+  die Erweiterung für VS Code zeigen ihn nur dort, und von zweien mit gleichem Namen den inneren, der den anderen wie
+  in C verdeckt. Die Programme behalten ihre Bytes; nur ihre Map-Dateien bekommen die Zeilen.
+- **cBelle: `setjmp` und `longjmp`** (`<setjmp.h>`, plan_sprache C5): zurück aus jeder Tiefe von Aufrufen, wie tcc
+  seine Fehler meldet. cbelle macht ihren Code selbst, auf jedem Ziel außer WebAssembly (dort ein Fehler): `setjmp`
+  hält im `jmp_buf` das Frame-Register seines Aufrufers, den Stack-Zeiger und die Rücksprungadresse fest, `longjmp`
+  nimmt sie zurück (mit 1 statt 0). `setjmp` steht allein, als Wert einer Variablen oder als Bedingung von `if`,
+  `while` oder `switch` (auch mit `!` oder `== n`), wo C es erlaubt; sonst sagt cbelle es. `setjmp_test.c` gibt auf
+  jedem Ziel die Ausgabe von gcc; jedes andere Programm behält seine Bytes. Damit läuft tcc 0.9.24, von cbelle
+  übersetzt (Gleitkomma und `long long` darin durch `int` ersetzt): Es übersetzt C in Objektdateien, meldet Fehler
+  über `longjmp`, und `tcc -run` führt ein Programm mit `printf` aus.
+- **cBelle: `long long` auf x86** (`windows-x86`, `linux-x86`; PLAN.md LL, der erste Schritt der Stufe 2): Ein Wert
+  liegt im Registerpaar `edx:eax`, alles der 64-Bit-Ziele geht: Locals, Globale, Parameter (auch hinter `...` und über
+  einen Funktionszeiger), Rückgabewerte, Felder, Arrays, Zeiger, jeder Operator (`/` und `%` rufen eine Routine, die
+  cbelle hinter die Funktionen legt, nur in ein Programm, das teilt), Bedingungen und Argumente von Funktionen der DLL
+  und der libc (`printf("%lld")`, 8 Bytes auf dem Stack). Auf `linux-x86` liegt ein Feld `long long` auf einem
+  Vielfachen von 4, wie gcc es dort anordnet. `printf.c` und `<stdint.h>` geben `ll` und `int64_t` auch auf x86.
+  `longlong_calls_test.c` (Aufrufe, `...`, Funktionszeiger, `struct`, Division) gibt auf x86, x64 und ARM64 die Ausgabe
+  von gcc, `longlong_test.c` die von gcc auf `windows-x86` und `linux-x86` (gcc -m32). Jedes Programm ohne `long long`
+  behält seine Bytes (eines mit `printf.c` wächst auf x86 um dessen Teil für `ll`). ARM32, die Boards und WebAssembly
+  geben weiter einen Fehler.
+- **cBelle: `long long` mischt sich mit `int` und `unsigned` wie in C** (Entscheidung des Nutzers 2026-12-14; vorher
+  ein Fehler ohne Cast): Ein `int` wird mit Vorzeichen erweitert, ein `unsigned` mit Nullen, `long long` neben
+  `unsigned long long` wird `unsigned long long`, bei jedem Operator, in Vergleichen, Zuweisungen, Argumenten,
+  `return` und `?:` (auch eine Zahl oder ein `int` links vom `:`). In 32 Bit behält ein `long long` wie in C die
+  untere Hälfte, und cbelle warnt (`warning: n: long long into int: the high 32 bits are lost (a cast says it is
+  meant)`). Als Index und in `p + n` zählt ein `long long` mit seiner unteren Hälfte (die Zeiger haben 32 Bit).
+  `mix64_test.c` gibt auf `windows-x86`, `-x64`, `-arm64`, `linux-x86`, `-x64` und `-arm64` die Ausgabe von gcc;
+  jedes Programm, das schon übersetzte, behält seine Bytes. Damit übersetzt cbelle tcc 0.9.24, in dem nur das
+  Gleitkomma ersetzt ist, und tcc rechnet 64-Bit-Konstanten, Multiplikationen und Shifts wie gcc.
+- **cBelle: `float` und `double`** auf x86, x64 und ARM64 (`windows-x86`, `-x64`, `-arm64`, `linux-x86`, `-x64`,
+  `-arm64`, `macos-x64`, `-arm64`; Plan `plan_float.md`, Entscheidung des Nutzers 2026-12-14), in der FPU: SSE2 auf
+  x86 und x64, die FP-Register auf ARM64. Locals, Globale, Parameter, Rückgabewerte, Felder, Arrays, Zeiger,
+  `+ - * /`, Vergleiche (mit einem NaN ist nur `!=` wahr), `-`, `!`, `++`/`--`, zusammengesetzte Zuweisungen,
+  Bedingungen und `?:`. Literale wie in C (`1.5` ein `double`, `1.5f` ein `float`, `.5`, `1e10`, `0x1.8p3`), mit den
+  Bits von gcc umgewandelt; Konstanten von Globalen und Arrays rechnet cbelle aus wie gcc (`double g = 1.0 / 3;`).
+  Zahlen mischen sich wie in C; Gleitkomma in eine ganze Zahl schneidet den Bruchteil ab, mit einer Warnung
+  (`warning: i: double into int: the fraction is lost (a cast says it is meant)`), `double` in `float` ohne. Die
+  C-Bibliothek wird gerufen, wie jedes System es will: doubles in xmm-/d-Registern (System V mit `al`, Windows x64
+  auch im Integer-Register, Windows ARM64 bei `...` in den x-Registern, macOS ARM64 hinter `...` auf dem Stack), der
+  Wert zurück aus xmm0, d0 oder (x86) st0; `printf("%f")`, `sqrt` und `strtod` des Systems gehen. Ein `double`-Feld
+  liegt auf einem Vielfachen von 8 (auf `linux-x86` von 4, wie bei gcc). `double_test.c`, `float_test.c`,
+  `fp_calls_test.c`, `fp_layout_test.c` und `fp_libc_test.c` geben auf den sechs Linux- und Windows-Zielen die
+  Ausgabe von gcc (Windows ARM64 im Emulator); jedes Programm ohne Gleitkomma behält seine Bytes. ARM32 und die
+  Boards melden vorerst einen Fehler (WebAssembly: unten).
+- **cBelle: `long long`, `float`, `double` und `<math.h>` in WebAssembly** (`wasm32-wasi`, auch in der Seite im
+  Browser), wie auf x86: ein `long long` oder `double` ist das Paar aus `$a` (die untere Hälfte) und der Globalen
+  `$hi`, 8 Bytes auf dem Stack, jede Operation ein Befehl für `i64`, `f32` oder `f64`; `printf` mit `%lld` und `%f`,
+  `strtod`. WASI hat keine libm: `sqrt`, `floor`, `ceil`, `fabs` sind Befehle von wasm, `exp`, `log`, `pow`, `sin`,
+  `atan` … sind in C geschrieben (`lib/math_wasm.c`, innen mit zwei `double`, höchstens 2 Einheiten der letzten Stelle
+  neben glibc, exakte Ergebnisse exakt). `longlong_test.c`, `mix64_test.c`, `double_test.c`, `float_test.c`,
+  `printf_float_test.c`, `math_test.c` und die anderen geben in node die Ausgabe von gcc; jedes wasm-Programm ohne sie
+  behält seine Bytes. Eine Funktion von WASI (ein Import) nimmt kein `float` und kein `double`.
+- **cBelle: `printf` hat `%lld` nur in einem Programm mit `long long`** (x86, x64, ARM64, WebAssembly), so wie `%f`
+  nur in einem mit Gleitkomma: Ohne die Wörter `long long`, eine Zahl mit `LL` (oder eine über 32 Bit), einen typedef
+  davon (`int64_t`) oder eine Funktion, die eins zurückgibt, in den eigenen Dateien lässt cbelle den Block hinter
+  `if (__cbelle_wide)` in `printf.c` weg. Ein Programm mit `printf` und ohne `long long` wird kleiner: hello für
+  WebAssembly hat 14264 statt 16546 Bytes, für windows-x86 6144 statt 6656. Hat das Programm es, kommt der Block hinter
+  `if (__cbelle_float)` oder `if (__cbelle_wide)` ohne den Test seiner 1.
+- **cBelle: `<math.h>` und `<signal.h>`.** `math.h` (x86, x64, ARM64) nimmt die Funktionen von C89 (`sin` … `pow`,
+  `frexp`, `ldexp`, `modf`) aus der C-Bibliothek des Systems, hat `round`, `trunc`, `fmin`, `fmax`, `copysign` in
+  cBelle (`lib/math.c`, überall gleich), `hypot`, `isnan`, `isinf`, `isfinite`, `signbit`, `HUGE_VAL`, `INFINITY`,
+  `NAN`, `M_PI` und die anderen Konstanten von POSIX; `math_test.c` gibt auf den sechs Zielen die Ausgabe von gcc.
+  `signal.h` (PC) hat `signal`, `raise` und die Nummern des Systems; ein Handler des Programms geht auf Windows und
+  `linux-x86` (anderswo gibt die C-Bibliothek das Signal in einem Register, wo die Funktionen von cBelle es noch nicht
+  nehmen). Damit übersetzt sich tcc 0.9.24 nur mit den Headern von cBelle.
+- **cBelle: `long double` ist ein `double`** (Entscheidung des Nutzers 2026-12-14), wie bei Microsoft C: der Typ,
+  Literale `1.5L` und `%Lf` in `printf`. gcc gibt `long double` auf Linux x86 und x64 die 80 Bit der x87; dort weicht
+  ein `long double` an die C-Bibliothek des Systems ab. `unsigned long double` ist ein Fehler.
+- **cBelle: `printf` der Bibliothek schreibt `%f %F %e %E %g %G %a %A`** genau wie glibc (der exakte Dezimalwert,
+  halb auf gerade gerundet; `inf`, `nan`, `-0`, alle Flags, Breite und Genauigkeit), und `<stdlib.h>` hat `strtod`,
+  `strtof` und `atof` (korrekt gerundet, dezimal und hex, wie glibc), auf x86, x64 und ARM64. Nur ein Programm mit
+  Gleitkomma bekommt sie: Ohne Gleitkommazahl und ohne das Wort `float`/`double` in seinen eigenen Dateien (oder in
+  einer Bibliotheksfunktion, die es ruft, etwa `strtod`) lässt cbelle den Block hinter `if (__cbelle_float)` in
+  `printf.c` weg; `printf` bleibt so klein wie vorher, und jedes Programm ohne Gleitkomma behält seine Bytes.
+  `printf_float_test.c` gibt auf den sechs Zielen die Ausgabe von gcc; `float_compare.py` hat etwa 200000 zufällige
+  Fälle mit glibc verglichen.
+- Der Debugger von Asmonite und die VS-Code-Erweiterung von cBelle zeigen `float` und `double` (`f32`, `f64` in der
+  Map-Datei) als kürzeste Dezimalzahl, die dieselben Bits ergibt, mit den Bits in Hex (`0.1  (0x3DCCCCCD)`).
+- `a64_emu.py` (der ARM64-Emulator der Tests von cBelle) rechnet Gleitkomma genau wie das Arm ARM, sein `printf`
+  schreibt `%f %e %g %a` und `%*`.
+- **cBelle: der K&R-Testsatz** (`cBelle/tests/kr`, `kr_run.py`): 87 eigene Programme, je Abschnitt von
+  Kernighan/Ritchie (Kapitel 1–8, Anhang B) eins oder mehr, mit den Mitteln der Programme des Buchs; jedes läuft auf
+  `windows-x86`, `linux-x64` und `wasm32-wasi` und wird mit gcc verglichen. Damit wie in C:
+  - eine Funktion, in einem Rumpf deklariert (`double atof(char s[]);`, `extern int f(int);`), ab dort bekannt;
+  - `\x` mit einer Hex-Ziffer oder mehr (`\x7`, `\x0041`; höchstens `\xff`);
+  - ein `static`-Zeiger in einer Funktion mit Startwert: Strings (`static char *name[] = {"Jan", ...}`), der Name
+    eines Arrays oder `&x` eines static der Funktion (`static char *bufp = buf;`); die Werte kommen hinein, wenn die
+    Funktion die Deklaration zum ersten Mal erreicht;
+  - eine Zuweisung an ein Bitfeld als Wert (`f.a = f.b = 1`, `x = f.a++`), auf die Bits des Felds gekürzt; das int
+    des Felds wird nach der rechten Seite gelesen, die es ändern kann.
+- **cBelle: `scanf`, `sscanf`, `fscanf`** (mit `vscanf`, `vsscanf`, `vfscanf`) in `<stdio.h>`, auf jedem Ziel: alle
+  Umwandlungen von C (`%d %i %u %o %x %c %s %[...] %n %p %%`, `*`, Breiten, `hh h l ll`), Gleitkomma (`%f %e %g %a`)
+  und `%lld` auf x86, x64, ARM64 und WebAssembly, gelesen wie von glibc (`fp_strtod.c`: die Bits von strtod und strtof
+  ohne die Namen von C, so bindet ein Programm mit eigenem `atof` weiter `<stdio.h>` ein). Mehr von der Bibliothek, wie
+  bei glibc: `strspn`, `strcspn`, `strpbrk`, `strtok`; `bsearch`, `div`, `ldiv`, `labs`, `getenv` (auf Windows, Linux,
+  macOS und WebAssembly; auf den Boards `NULL`); `strftime`, `asctime`, `ctime`, `difftime`; `fgetpos`, `fsetpos`;
+  `creat`; `<float.h>`, `<assert.h>`, `SHRT_*`, `USHRT_MAX`, `LONG_*`, `ULONG_MAX` in `<limits.h>`, `ptrdiff_t`. Keine
+  davon fügt einem Programm, das sie nicht ruft, ein Byte hinzu (cbelle lässt jetzt auch die `static`-Variablen einer
+  Funktion weg, die niemand ruft). 69 der 87 K&R-Programme laufen jetzt wie mit gcc; die
+  anderen warten auf `long` mit 64 Bit auf Linux und macOS, Zeiger auf Arrays, einige Struct-Ausdrücke und das System
+  (`opendir`, `sbrk`).
+
+### Behoben
+
+- cBelle: Locals eines `typedef` von `long long` (`int64_t t = 0;` hinter einem `int`) brachen auf jedem Ziel mit
+  `long long` mit „more locals than its frame has room for“ ab: Der Rahmen zählte je einen Slot zu wenig (gefunden
+  mit tcc).
+- cBelle: Eine Funktion, die `main` nicht erreicht (zur Prüfung übersetzt, dann zurückgenommen), ließ die Stelle
+  ihrer letzten Sprungmarke stehen, hinter dem Code, der bleibt; die Funktion dahinter verlor dann die Kurzformen
+  eines Vergleichs oder einer Rechnung mit einer Zahl oder einer Variablen, bis ihr Code diese Stelle erreichte. 197
+  der Programme, die `same_bytes.py` übersetzt, wurden kleiner (keines größer), mit derselben Ausgabe.
+- cBelle, WebAssembly: Ein Aufruf über einen Zeiger auf eine Funktion in einem Programm, das nie die Adresse einer
+  Funktion nimmt (`pf_out` von `printf.c`, wenn `fprintf` nicht vorkommt), ergab ein Modul ohne Tabelle, das keine
+  Laufzeit lädt.
+- cBelle: `int a[3], b[3];` in einer Funktion (zwei Arrays in einer Deklaration) brach mit „more locals than its
+  frame has room for“ ab: Der Rahmen zählte nur das erste Array.
+- cBelle: Ein String `")"`, `"("` oder `","` als Argument einer Funktion mit `...` (`fprintf(stderr, ")")`) galt als
+  Klammer oder Komma des Aufrufs.
+- cBelle: `*(int *)p = v;` als Anweisung (ein Cast vor dem Zeiger von `*`) gab `";" expected`.
+
 ## 0.23.0 – 2026-12-10
 
 Mit cBelle 1.2.0 (`cbelle --version`), das auch einzeln erscheint:
@@ -101,10 +367,10 @@ Mit cBelle 1.2.0 (`cbelle --version`), das auch einzeln erscheint:
   das mit `printf` schreibt und mit `getchar` liest, läuft jetzt unverändert.
 - **cBelle: WebAssembly** (`--target wasm32-wasi`): ein `.wasm`-Modul für WASI, das in Node
   (`node cBelle\tests\wasm_run.mjs hello.wasm`), in wasmtime oder in einem Browser mit einer WASI-Anbindung läuft. Die
-  Funktionen ohne Rumpf sind Importe von WASI; `-I cBelle\lib\wasi -I cBelle\lib` gibt `print`, `put_char`,
-  `get_char`, `args`, `millis`, Dateien und `exit`, `malloc.c` gibt `malloc` und `free`. WebAssembly kennt keine freien
-  Sprünge, darum ist jede Funktion eine Schleife mit einem Block je Label, die jeden Sprung erlaubt. cBelle übersetzt sich selbst in
-  `cBelle\bin\cbelle.wasm`, das in Node dieselben Bytes wie `cbelle.exe` erzeugt.
+  Funktionen ohne Rumpf sind Importe von WASI; `-I cBelle\lib\wasi -I cBelle\lib` gibt `print`, `put_char`, `get_char`,
+  `args`, `millis`, Dateien und `exit`, `malloc.c` gibt `malloc` und `free`. WebAssembly kennt keine freien Sprünge,
+  darum ist jede Funktion eine Schleife mit einem Block je Label, die jeden Sprung erlaubt. cBelle übersetzt sich
+  selbst in `cBelle\bin\cbelle.wasm`, das in Node dieselben Bytes wie `cbelle.exe` erzeugt.
 - **cBelle im Browser** (`cBelle\web`): eine Seite mit Editor, 17 Beispielen, dem Compiler `cbelle.wasm` und dem
   Programm, das er schreibt; beide laufen in der Seite (ein Worker mit eigener WASI-Anbindung über Dateien im
   Speicher), nichts geht an einen Server. Für jedes andere Ziel (Windows, Linux, macOS, die Boards) bietet die Seite
@@ -187,11 +453,10 @@ Mit cBelle 1.2.0 (`cbelle --version`), das auch einzeln erscheint:
   kurze Form von `sub esp`.
 
 ### Entfernt
-- **aBelle ist nicht mehr Teil von Asmonite**: Die fünf Compiler von aBelle, seine
-  Bibliothek und seine F1-Hilfe sind nicht mehr im ZIP, und Asmonite übersetzt keine `.abel`-Dateien mehr. Eine solche
-  Datei öffnet sich weiter als Text; Starten (F9) und Übersetzen sagen, dass aBelle mit 0.22.0 gegangen ist und C
-  (cBelle) sein Nachfolger ist. Asmonite 0.21.0 ist die letzte Version mit aBelle. Die C-Ziele unter *Project >
-  Target* bleiben gleich.
+- **aBelle ist nicht mehr Teil von Asmonite**: Die fünf Compiler von aBelle, seine Bibliothek und seine F1-Hilfe sind
+  nicht mehr im ZIP, und Asmonite übersetzt keine `.abel`-Dateien mehr. Eine solche Datei öffnet sich weiter als Text;
+  Starten (F9) und Übersetzen sagen, dass aBelle mit 0.22.0 gegangen ist und C (cBelle) sein Nachfolger ist. Asmonite
+  0.21.0 ist die letzte Version mit aBelle. Die C-Ziele unter *Project > Target* bleiben gleich.
 
 ## 0.21.0 – 2026-12-05
 
@@ -201,9 +466,9 @@ Mit cBelle 1.2.0 (`cbelle --version`), das auch einzeln erscheint:
   Rückgabewerte, Felder einer `struct` (auf einem Vielfachen von 8, wie Windows und Linux sie anordnen), Arrays und
   Zeiger (`long long *`), mit jedem Operator, als Bedingung und in `printf("%lld")`. Zahlen bis 64 Bit, auch mit `LL`
   und `ULL` dahinter. Wie zwischen `int` und `unsigned` mischen sich `long long` und `int` nur mit einem Cast
-  (`(long long)i` erweitert mit Vorzeichen, `(int)x` behält die untere Hälfte); Zahlen gehen mit beiden. `long` allein ist ein
-  Fehler (32 Bit auf Windows, 64 auf Linux): Die Meldung nennt `int` und `long long`. Auf den 32-Bit-Zielen und den
-  Boards ist `long long` ein Fehler. Der Debugger zeigt sie mit allen 64 Bit (Watch, Hover, Elemente eines Arrays,
+  (`(long long)i` erweitert mit Vorzeichen, `(int)x` behält die untere Hälfte); Zahlen gehen mit beiden. `long` allein
+  ist ein Fehler (32 Bit auf Windows, 64 auf Linux): Die Meldung nennt `int` und `long long`. Auf den 32-Bit-Zielen und
+  den Boards ist `long long` ein Fehler. Der Debugger zeigt sie mit allen 64 Bit (Watch, Hover, Elemente eines Arrays,
   Felder einer `struct`: `-5  (0xFFFFFFFFFFFFFFFB)`).
 - **cBelle: `#define` mit Wert, `const`, `static`, `U` hinter einer Zahl**: `#define PORT 23457`, `#define NAME
   "asmodbg"`, `#define MASK (A | B)` lassen den Namen für die Token des Werts stehen, wie in C (keine Makros mit
@@ -218,15 +483,14 @@ Mit cBelle 1.2.0 (`cbelle --version`), das auch einzeln erscheint:
   erzeugte Code bleibt gleich.
 - **Asmonite: C-Programme für Linux laufen und werden debuggt, in WSL (alle vier Linux-Ziele)**: Eine C-Datei mit
   `#pragma target linux-x64` (`linux-x86`, `linux-arm64`, `linux-arm`; ohne das Pragma: *Project > Target > Linux x64
-  (in WSL)* und die drei anderen) wird zu einem ELF (ohne Endung) übersetzt und
-  in WSL (Windows-Subsystem für Linux) unter `qemu-x86_64` (`qemu-i386`, `qemu-aarch64`, `qemu-arm` mit der libc von
-  WSL für diese Architektur) gestartet (F9) oder debuggt (F7, F8, Breakpoints, Variablen, Register); mit dem
-  GDB-Stub von qemu spricht der x64-Debugger (für linux-x86 in einem 32-Bit-Modus mit den Registern eax .. edi), der
-  ARM64- oder der ARM32-Debugger. Die Ausgabe des Programms kommt Zeile für Zeile während des Laufs ins
-  Ausgabefenster (WSL startet es unter `script`, das ihm ein Pseudo-Terminal gibt). Braucht WSL mit
-  qemu-user (`sudo apt install qemu-user`; für x86 die 32-Bit-libc `libc6-i386`, für ARM `libc6-arm64-cross` und
-  `libc6-armhf-cross`). Fehlt etwas, sagt Asmonite, was: keine Linux-Distribution in WSL, kein qemu-user, keine
-  libc der Architektur.
+  (in WSL)* und die drei anderen) wird zu einem ELF (ohne Endung) übersetzt und in WSL (Windows-Subsystem für Linux)
+  unter `qemu-x86_64` (`qemu-i386`, `qemu-aarch64`, `qemu-arm` mit der libc von WSL für diese Architektur) gestartet
+  (F9) oder debuggt (F7, F8, Breakpoints, Variablen, Register); mit dem GDB-Stub von qemu spricht der x64-Debugger (für
+  linux-x86 in einem 32-Bit-Modus mit den Registern eax .. edi), der ARM64- oder der ARM32-Debugger. Die Ausgabe des
+  Programms kommt Zeile für Zeile während des Laufs ins Ausgabefenster (WSL startet es unter `script`, das ihm ein
+  Pseudo-Terminal gibt). Braucht WSL mit qemu-user (`sudo apt install qemu-user`; für x86 die 32-Bit-libc `libc6-i386`,
+  für ARM `libc6-arm64-cross` und `libc6-armhf-cross`). Fehlt etwas, sagt Asmonite, was: keine Linux-Distribution in
+  WSL, kein qemu-user, keine libc der Architektur.
 
 ### Geändert
 - **`cbelle --help`** beginnt mit dem, was cBelle ist ("cBelle, Asmonite's C compiler: translates a subset of C
@@ -238,11 +502,10 @@ Mit cBelle 1.2.0 (`cbelle --version`), das auch einzeln erscheint:
 ### Neu
 - **cBelle: Programme mit Fenstern (alle vier Windows-Ziele)**: Eine Funktion, die Windows aufruft (eine
   Fensterprozedur), heißt `int __stdcall WndProc(unsigned hwnd, unsigned message, unsigned wparam, unsigned lparam)`:
-  Sie nimmt die Argumente, wie Windows sie übergibt (x86: vom Stack, sie räumt sie selbst ab mit `ret 16`; x64: in
-  rcx, rdx, r8, r9, rbx bleibt erhalten; ARM64: in x0 .. x7; ARM32: in r0 .. r3, r5 bleibt erhalten); ihr Name
-  allein ist ihre Adresse
-  (`wc.lpfnWndProc = WndProc;`). `#pragma subsystem windows` macht die EXE zu einem Programm mit Fenstern (Windows
-  startet es ohne Konsole). Beispiel `examples\windows_intel\window.c`: die C-Fassung von `window_i386.asm`
+  Sie nimmt die Argumente, wie Windows sie übergibt (x86: vom Stack, sie räumt sie selbst ab mit `ret 16`; x64: in rcx,
+  rdx, r8, r9, rbx bleibt erhalten; ARM64: in x0 .. x7; ARM32: in r0 .. r3, r5 bleibt erhalten); ihr Name allein ist
+  ihre Adresse (`wc.lpfnWndProc = WndProc;`). `#pragma subsystem windows` macht die EXE zu einem Programm mit Fenstern
+  (Windows startet es ohne Konsole). Beispiel `examples\windows_intel\window.c`: die C-Fassung von `window_i386.asm`
   (Menü, Eingabezeile, Knopf, Label), 3,5 KB (x64 und ARM64: 4 KB, `WNDCLASS` mit Feldern von 8 Bytes unter
   `#ifdef _WIN64`).
 - **cBelle für Windows x64**: `--target windows-x64` (oder `#pragma target windows-x64`, oder **Project > Target >
@@ -395,31 +658,31 @@ Mit cBelle 1.2.0 (`cbelle --version`), das auch einzeln erscheint:
 - **cBelle: `&` und `sizeof`**: `&` liefert die Adresse eines Elements, einer Komponente oder einer globalen `struct`
   (`&text[i]`, `&p->value`, `&nodes[i]`, `&g`); `sizeof(struct node)`, `sizeof(int)`, `sizeof(char)` sind
   Konstanten, auch in einem `enum`. **F1** erklärt `struct`, `.`, `->`, `sizeof` und `&`.
-- **Die Board-Beispiele laufen auf dem PC**: Die C-Beispiele aus `examples\common` übersetzen auch für Windows, und
-  die Netzbeispiele (`dhcp`, `dns`, `ntp`, `ping`, `arpscan`, `udpecho`, `wol`, `httpget`, `httpsget`, `webserver`)
-  nehmen das Netz des PCs; `scan` zeigt die WLANs, die der WLAN-Adapter des PCs hört, `pingled` blinkt bei jedem Ping,
-  den Windows beantwortet. Neu ist `cBelle\lib\windows` mit `wifi.c` (die Ethernet-Rahmen von `net.c` erledigt Windows: ARP,
-  Ping, UDP-Sockets; die Adressen des Netzwerkadapters) und `tcp.c` (das TCP von Windows); Asmonite gibt den Ordner
-  bei Windows-Programmen mit. `gpio_write` zeigt den Pin als Zeile (`blink`), `millis` zählt auf die Millisekunde.
-  Neu in `net.c`: `udp_listen(port)` für einen UDP-Server (auf einem Board tut es nichts). `lib\tcp.c` heißt jetzt
-  `lib\tcp_frames.c`; das `tcp.c` im Ordner jedes Boards holt es, so findet `tls.c` das TCP seines Ziels.
+- **Die Board-Beispiele laufen auf dem PC**: Die C-Beispiele aus `examples\common` übersetzen auch für Windows, und die
+  Netzbeispiele (`dhcp`, `dns`, `ntp`, `ping`, `arpscan`, `udpecho`, `wol`, `httpget`, `httpsget`, `webserver`) nehmen
+  das Netz des PCs; `scan` zeigt die WLANs, die der WLAN-Adapter des PCs hört, `pingled` blinkt bei jedem Ping, den
+  Windows beantwortet. Neu ist `cBelle\lib\windows` mit `wifi.c` (die Ethernet-Rahmen von `net.c` erledigt Windows:
+  ARP, Ping, UDP-Sockets; die Adressen des Netzwerkadapters) und `tcp.c` (das TCP von Windows); Asmonite gibt den
+  Ordner bei Windows-Programmen mit. `gpio_write` zeigt den Pin als Zeile (`blink`), `millis` zählt auf die
+  Millisekunde. Neu in `net.c`: `udp_listen(port)` für einen UDP-Server (auf einem Board tut es nichts). `lib\tcp.c`
+  heißt jetzt `lib\tcp_frames.c`; das `tcp.c` im Ordner jedes Boards holt es, so findet `tls.c` das TCP seines Ziels.
   `cBelle\check.cmd` übersetzt `common\` auch für Windows und lässt dort `hello`, `args` und `runs` laufen; die Liste
   der Beispiele zeigt sie auch für Windows.
 - **cBelle für Windows on ARM64**: `--target windows-arm64` (oder `#pragma target windows-arm64`, oder **Project >
-  Target > Windows on ARM (ARM64)** für eine C-Datei) schreibt eine EXE für ARM64 (PE32+). `int` und Zeiger bleiben
-  32 Bit: Die EXE sagt Windows nicht, dass sie Adressen über 2 GB verträgt, darum liegen Programm, Stack und Heap
+  Target > Windows on ARM (ARM64)** für eine C-Datei) schreibt eine EXE für ARM64 (PE32+). `int` und Zeiger bleiben 32
+  Bit: Die EXE sagt Windows nicht, dass sie Adressen über 2 GB verträgt, darum liegen Programm, Stack und Heap
   darunter. F9 startet sie auf dem Windows-on-ARM-Rechner über `asmodbg64`, im Quelltext wie ein x86-Programm:
-  Breakpoints, Einzelschritte, die Variablen unter der Maus und im Watch-Fenster. cbelle übersetzt sich auch selbst
-  für ARM64 (auf dem ARM-Rechner dieselben Bytes). Neu ist `cBelle\a64_emu.py`: Es lässt die ARM64-Programme ohne
-  einen solchen Rechner laufen; `check.cmd` prüft darin die Tests und die Beispiele mit Zeilen `expect-output`. Auch
-  die Netz-Beispiele aus `examples\common` laufen auf ARM64: `lib\windows\wifi.c` sieht im Kopf seiner eigenen EXE, ob
-  sie für ARM64 ist, und nimmt dort die Plätze der Felder von Windows hinter ihren Zeigern mit 8 Bytes
-  (`IP_ADAPTER_INFO`, `FIXED_INFO`, `ICMP_ECHO_REPLY`, `fd_set`, die Handles von `wlanapi`). Dafür nimmt `asmodbg64` den Einstieg aus dem Kopf der EXE im Speicher
-  (bei einer EXE, die Windows unter 2 GB verschoben hat, nennt das Debug-Ereignis noch die Startadresse über 4 GB, das
-  Programm lief daran vorbei), und der ARM64-Debugger geht in Quellzeilen: F7/F8 führen alle Befehle einer C-Zeile
-  aus, mit einer einzigen Anfrage (`vCont;r`, bei F8 `vAsmoOver`): `asmodbg64` geht selbst durch die Zeile und führt
-  einen Aufruf als Ganzes aus. So dauert ein Schritt über ssh 15-50 ms statt einer Runde über das Netz je Befehl
-  (`asmodbg64-2`; Asmonite kopiert den neuen Server selbst auf den ARM-Rechner).
+  Breakpoints, Einzelschritte, die Variablen unter der Maus und im Watch-Fenster. cbelle übersetzt sich auch selbst für
+  ARM64 (auf dem ARM-Rechner dieselben Bytes). Neu ist `cBelle\a64_emu.py`: Es lässt die ARM64-Programme ohne einen
+  solchen Rechner laufen; `check.cmd` prüft darin die Tests und die Beispiele mit Zeilen `expect-output`. Auch die
+  Netz-Beispiele aus `examples\common` laufen auf ARM64: `lib\windows\wifi.c` sieht im Kopf seiner eigenen EXE, ob sie
+  für ARM64 ist, und nimmt dort die Plätze der Felder von Windows hinter ihren Zeigern mit 8 Bytes (`IP_ADAPTER_INFO`,
+  `FIXED_INFO`, `ICMP_ECHO_REPLY`, `fd_set`, die Handles von `wlanapi`). Dafür nimmt `asmodbg64` den Einstieg aus dem
+  Kopf der EXE im Speicher (bei einer EXE, die Windows unter 2 GB verschoben hat, nennt das Debug-Ereignis noch die
+  Startadresse über 4 GB, das Programm lief daran vorbei), und der ARM64-Debugger geht in Quellzeilen: F7/F8 führen
+  alle Befehle einer C-Zeile aus, mit einer einzigen Anfrage (`vCont;r`, bei F8 `vAsmoOver`): `asmodbg64` geht selbst
+  durch die Zeile und führt einen Aufruf als Ganzes aus. So dauert ein Schritt über ssh 15-50 ms statt einer Runde über
+  das Netz je Befehl (`asmodbg64-2`; Asmonite kopiert den neuen Server selbst auf den ARM-Rechner).
 - **Beispiel `hello_arm64`** in `examples\windows_arm`: „Hello, World!“ für Windows on ARM in 64 Bit (ARM64, PE32+),
   neben `hello_arm32`; auf einem Windows-on-ARM-Rechner ausprobiert, auch mit dem Debug-Server `asmodbg64`.
 - **Der Debugger zeigt `struct`**: eine `struct`, ein Zeiger darauf und ein Array davon erscheinen mit ihren
@@ -452,10 +715,11 @@ Mit cBelle 1.2.0 (`cbelle --version`), das auch einzeln erscheint:
 ### Neu
 - **C mit cBelle**: Asmonite übersetzt `.c`-Dateien mit cBelle, seinem eigenen Compiler für eine Teilmenge von C (in
   dieser Teilmenge geschrieben, er übersetzt sich selbst; `cBelle\README.md`). Für Windows (eine x86-exe, Funktionen
-  aus DLLs mit `#pragma import`) und für alle sechs Boards mit der Konsole: ESP32, ESP32-S3, ESP32-C3, ESP32-S31,
-  Pico und Pico 2 (auch mit WLAN). Ein Programm für ein Board hat keine Nullen in seiner Datei: seine Arrays setzt es
-  beim Start auf 0 (httpsget: 65 KB statt 103 KB auf dem ESP32-S3, 46 KB statt 83 KB auf dem Pico). Das Board kommt aus `#pragma target esp32` (`esp32s3`, `pico`, `pico2`) oder aus *Project > Target*; F9
-  startet das Programm auf dem Board.
+  aus DLLs mit `#pragma import`) und für alle sechs Boards mit der Konsole: ESP32, ESP32-S3, ESP32-C3, ESP32-S31, Pico
+  und Pico 2 (auch mit WLAN). Ein Programm für ein Board hat keine Nullen in seiner Datei: seine Arrays setzt es beim
+  Start auf 0 (httpsget: 65 KB statt 103 KB auf dem ESP32-S3, 46 KB statt 83 KB auf dem Pico). Das Board kommt aus
+  `#pragma target esp32` (`esp32s3`, `pico`, `pico2`) oder aus *Project > Target*; F9 startet das Programm auf dem
+  Board.
 - **Die Bibliotheken von cBelle** (`cBelle\lib`, `#include "console.c"`): die Konsole (Ausgabe, Dateien, millis,
   args, die Pins), `cpuclock.c`, `wifi.c` und fürs Netz `net.c` (DHCP, DNS, ARP, Ping, mDNS), `tcp.c` und `tls.c`
   (HTTPS mit TLS 1.3: SHA-256, ChaCha20-Poly1305, X25519).
@@ -788,37 +1052,36 @@ Mit cBelle 1.2.0 (`cbelle --version`), das auch einzeln erscheint:
   einer anderen Version bringt es zuerst auf den Stand (wie bei F9). Bei einem Programm für ein Board heißt F9 jetzt
   Run in RAM / Continue. Die Knöpfe Upload This Program und This Program Autostarts des Board Managers sind weg (dass
   sie das Programm im Editor meinten, war nicht klar).
-- **Der ESP32-S31** (RISC-V, Chip-ID 32 des Boot-ROMs): Read Chip nennt den Chip, sein Gehäuse und seine Revision,
-  die MAC, den PSRAM im Chip, den Quarz und den Flash. **Eine Konsole für ihn** (`boards/esp32s31`, die des ESP32-C3
-  mit den Adressen des S31; im Flash bei 0x2000, wo sein Boot-ROM sucht): Dateien, Programme, Autostart, die Pakete
-  des Board Managers, Ctrl+C für ein laufendes Programm (Stop im Reiter Serial: der Interrupt des USB-Anschlusses über
-  die Interrupt-Matrix, Quelle 2, auf Interrupt 36 des CLIC des S31; nebenbei korrigiert: ein Wettlauf in get_char
-  eines Programms, der bei zwei Tasten auf einmal eine verlor); der Kern mit 160 MHz (das ROM lässt ihn bei 40 MHz
-  vom Quarz: Die Konsole schaltet auf die CPLL um, 320 MHz / 2, wie der Bootloader von ESP-IDF; `info` zeigt es,
-  `rgb` misst seine Pulse damit); WLAN: siehe unten. In Asmonite: `.target esp32s31` (das RAM 0x2F000000 .. 0x2F07AFBF), der Board Manager (Prepare
-  Board, die Dateien, Run, Autostart, Erase Flash), F9 ohne Breakpoint über die Konsole, Compile and Upload, Upload
-  and Run. Am Chip gefunden: Der Super-Watchdog nimmt den Schlüssel der anderen Watchdogs, und
+- **Der ESP32-S31** (RISC-V, Chip-ID 32 des Boot-ROMs): Read Chip nennt den Chip, sein Gehäuse und seine Revision, die
+  MAC, den PSRAM im Chip, den Quarz und den Flash. **Eine Konsole für ihn** (`boards/esp32s31`, die des ESP32-C3 mit
+  den Adressen des S31; im Flash bei 0x2000, wo sein Boot-ROM sucht): Dateien, Programme, Autostart, die Pakete des
+  Board Managers, Ctrl+C für ein laufendes Programm (Stop im Reiter Serial: der Interrupt des USB-Anschlusses über die
+  Interrupt-Matrix, Quelle 2, auf Interrupt 36 des CLIC des S31; nebenbei korrigiert: ein Wettlauf in get_char eines
+  Programms, der bei zwei Tasten auf einmal eine verlor); der Kern mit 160 MHz (das ROM lässt ihn bei 40 MHz vom Quarz:
+  Die Konsole schaltet auf die CPLL um, 320 MHz / 2, wie der Bootloader von ESP-IDF; `info` zeigt es, `rgb` misst seine
+  Pulse damit); WLAN: siehe unten. In Asmonite: `.target esp32s31` (das RAM 0x2F000000 .. 0x2F07AFBF), der Board
+  Manager (Prepare Board, die Dateien, Run, Autostart, Erase Flash), F9 ohne Breakpoint über die Konsole, Compile and
+  Upload, Upload and Run. Am Chip gefunden: Der Super-Watchdog nimmt den Schlüssel der anderen Watchdogs, und
   USB-Serial/JTAG schickt einen FIFO nicht ab, der voll wurde, bevor der PC den Port geöffnet hatte. Wo Asmonite nach
-  dem Namen sucht, gilt „ESP32-S31“ nicht mehr als ESP32-S3. Test: src/tests/s31contest (21 Prüfungen, auch mit
-  ganz gelöschtem Flash); `boards/esp32s31/s31rom.py` ist der Prüfstand über das Boot-ROM. Getestet an einem
-  ESP32-S31-Board: Revision v0.0, 16 MB PSRAM, 16 MB Flash. **aBelle für den S31**: `target "esp32s31"` (oder
-  Project > aBelle for > das Board des Reiters Serial), übersetzt von `abelle_riscv.exe` für das RAM der Programme
-  seiner Konsole (der Code ab 0x2F000000, 304 KB und 16 KB Stack); `abelle\lib\esp32s31\console.abel`: die Funktionen
-  der Konsole (ab 0x2F060200) und `gpio_output`, `gpio_write` (GPIO 0 .. 61, die USB-Pins 33 und 34 bleiben unberührt).
-  F9 führt es über die Konsole aus, Compile and Upload und Upload and Run legen es in die Dateien. Getestet am Board:
-  `hello.abel`, die Pins, `millis`, `file_size`, `exit`. **Die RGB-LED** des S31-Boards (eine WS2812 an GPIO 60):
-  `rgb(pin, farbe)` (0xRRGGBB, 0 aus), eine Funktion seiner Konsole (Version 4, bei 0x2F06023C; die Pulse gemessen mit
-  mcycle, der Kern mit 40 MHz) und von `console.abel`; Prepare Board bringt die neue Konsole aufs Board. **Der
-  Debugger für den S31**: F9 mit Breakpoint, F7 und F8 debuggen ein Programm in aBelle oder Assembler
-  (`.target esp32s31`) über den USB-JTAG des Chips, Kern 0: Seine Konsole startet das Programm (`dbg_run`, wie beim C3;
-  ein Assembler-Programm endet mit `ret` oder `exit`), Breakpoints (4), Schritte, Pause, die Register und die
-  Variablen; das Ende des Programms beendet die Sitzung. Am Chip gefunden: Seine JTAG-Kette hat zwei TAPs (der LP-Kern
-  an TDO, IDCODE 0x00003C25, in BYPASS; die HP-Kerne 0x00020C25), sein USB-JTAG bringt eine eigene Interface-GUID mit
-  (keine Einrichtung in Debug targets), der Reset mit angehaltenem Kern ist ndmreset. Korrektur auch für den C3: Nach
-  Stop läuft das Programm weiter, und an seinem Ende blieb der Kern am ebreak hinter `dbg_run` für immer im
-  Debug-Modus stehen (die Konsole war bis zu einem Reset weg): Der Debugger setzt beim Abkoppeln ein nop dorthin, und
-  ebreak ist wieder eine Exception. Test: src/tests/s31dbgtest (27 Prüfungen; mit dem Argument c3 dasselbe über die
-  Konsole des ESP32-C3).
+  dem Namen sucht, gilt „ESP32-S31“ nicht mehr als ESP32-S3. Test: src/tests/s31contest (21 Prüfungen, auch mit ganz
+  gelöschtem Flash); `boards/esp32s31/s31rom.py` ist der Prüfstand über das Boot-ROM. Getestet an einem
+  ESP32-S31-Board: Revision v0.0, 16 MB PSRAM, 16 MB Flash. **aBelle für den S31**: `target "esp32s31"` (oder Project >
+  aBelle for > das Board des Reiters Serial), übersetzt von `abelle_riscv.exe` für das RAM der Programme seiner Konsole
+  (der Code ab 0x2F000000, 304 KB und 16 KB Stack); `abelle\lib\esp32s31\console.abel`: die Funktionen der Konsole (ab
+  0x2F060200) und `gpio_output`, `gpio_write` (GPIO 0 .. 61, die USB-Pins 33 und 34 bleiben unberührt). F9 führt es
+  über die Konsole aus, Compile and Upload und Upload and Run legen es in die Dateien. Getestet am Board: `hello.abel`,
+  die Pins, `millis`, `file_size`, `exit`. **Die RGB-LED** des S31-Boards (eine WS2812 an GPIO 60): `rgb(pin, farbe)`
+  (0xRRGGBB, 0 aus), eine Funktion seiner Konsole (Version 4, bei 0x2F06023C; die Pulse gemessen mit mcycle, der Kern
+  mit 40 MHz) und von `console.abel`; Prepare Board bringt die neue Konsole aufs Board. **Der Debugger für den S31**:
+  F9 mit Breakpoint, F7 und F8 debuggen ein Programm in aBelle oder Assembler (`.target esp32s31`) über den USB-JTAG
+  des Chips, Kern 0: Seine Konsole startet das Programm (`dbg_run`, wie beim C3; ein Assembler-Programm endet mit `ret`
+  oder `exit`), Breakpoints (4), Schritte, Pause, die Register und die Variablen; das Ende des Programms beendet die
+  Sitzung. Am Chip gefunden: Seine JTAG-Kette hat zwei TAPs (der LP-Kern an TDO, IDCODE 0x00003C25, in BYPASS; die
+  HP-Kerne 0x00020C25), sein USB-JTAG bringt eine eigene Interface-GUID mit (keine Einrichtung in Debug targets), der
+  Reset mit angehaltenem Kern ist ndmreset. Korrektur auch für den C3: Nach Stop läuft das Programm weiter, und an
+  seinem Ende blieb der Kern am ebreak hinter `dbg_run` für immer im Debug-Modus stehen (die Konsole war bis zu einem
+  Reset weg): Der Debugger setzt beim Abkoppeln ein nop dorthin, und ebreak ist wieder eine Exception. Test:
+  src/tests/s31dbgtest (27 Prüfungen; mit dem Argument c3 dasselbe über die Konsole des ESP32-C3).
 - **WLAN auf dem ESP32-S31**: Die WLAN-Bibliotheken von Espressif für den S31 (WiFi 6) gelinkt von
   `ablink --chip esp32s31` (dieselben Bytes wie GNU ld), die OS-Schicht und der Dienst des ESP32-C3 übernommen (eine
   Quelle für beide, `wlan/wlanradio_s31.asm` für die Takte des Modems, den CLIC und den analogen I2C des S31), als
@@ -852,17 +1115,19 @@ Mit cBelle 1.2.0 (`cbelle --version`), das auch einzeln erscheint:
   beantwortet und zählt sie. Install WiFi oder Prepare Board im Board Manager bringt ein Board auf den Stand.
 - **Der Board Manager zeigt die Versionen**: „Console: v2 (current: v2)“ (die Zahl, die `console_version()` liefert,
   aus dem neuen Paket V jeder Konsole, und die der Konsole dieses Asmonite), beim ESP32, S3, C3 und S31 „WiFi service:
-  v10 (current: v11; "Install WiFi..." to update)“ (aus dem WiFi-Paket im Flash gelesen). Weniger Zeilen:
-  WLAN-Zustand, Netz, Adresse und Name in einer („connected to <Netz>, <Adresse> (<Name>)“), der serielle Port nur,
-  wenn der Gerätename nicht schon darauf endet, der Hersteller des Treibers hinter der USB-Kennung, keine USB-Seriennummer (beim ESP32-S3/C3 ist sie die MAC), beim Pico Board und
-  telnet in Kürze. Ein Rechtsklick kopiert eine Zeile (Copy Line) oder alle (Copy All).
+  v10 (current: v11; "Install WiFi..." to update)“ (aus dem WiFi-Paket im Flash gelesen). Weniger Zeilen: WLAN-Zustand,
+  Netz, Adresse und Name in einer („connected to <Netz>, <Adresse> (<Name>)“), der serielle Port nur, wenn der
+  Gerätename nicht schon darauf endet, der Hersteller des Treibers hinter der USB-Kennung, keine USB-Seriennummer (beim
+  ESP32-S3/C3 ist sie die MAC), beim Pico Board und telnet in Kürze. Ein Rechtsklick kopiert eine Zeile (Copy Line)
+  oder alle (Copy All).
 - **Das WLAN des Boards aus dem Board Manager**: Ein Rechtsklick auf die Zeile WiFi (oder ein Doppelklick) bietet Set
   Network..., WiFi On / WiFi Off, Forget Network... und Set mDNS Name... an (name.local, auch der Router zeigt ihn;
-  nicht beim C3 und S31); auf der Zeile telnet Set Password... und Clear Password.... Set Network... listet die Netze, die dieser PC sieht (Signal, 2,4 oder 5 GHz: die
-  Boards können nur 2,4 GHz), und beim ESP32-C3, ESP32-S31, Pico W und Pico 2 W die, die das Board sieht (Scan with
-  Board); From Windows trägt das Passwort ein, das Windows für das gewählte Netz gespeichert hat. Der Board Manager
-  tippt die Befehle der Konsole (`wlan set`, `wlan on`, `wlan off`, `wlan clear`, `name set`, `passwd set`, `passwd clear`) und
-  beantwortet ihre Rückfragen; kein Passwort wird irgendwo gespeichert.
+  nicht beim C3 und S31); auf der Zeile telnet Set Password... und Clear Password.... Set Network... listet die Netze,
+  die dieser PC sieht (Signal, 2,4 oder 5 GHz: die Boards können nur 2,4 GHz), und beim ESP32-C3, ESP32-S31, Pico W und
+  Pico 2 W die, die das Board sieht (Scan with Board); From Windows trägt das Passwort ein, das Windows für das
+  gewählte Netz gespeichert hat. Der Board Manager tippt die Befehle der Konsole (`wlan set`, `wlan on`, `wlan off`,
+  `wlan clear`, `name set`, `passwd set`, `passwd clear`) und beantwortet ihre Rückfragen; kein Passwort wird irgendwo
+  gespeichert.
 - **mDNS auf Pico W, Pico 2 W und dem Klon „Pico W-2023“**: Die Konsole beantwortet Anfragen nach `name.local`
   (der Name von `name set`, sonst der aus der MAC: `picow-1a2b.local`), im Hintergrund wie ARP und Ping: am Prompt und
   während ein Programm läuft (ESP32 und S3 am Prompt). Wie beim ESP32: an alle (224.0.0.251), wenn die Frage von Port
@@ -941,8 +1206,8 @@ Mit cBelle 1.2.0 (`cbelle --version`), das auch einzeln erscheint:
 - **Der Board Manager folgt dem Ein- und Ausstecken**, solange er offen ist: Ein eingestecktes Board erscheint in der
   Liste (das gewählte bleibt gewählt); wird das gewählte Board abgesteckt, ist keins mehr gewählt und eine Zeile sagt
   es, und das nächste eingesteckte Board wird gewählt (dasselbe wieder oder ein anderes, auch beim Tausch in einem
-  Zug). Zwei DevKits mit derselben Seriennummer zählen nach ihrem Port. Ein Reset durch das Fenster selbst (der USB-Port eines ESP32-S3 ist
-  dabei kurz weg) zählt nicht.
+  Zug). Zwei DevKits mit derselben Seriennummer zählen nach ihrem Port. Ein Reset durch das Fenster selbst (der
+  USB-Port eines ESP32-S3 ist dabei kurz weg) zählt nicht.
 - **`fm.abel`** (ESP32, ESP32-S3): die Dateien des Boards im Browser, eine erste Version, die nur liest. `run fm` in der
   Konsole, dann `http://name.local/fm`: die Daten des Boards (Chip, Name, Adressen, Flash, freier Platz, Autostart) und
   seine Dateien, jede zum Ansehen (als Text oder hex) oder zum Herunterladen. `/` zeigt `index.html` des Boards, und
@@ -1018,38 +1283,38 @@ Mit cBelle 1.2.0 (`cbelle --version`), das auch einzeln erscheint:
   Getestet auf einem Pico W (alle sechs; Ctrl+C mitten in einem; kein Netz gespeichert) und einem Pico 2 W (alle
   sechs, Kaltstarts).
 - **Die Konsole eines Pico W und eines Pico 2 W im Netz:** Nach einer Verbindung holt sie sich eine Adresse per DHCP
-  und erneuert sie nach der Hälfte der Lease (`wlan on` und `wlan` zeigen sie mit Maske, Router und DNS-Server);
-  einmal nach ihrem Start, nach 3 ruhigen Sekunden am Prompt, verbindet sie sich von selbst mit dem gespeicherten
-  Netz („WiFi: connected, address …“). SysTick schaut alle 10 ms beim WiFi-Chip nach: Er beantwortet ARP und Ping für
-  das Board am Prompt, während ein Programm läuft (auch eines ohne Netz) und während es an einem Breakpoint steht;
-  `wlan` zählt die Antworten. `name`, `name set`, `name clear` (der Name für den Router) und `passwd`, `passwd set`,
-  `passwd clear` (das Passwort für telnet, als Schlüssel gespeichert) wie beim ESP32. `telnetd.abel` für beide Boards
-  (die Shell über telnet des ESP32). Eine Verbindung, die scheitert, nennt die Antworten des Access Points
-  („(events; … PSK_SUP status 8 reason 15)“: ein falsches Passwort). Der Board Manager zeigt bei einem W das WLAN,
-  die Adresse, die MAC, den Namen, das gespeicherte Netz und ob telnet nach einem Passwort fragt (das Paket N wie beim
-  ESP32, mit zwei Feldern mehr). Getestet auf einem Pico 2 W, auch vom PC aus: Ping
-  (auch über den mDNS-Namen, während telnetd läuft) und telnet mit seinen Befehlen; auf einem Pico W der Start,
-  `name`, `passwd`, das Paket N, die Beispiele und telnetd. `ping.abel` (ESP32, ESP32-S3,
-  Pico W, Pico 2 W) pingt das Ziel seines Arguments: `ping 192.168.1.2` oder `ping example.com` in der Konsole.
+  und erneuert sie nach der Hälfte der Lease (`wlan on` und `wlan` zeigen sie mit Maske, Router und DNS-Server); einmal
+  nach ihrem Start, nach 3 ruhigen Sekunden am Prompt, verbindet sie sich von selbst mit dem gespeicherten Netz („WiFi:
+  connected, address …“). SysTick schaut alle 10 ms beim WiFi-Chip nach: Er beantwortet ARP und Ping für das Board am
+  Prompt, während ein Programm läuft (auch eines ohne Netz) und während es an einem Breakpoint steht; `wlan` zählt die
+  Antworten. `name`, `name set`, `name clear` (der Name für den Router) und `passwd`, `passwd set`, `passwd clear` (das
+  Passwort für telnet, als Schlüssel gespeichert) wie beim ESP32. `telnetd.abel` für beide Boards (die Shell über
+  telnet des ESP32). Eine Verbindung, die scheitert, nennt die Antworten des Access Points („(events; … PSK_SUP status
+  8 reason 15)“: ein falsches Passwort). Der Board Manager zeigt bei einem W das WLAN, die Adresse, die MAC, den Namen,
+  das gespeicherte Netz und ob telnet nach einem Passwort fragt (das Paket N wie beim ESP32, mit zwei Feldern mehr).
+  Getestet auf einem Pico 2 W, auch vom PC aus: Ping (auch über den mDNS-Namen, während telnetd läuft) und telnet mit
+  seinen Befehlen; auf einem Pico W der Start, `name`, `passwd`, das Paket N, die Beispiele und telnetd. `ping.abel`
+  (ESP32, ESP32-S3, Pico W, Pico 2 W) pingt das Ziel seines Arguments: `ping 192.168.1.2` oder `ping example.com` in
+  der Konsole.
 - **Pico und Pico 2 ohne Probe debuggen:** Die Konsolen haben einen Debug-Monitor (`boards/pico2/console_mon.asm`,
-  `boards/pico/console_mon.asm`). Ist der Reiter Serial an der USB-Konsole des Boards (oder steckt keine Probe und das Board mit seiner Konsole) und
-  das Programm fürs RAM,
-  debuggen F9 mit Breakpoint, F8 und F7 über das USB-Kabel: Breakpoints, Schritte, Pause, die Register und der
-  Speicher; USB und die Konsole laufen weiter, während das Programm steht. Der Pico 2 nimmt Breakpoints und Schritte
-  in seinem Cortex-M33 (die Exception DebugMonitor); der Pico, dessen Cortex-M0+ keine hat, hält an BKPT-Befehlen, die
-  Asmonite schreibt. Write to Flash und die RISC-V-Kerne des Pico 2 brauchen weiter die Probe.
+  `boards/pico/console_mon.asm`). Ist der Reiter Serial an der USB-Konsole des Boards (oder steckt keine Probe und das
+  Board mit seiner Konsole) und das Programm fürs RAM, debuggen F9 mit Breakpoint, F8 und F7 über das USB-Kabel:
+  Breakpoints, Schritte, Pause, die Register und der Speicher; USB und die Konsole laufen weiter, während das Programm
+  steht. Der Pico 2 nimmt Breakpoints und Schritte in seinem Cortex-M33 (die Exception DebugMonitor); der Pico, dessen
+  Cortex-M0+ keine hat, hält an BKPT-Befehlen, die Asmonite schreibt. Write to Flash und die RISC-V-Kerne des Pico 2
+  brauchen weiter die Probe.
 - **Ein aBelle-Programm für jedes Board:** Ein Programm ohne Zeile `target` übersetzt Asmonite für das Ziel von
-  **Project > aBelle for** (Windows x86, Windows x64 oder das Board im Reiter Serial; Asmonite merkt sich den Chip jedes
-  Boards). Die Compiler nehmen dafür `--target <board>`, und ein `include`, das nicht neben der Datei liegt, kommt aus
-  der Bibliothek `abelle\lib\<board>\` und dann `abelle\lib\common\`: `console.abel` (dieselben Funktionen der
-  Konsole auf jedem Board und unter Windows; `println` und Co. in `console_text.abel`), `wifi.abel` je Board,
+  **Project > aBelle for** (Windows x86, Windows x64 oder das Board im Reiter Serial; Asmonite merkt sich den Chip
+  jedes Boards). Die Compiler nehmen dafür `--target <board>`, und ein `include`, das nicht neben der Datei liegt,
+  kommt aus der Bibliothek `abelle\lib\<board>\` und dann `abelle\lib\common\`: `console.abel` (dieselben Funktionen
+  der Konsole auf jedem Board und unter Windows; `println` und Co. in `console_text.abel`), `wifi.abel` je Board,
   `net.abel` und `tcp.abel` für alle. `def main():` geht auch unter Windows (Exit-Code 0). Getestet: dasselbe
   `examples/common/hello.abel`, das erste Beispiel für jedes Board (`include "console.abel"`,
   `println("Hello, world!")`), schreibt auf sechs Boards „Hello, world!“ über die serielle Ausgabe. Pins:
   `gpio_output(pin)` und `gpio_write(pin, an)` in `console.abel` jedes Boards (die Register des Chips stecken darin);
   Pico W und Pico 2 W kennen dazu `WL_GPIO0`, den Pin ihres WLAN-Chips mit der LED. Das zweite Beispiel,
-  `examples/common/blink.abel`, lässt damit die LED blinken: oben `LED_PIN` für das eigene Board setzen (die
-  bekannten Boards stehen im Kommentar).
+  `examples/common/blink.abel`, lässt damit die LED blinken: oben `LED_PIN` für das eigene Board setzen (die bekannten
+  Boards stehen im Kommentar).
 - **WLAN auf dem Klon „Pico W-2023“** (ein RP2040 mit einem ESP8285 statt des CYW43439 eines Pico W, an UART0):
   eine eigene Firmware für den ESP8285 (`wlan/esp8285_fw.asm`, Xtensa LX106, mit den Bibliotheken des ESP8266 NONOS
   SDK von Espressif, gebunden von `ablink --chip esp8266`), die die Frames über UART0 (SLIP, 460800 Baud) an die
@@ -1075,8 +1340,8 @@ Mit cBelle 1.2.0 (`cbelle --version`), das auch einzeln erscheint:
   sein Reset-Taster neu (ein Autostart-Programm läuft).
 - Board Manager: Der Knopf Install WiFi Again heißt jetzt **Install WiFi...** (Alt+W).
 - Ein leerer Flash: Erase Flash schreibt ein kleines Parkprogramm in den gelöschten Flash (`boards/<chip>/park.asm`,
-  ESP32, S3, C3, S31): Das Board startet ruhig und sagt alle 3 s, dass es leer ist, statt immer wieder neu zu
-  starten; dann fragt der Board Manager, ob gleich Prepare Board laufen soll. Ein Board, das mit leerem Flash immer wieder neu
+  ESP32, S3, C3, S31): Das Board startet ruhig und sagt alle 3 s, dass es leer ist, statt immer wieder neu zu starten;
+  dann fragt der Board Manager, ob gleich Prepare Board laufen soll. Ein Board, das mit leerem Flash immer wieder neu
   startet („invalid header: 0xffffffff“, „flash read err“), zeigt der Board Manager als „Console: none (the flash is
   empty; ...)“, und der Reiter Serial sagt es. Während Erase Flash arbeitet, läuft sein Fortschrittsbalken.
 - Klareres Englisch in Asmonite und Dismonite: die Schritte beim Fortschritt („Writing the WiFi library“), die
@@ -1310,11 +1575,11 @@ Mit cBelle 1.2.0 (`cbelle --version`), das auch einzeln erscheint:
   (die Probe sendet nur dann) und lässt es bei den Boards von Espressif aus. Neue Beispiele `hello_uart_ram.asm` für
   den Pico 2 (RISC-V; `hello_uart_arm_ram.asm` für Arm), den Pico und die Blue Pill: „Hello, world!“ mit 115200 Baud
   (RP2040 und RP2350 starten dafür ihren Quarz). Die Anleitung riscv-pico2.md sagt, wie das Kabel geht.
-- ESP32-S3 und ESP32-C3: Der Reiter Serial verbindet sich von selbst mit dem seriellen Port des USB-Anschlusses des Chips, wenn der
-  Debugger das Programm geladen hat (beim Start gibt er ihn frei: Der Reset ins Boot-ROM und der Flash brauchen ihn);
-  der Debugger behält den JTAG desselben Anschlusses. Neu: `examples/esp32s3/hello_usb_ram.asm` (USB Serial/JTAG). Die
-  Anleitung sagt, wie Bytes im RAM gelesen werden: Die IRAM-Adresse nimmt nur Wörter, dasselbe Byte am Datenbus liegt
-  0x6F0000 tiefer.
+- ESP32-S3 und ESP32-C3: Der Reiter Serial verbindet sich von selbst mit dem seriellen Port des USB-Anschlusses des
+  Chips, wenn der Debugger das Programm geladen hat (beim Start gibt er ihn frei: Der Reset ins Boot-ROM und der Flash
+  brauchen ihn); der Debugger behält den JTAG desselben Anschlusses. Neu: `examples/esp32s3/hello_usb_ram.asm` (USB
+  Serial/JTAG). Die Anleitung sagt, wie Bytes im RAM gelesen werden: Die IRAM-Adresse nimmt nur Wörter, dasselbe Byte
+  am Datenbus liegt 0x6F0000 tiefer.
 - ESP32: **Debug > Pause** hält ein laufendes Programm an, auch in einer Endlosschleife, und Stop beendet die Sitzung
   sofort (bisher musste man auf einen Haltepunkt warten). Der Debug-Monitor von Asmonite nimmt ein Byte auf UART0 als
   NMI, während das Programm läuft. Auf dem Board auch mit dem Flash getestet (`.target esp32 flash` unter dem
@@ -1339,26 +1604,26 @@ Mit cBelle 1.2.0 (`cbelle --version`), das auch einzeln erscheint:
   jeder Änderung des Takts der Peripherie. Es schreibt, wie schnell eine Schleife bei jedem Takt läuft: auf einem
   DevKit V1 6664, 13333, 26666 und 40000 Durchläufe pro Millisekunde.
 - ESP32: neues Beispiel `examples/esp32/console.asm`, eine **Konsole über UART0 mit einem kleinen Dateisystem** im
-  Flash, für jedes Terminalprogramm (115200 Baud): `ls`, `cat`, `put` (einen Text tippen oder einfügen, bis 64 KB,
-  dann eine Zeile mit nur einem Punkt), `rm`, `df`, `format`, `help`. Backspace, Ctrl+C und CR, LF oder CR LF am
-  Zeilenende funktionieren. Das Dateisystem belegt die oberen 2 MB eines Flash mit 4 MB: ein Verzeichnis für 64
-  Dateien, doppelt gehalten, sodass ein Reset während des Schreibens das alte stehen lässt; jede Datei mit ihrer
-  CRC-32. Der Flash wird mit den Funktionen des ROMs beschrieben. Was hereinkommt, landet in einem Ring von 4 KB,
-  auch während die Konsole sendet; so kommt auch ein eingefügter Text von 62 KB vollständig an. Schreiben mit Debug >
-  Write to Flash and Run, die Sitzung beenden, dann der Reiter Serial (Connect, Reset) oder ein anderes Terminal.
-  Unter dem Debugger läuft sie nicht: Der Debug-Monitor nimmt jedes Byte auf UART0 als seine Pause.
-  Ein Programm auf dem PC spricht mit ihr in Paketen (STX, Befehl, Länge, Daten, CRC-32): Dateien jeder Art und Größe
-  hoch und herunter (etwa 10 KB/s), die Liste, der Platz, Löschen; ein beschädigtes Stück wird neu geschickt. Asmonite
-  hat die Gegenseite in `src/debugger/EspConsole.pas`.
-  `run name` startet ein Programm aus einer Datei (dem Image, das Asmonite in den Flash schreibt: Code und `.data`),
-  `boot name` startet es nach jedem Reset (eine Sekunde, um in der Konsole zu bleiben: BOOT oder eine Taste),
-  `noboot` beendet das. Ein Programm für F9 passt unverändert: Die Konsole liegt darüber (Code ab `0x4009C000`, Daten
-  ab `0x3FFD0000`); die Datei wird an ihrer CRC-32 geprüft, die Segmente an ihren Adressen. `load name` bringt die
-  Teile eines Programms für den RAM an ihren Platz, ohne es zu starten, auch in den Raum zwischen den Programmen und
-  der Konsole (IRAM `0x40098000` .. `0x4009BFFF`, DRAM `0x3FFD8000` .. `0x3FFDFFFF`); Segmente für den Flash lässt es
-  aus. Ein Teil, den `load` dorthin bringt, kann eigene Befehle mitbringen (bei `0x40094000` das Wort `CMDS` und die
-  Adresse einer Tabelle aus Namen, Funktionen und Zeilen für `help`); nach einem Reset vergisst die Konsole sie. Ihre
-  Wartezeiten folgen dem Takt des Kerns (`g_ticks_per_us_pro` des ROMs), auch wenn ein Programm ihn geändert hat.
+  Flash, für jedes Terminalprogramm (115200 Baud): `ls`, `cat`, `put` (einen Text tippen oder einfügen, bis 64 KB, dann
+  eine Zeile mit nur einem Punkt), `rm`, `df`, `format`, `help`. Backspace, Ctrl+C und CR, LF oder CR LF am Zeilenende
+  funktionieren. Das Dateisystem belegt die oberen 2 MB eines Flash mit 4 MB: ein Verzeichnis für 64 Dateien, doppelt
+  gehalten, sodass ein Reset während des Schreibens das alte stehen lässt; jede Datei mit ihrer CRC-32. Der Flash wird
+  mit den Funktionen des ROMs beschrieben. Was hereinkommt, landet in einem Ring von 4 KB, auch während die Konsole
+  sendet; so kommt auch ein eingefügter Text von 62 KB vollständig an. Schreiben mit Debug > Write to Flash and Run,
+  die Sitzung beenden, dann der Reiter Serial (Connect, Reset) oder ein anderes Terminal. Unter dem Debugger läuft sie
+  nicht: Der Debug-Monitor nimmt jedes Byte auf UART0 als seine Pause. Ein Programm auf dem PC spricht mit ihr in
+  Paketen (STX, Befehl, Länge, Daten, CRC-32): Dateien jeder Art und Größe hoch und herunter (etwa 10 KB/s), die Liste,
+  der Platz, Löschen; ein beschädigtes Stück wird neu geschickt. Asmonite hat die Gegenseite in
+  `src/debugger/EspConsole.pas`. `run name` startet ein Programm aus einer Datei (dem Image, das Asmonite in den Flash
+  schreibt: Code und `.data`), `boot name` startet es nach jedem Reset (eine Sekunde, um in der Konsole zu bleiben:
+  BOOT oder eine Taste), `noboot` beendet das. Ein Programm für F9 passt unverändert: Die Konsole liegt darüber (Code
+  ab `0x4009C000`, Daten ab `0x3FFD0000`); die Datei wird an ihrer CRC-32 geprüft, die Segmente an ihren Adressen.
+  `load name` bringt die Teile eines Programms für den RAM an ihren Platz, ohne es zu starten, auch in den Raum
+  zwischen den Programmen und der Konsole (IRAM `0x40098000` .. `0x4009BFFF`, DRAM `0x3FFD8000` .. `0x3FFDFFFF`);
+  Segmente für den Flash lässt es aus. Ein Teil, den `load` dorthin bringt, kann eigene Befehle mitbringen (bei
+  `0x40094000` das Wort `CMDS` und die Adresse einer Tabelle aus Namen, Funktionen und Zeilen für `help`); nach einem
+  Reset vergisst die Konsole sie. Ihre Wartezeiten folgen dem Takt des Kerns (`g_ticks_per_us_pro` des ROMs), auch wenn
+  ein Programm ihn geändert hat.
 - ESP32: **Debug > ESP32 Board Files**, ein Fenster für die Dateien der Konsole: die Liste (mit dem Programm, das nach
   einem Reset startet), Upload File, Upload This Program (das Programm im Editor als Image), Download, Delete, Run
   (danach zeigt der Reiter Serial, was es schreibt), Autostart, Reset Board, Format, Write Console to Flash. Die Arbeit
@@ -1394,9 +1659,9 @@ Mit cBelle 1.2.0 (`cbelle --version`), das auch einzeln erscheint:
 - ESP32: Scheitert das Schreiben des Flash mit der schnelleren Rate, obwohl sie ihre Prüfung bestanden hat (ein
   USB-Seriell-Chip, der 3 MBaud annimmt), startet Asmonite das Boot-ROM neu und schreibt das ganze Image mit 115200:
   Es bleibt kein halb geschriebenes Image zurück.
-- ESP32 Board Files: **Erase Flash...** löscht den ganzen Flash (4 MB beim DevKit) über das Boot-ROM, wie bei einem neuen Board:
-  keine Konsole, keine Dateien (8 bis 17 s). Write Console to Flash und Format machen daraus wieder ein Board für
-  Asmonite.
+- ESP32 Board Files: **Erase Flash...** löscht den ganzen Flash (4 MB beim DevKit) über das Boot-ROM, wie bei einem
+  neuen Board: keine Konsole, keine Dateien (8 bis 17 s). Write Console to Flash und Format machen daraus wieder ein
+  Board für Asmonite.
 
 ### Behoben
 - ESP32: Der Debugger konnte kein Programm laden, das größer als etwa 34 KB ist („Cannot write the program to
@@ -1463,28 +1728,28 @@ Mit cBelle 1.2.0 (`cbelle --version`), das auch einzeln erscheint:
   beendet ihn.
 - **ESP32 (der ursprüngliche, Xtensa LX6): ausführen und flashen** mit `.target esp32` und `.target esp32 flash`
   (`.arch xtensa`, das IRAM bei `0x40080000..0x4009FFFF`): F9 setzt den Chip über die Leitungen DTR und RTS des
-  USB-Seriell-Chips des Boards (CP210x, CH340, CH9102, CH343, FTDI) in den Download-Modus seines Boot-ROMs, wie esptool,
-  und legt das Programm ins RAM und startet es, oder schreibt es in den Flash bei `0x1000` (ein Image des Boot-ROMs,
-  Chip-ID 0) und setzt den Chip zurück. Ein Reset wird an der ersten Zeile des Boot-ROMs geprüft und wiederholt, bis sie
-  „DOWNLOAD“ sagt; kommt ein Board in 10 Sekunden nicht dorthin, bekommt der Benutzer den Hinweis „BOOT halten“.
-  **Debuggen** über denselben seriellen Port: Ein kleiner Debug-Monitor von Asmonite (`esp32mon.asm`, 2 KB oben im
-  IRAM) übernimmt die Vektoren von break, ICOUNT und den Ausnahmen und spricht über UART0 mit Asmonite (Register,
-  Speicher, laufen, Schritt): Haltepunkte, Schritte in und über Aufrufe mit Registerfenster, die Register; was das
-  Programm über UART0 schreibt, steht im Protokoll. Noch keine Pause.
-  `salt`, `saltu` werden für den LX6 abgelehnt. Debug targets: der Eintrag ESP32 mit Test the connection (COM-Port und MAC-Adresse). Beispiele `examples/esp32/` (`blink_ram.asm`,
-  `blink_flash.asm`: die LED an GPIO 2; `hello_uart_ram.asm`: Text am COM-Port des Boards). Anleitung:
-  `docs/de/esp32.md`.
+  USB-Seriell-Chips des Boards (CP210x, CH340, CH9102, CH343, FTDI) in den Download-Modus seines Boot-ROMs, wie
+  esptool, und legt das Programm ins RAM und startet es, oder schreibt es in den Flash bei `0x1000` (ein Image des
+  Boot-ROMs, Chip-ID 0) und setzt den Chip zurück. Ein Reset wird an der ersten Zeile des Boot-ROMs geprüft und
+  wiederholt, bis sie „DOWNLOAD“ sagt; kommt ein Board in 10 Sekunden nicht dorthin, bekommt der Benutzer den Hinweis
+  „BOOT halten“. **Debuggen** über denselben seriellen Port: Ein kleiner Debug-Monitor von Asmonite (`esp32mon.asm`, 2
+  KB oben im IRAM) übernimmt die Vektoren von break, ICOUNT und den Ausnahmen und spricht über UART0 mit Asmonite
+  (Register, Speicher, laufen, Schritt): Haltepunkte, Schritte in und über Aufrufe mit Registerfenster, die Register;
+  was das Programm über UART0 schreibt, steht im Protokoll. Noch keine Pause. `salt`, `saltu` werden für den LX6
+  abgelehnt. Debug targets: der Eintrag ESP32 mit Test the connection (COM-Port und MAC-Adresse). Beispiele
+  `examples/esp32/` (`blink_ram.asm`, `blink_flash.asm`: die LED an GPIO 2; `hello_uart_ram.asm`: Text am COM-Port des
+  Boards). Anleitung: `docs/de/esp32.md`.
 - **RISC-V mit 64 Bit (RV64)**: `.arch riscv64` im Assembler und im Disassembler: RV64I, M, A, die RV64-Formen von
   Zba, Zbb, Zbs, Zbc, Zbkb, die 16-Bit-Formen von RV64 (`c.ld`, `c.sd`, `c.addiw` …); `li` nimmt jede 64-Bit-Zahl,
   mit einer Marke 4 Befehle, die eine Adresse ab `0x80000000` positiv lassen. Gegen capstone geprüft; F1-Hilfe für
   die neuen Befehle.
 - **MangoPi MQ-Pro (Allwinner D1, RV64)** mit `.target d1`: F9 lädt das Programm über USB ins SRAM des Chips (der
-  FEL-Modus seines Boot-ROMs, ein Kabel, ohne sunxi-fel, ohne JTAG) und **debuggt es**: Haltepunkte, Schritte Zeile
-  für Zeile, die Register mit 64 Bit, der Speicher; wenn `_start` mit `ret` zurückkehrt, zeigt das Protokoll `a0` und
-  `a1`. Ein kleiner Stub von Asmonite bei `0x27800` lässt das Programm zwischen zwei Aufrufen des Boot-ROMs laufen und
-  kommt bei einem Haltepunkt (`ebreak`) oder einer Ausnahme zurück; ein laufendes Programm lässt sich nicht anhalten.
-  Debug targets: der Eintrag MangoPi MQ-Pro mit Test the connection. Beispiele `examples/d1/` (`sum_ram.asm`, `fibonacci_ram.asm`). Anleitung:
-  `docs/de/d1.md`.
+  FEL-Modus seines Boot-ROMs, ein Kabel, ohne sunxi-fel, ohne JTAG) und **debuggt es**: Haltepunkte, Schritte Zeile für
+  Zeile, die Register mit 64 Bit, der Speicher; wenn `_start` mit `ret` zurückkehrt, zeigt das Protokoll `a0` und `a1`.
+  Ein kleiner Stub von Asmonite bei `0x27800` lässt das Programm zwischen zwei Aufrufen des Boot-ROMs laufen und kommt
+  bei einem Haltepunkt (`ebreak`) oder einer Ausnahme zurück; ein laufendes Programm lässt sich nicht anhalten. Debug
+  targets: der Eintrag MangoPi MQ-Pro mit Test the connection. Beispiele `examples/d1/` (`sum_ram.asm`,
+  `fibonacci_ram.asm`). Anleitung: `docs/de/d1.md`.
 - **Der Reiter Serial** neben dem Ausgabefenster: ein kleines Terminal für den seriellen Port eines Boards. Nach F9 auf
   einem ESP32 zeigt es, was das Programm über UART0 schreibt, und schickt ihm eine eingegebene Zeile; Disconnect gibt
   den Port frei, Connect öffnet einen beliebigen seriellen Port von Hand (die Liste von Windows mit den Gerätenamen,
@@ -1599,147 +1864,385 @@ Mit cBelle 1.2.0 (`cbelle --version`), das auch einzeln erscheint:
 ## 0.8.0 – 2026-11-04
 
 ### Neu
-- **Raspberry Pi Pico und Pico 2: assemblieren, flashen und debuggen, ohne OpenOCD.** Asmonite steuert eine CMSIS-DAP-Debug-Probe (die Raspberry Pi Debug Probe) selbst über USB an (`CmsisDap`): F7 lädt ein Programm ins RAM (`.imagebase 0x20000000`) oder **schreibt es in den Flash** (`.imagebase 0x10000000`: über die Funktionen des Boot-ROM, nur die Sektoren, die sich unterscheiden, zurückgelesen) und hält bei `_start`; Schritte, Step over, Run to cursor, Pause, Breakpoints, Register (änderbar), Stack mit Notizen, Speicher als **Bytes oder als Code** (der neue Umschalter *Bytes / Code*). *Project > Save as UF2 file (Raspberry Pi Pico)* schreibt die Datei für das BOOTSEL-Laufwerk mit der Familie des Chips. *Debug > Debug targets* hat die Einträge *Raspberry Pi Pico (RP2040)* und *Raspberry Pi Pico 2 (RP2350)*, jeder mit *Test the connection*. Die Anleitung `docs/de/riscv-pico2.md` erklärt es Schritt für Schritt.
-- **Der Raspberry Pi Pico (RP2040, Cortex-M0+).** `.target pico` (auch `rp2040`) erlaubt nur die Befehle des ARMv6-M (von den 32-Bit-Befehlen `bl`, `msr`, `mrs`, die Barrieren; kein `cbz`, `cbnz`, `it`); adr/ldr mit einer Marke weiter unten nehmen zuerst die 16-Bit-Form. Der Debugger erreicht Kern 0 auf dem Multidrop-SWD-Bus (TARGETSEL) über den MEM-AP von ADIv5: 4 Hardware-Breakpoints im Flash, Software-Breakpoints (`bkpt`) im RAM, die die Speicheransicht nicht zeigt. Kerne, die nicht mehr antworten, holt der Rescue-Port des Chips zurück.
-  - **`.boot2`** setzt den boot2-Block des Pico-SDK an den Anfang eines Flash-Programms (die Datei `boot2/boot2_w25q080.bin`, BSD-3-Clause, oder dieselben Bytes eingebaut); `.boot2 datei.bin` einen eigenen (252 Bytes, dann wird die CRC-32 angehängt, oder 256, dann wird sie geprüft).
-- **Die RISC-V-Kerne des Pico 2 (Hazard3).** `.arch riscv32`: RV32I, M, A, Zicsr, Zifencei, die Pseudobefehle `li`, `la`, `mv`, `j`, `ret`, `call` ... und die Bit-Manipulations-Sätze Zba, Zbb, Zbs, Zbc, Zbkb. Der Debugger arbeitet über das Debug-Modul des Chips (`RvDebugModule`, `RvLink`): Register `x0`..`x31` und `pc`, 4 Hardware-Breakpoints. OpenOCD (Host und Port seines GDB-Servers) bleibt für diese Kerne als Ersatzweg; die Verbindung weckt den Debug-Port auf, den OpenOCD im Ruhezustand zurücklässt.
-  - Der Disassembler `dis_riscv` liest auch die komprimierten Befehle (C, Zcb); gegen capstone geprüft (alle 16-Bit-Codes und 200.000 Zufallswörter: kein Unterschied, `tools/riscv_check.py`).
-  - Editor: Syntaxfarben für `.arch riscv32`; F1-Hilfe `help\<Sprache>\riscv.md` (jeder Befehl, die Register, die Pseudobefehle, die Befehlsformen).
-- **Die Arm-Kerne des Pico 2 (Cortex-M33).** `.arch thumb` mit `.target pico2`; F7/F9 debuggen über die USB-Probe (`CmCore`, `CmLink`, `CmFlash`): Register `R0`..`R12`, `SP`, `LR`, `PC`, `XPSR` und die Flags `N Z C V` (änderbar), 8 Hardware-Breakpoints, Step over bei `bl` und `blx`, die Speicheransicht zeigt Thumb-Code; der Stackzeiger kommt aus der Vektortabelle.
-  - Der Chip läuft immer nur mit einer Sorte von Kernen. Läuft die andere Sorte, schreibt sie ein Flash-Programm in den Flash, und der Chip wird zurückgesetzt (das Boot-ROM startet die Kerne, für die das Programm ist); ein RAM-Programm bekommt eine Meldung, was zu tun ist. *Test the connection* sagt, welche Kerne laufen.
-- **`.target pico`** (auch `rp2040`) und **`.target pico2`** (auch `rp2350`) sagen, für welches Board ein Programm ist: Die Ausgabe ist eine reine Binärdatei, und nach dem Assemblieren wird das Programm geprüft (Fehler mit der Zeile, F1 `err-target`): die `.arch`, `.imagebase` im RAM oder im Flash, und das Programm passt hinein; beim Pico 2 ein IMAGE_DEF-Block in den ersten 4 KB, dessen IMAGE_TYPE zu `.arch` passt, beim Pico der boot2-Block mit seiner CRC-32; ein Arm-Programm im Flash beginnt mit seiner Vektortabelle (Thumb-Bit). Ohne `.target` gibt `.arch thumb` mit `.format binary` eine Warnung. Bevor der Debugger etwas schreibt, liest er die Chip-ID und lehnt ein Programm für das andere Board mit dessen Namen ab.
-- Beispiele: `examples/pico/` (`blink_ram.asm`, `blink_flash.asm`) und `examples/pico2/` (`blink_arm_ram.asm`, `blink_arm_flash.asm` für Arm; `blink_ram.asm`, `blink_flash.asm` für RISC-V; `stack_demo.asm`). Die Flash-Programme starten nach dem Aus- und Einschalten von selbst.
-- Tests: `rvtest` (Assembler, Disassembler, UF2, Highlighter), `regedittest` (Cortex-M-Register), Fälle `riscv_*` und `target_*`, `anatest` (Hilfe); mit einem Board: `rvdbgtest` (31 Prüfungen, `usb` für den direkten Weg), `rvdmtest`, `rvflashtest`, `cmdbgtest` (37 Prüfungen am Pico 2, beide Umschaltungen der Kerne; `cmdbgtest pico` 38 Prüfungen am Pico).
+- **Raspberry Pi Pico und Pico 2: assemblieren, flashen und debuggen, ohne OpenOCD.** Asmonite steuert eine
+  CMSIS-DAP-Debug-Probe (die Raspberry Pi Debug Probe) selbst über USB an (`CmsisDap`): F7 lädt ein Programm ins RAM
+  (`.imagebase 0x20000000`) oder **schreibt es in den Flash** (`.imagebase 0x10000000`: über die Funktionen des
+  Boot-ROM, nur die Sektoren, die sich unterscheiden, zurückgelesen) und hält bei `_start`; Schritte, Step over, Run to
+  cursor, Pause, Breakpoints, Register (änderbar), Stack mit Notizen, Speicher als **Bytes oder als Code** (der neue
+  Umschalter *Bytes / Code*). *Project > Save as UF2 file (Raspberry Pi Pico)* schreibt die Datei für das
+  BOOTSEL-Laufwerk mit der Familie des Chips. *Debug > Debug targets* hat die Einträge *Raspberry Pi Pico (RP2040)* und
+  *Raspberry Pi Pico 2 (RP2350)*, jeder mit *Test the connection*. Die Anleitung `docs/de/riscv-pico2.md` erklärt es
+  Schritt für Schritt.
+- **Der Raspberry Pi Pico (RP2040, Cortex-M0+).** `.target pico` (auch `rp2040`) erlaubt nur die Befehle des ARMv6-M
+  (von den 32-Bit-Befehlen `bl`, `msr`, `mrs`, die Barrieren; kein `cbz`, `cbnz`, `it`); adr/ldr mit einer Marke weiter
+  unten nehmen zuerst die 16-Bit-Form. Der Debugger erreicht Kern 0 auf dem Multidrop-SWD-Bus (TARGETSEL) über den
+  MEM-AP von ADIv5: 4 Hardware-Breakpoints im Flash, Software-Breakpoints (`bkpt`) im RAM, die die Speicheransicht
+  nicht zeigt. Kerne, die nicht mehr antworten, holt der Rescue-Port des Chips zurück.
+  - **`.boot2`** setzt den boot2-Block des Pico-SDK an den Anfang eines Flash-Programms (die Datei
+    `boot2/boot2_w25q080.bin`, BSD-3-Clause, oder dieselben Bytes eingebaut); `.boot2 datei.bin` einen eigenen (252
+    Bytes, dann wird die CRC-32 angehängt, oder 256, dann wird sie geprüft).
+- **Die RISC-V-Kerne des Pico 2 (Hazard3).** `.arch riscv32`: RV32I, M, A, Zicsr, Zifencei, die Pseudobefehle `li`,
+  `la`, `mv`, `j`, `ret`, `call` ... und die Bit-Manipulations-Sätze Zba, Zbb, Zbs, Zbc, Zbkb. Der Debugger arbeitet
+  über das Debug-Modul des Chips (`RvDebugModule`, `RvLink`): Register `x0`..`x31` und `pc`, 4 Hardware-Breakpoints.
+  OpenOCD (Host und Port seines GDB-Servers) bleibt für diese Kerne als Ersatzweg; die Verbindung weckt den Debug-Port
+  auf, den OpenOCD im Ruhezustand zurücklässt.
+  - Der Disassembler `dis_riscv` liest auch die komprimierten Befehle (C, Zcb); gegen capstone geprüft (alle
+    16-Bit-Codes und 200.000 Zufallswörter: kein Unterschied, `tools/riscv_check.py`).
+  - Editor: Syntaxfarben für `.arch riscv32`; F1-Hilfe `help\<Sprache>\riscv.md` (jeder Befehl, die Register, die
+    Pseudobefehle, die Befehlsformen).
+- **Die Arm-Kerne des Pico 2 (Cortex-M33).** `.arch thumb` mit `.target pico2`; F7/F9 debuggen über die USB-Probe
+  (`CmCore`, `CmLink`, `CmFlash`): Register `R0`..`R12`, `SP`, `LR`, `PC`, `XPSR` und die Flags `N Z C V` (änderbar), 8
+  Hardware-Breakpoints, Step over bei `bl` und `blx`, die Speicheransicht zeigt Thumb-Code; der Stackzeiger kommt aus
+  der Vektortabelle.
+  - Der Chip läuft immer nur mit einer Sorte von Kernen. Läuft die andere Sorte, schreibt sie ein Flash-Programm in den
+    Flash, und der Chip wird zurückgesetzt (das Boot-ROM startet die Kerne, für die das Programm ist); ein RAM-Programm
+    bekommt eine Meldung, was zu tun ist. *Test the connection* sagt, welche Kerne laufen.
+- **`.target pico`** (auch `rp2040`) und **`.target pico2`** (auch `rp2350`) sagen, für welches Board ein Programm ist:
+  Die Ausgabe ist eine reine Binärdatei, und nach dem Assemblieren wird das Programm geprüft (Fehler mit der Zeile, F1
+  `err-target`): die `.arch`, `.imagebase` im RAM oder im Flash, und das Programm passt hinein; beim Pico 2 ein
+  IMAGE_DEF-Block in den ersten 4 KB, dessen IMAGE_TYPE zu `.arch` passt, beim Pico der boot2-Block mit seiner CRC-32;
+  ein Arm-Programm im Flash beginnt mit seiner Vektortabelle (Thumb-Bit). Ohne `.target` gibt `.arch thumb` mit
+  `.format binary` eine Warnung. Bevor der Debugger etwas schreibt, liest er die Chip-ID und lehnt ein Programm für das
+  andere Board mit dessen Namen ab.
+- Beispiele: `examples/pico/` (`blink_ram.asm`, `blink_flash.asm`) und `examples/pico2/` (`blink_arm_ram.asm`,
+  `blink_arm_flash.asm` für Arm; `blink_ram.asm`, `blink_flash.asm` für RISC-V; `stack_demo.asm`). Die Flash-Programme
+  starten nach dem Aus- und Einschalten von selbst.
+- Tests: `rvtest` (Assembler, Disassembler, UF2, Highlighter), `regedittest` (Cortex-M-Register), Fälle `riscv_*` und
+  `target_*`, `anatest` (Hilfe); mit einem Board: `rvdbgtest` (31 Prüfungen, `usb` für den direkten Weg), `rvdmtest`,
+  `rvflashtest`, `cmdbgtest` (37 Prüfungen am Pico 2, beide Umschaltungen der Kerne; `cmdbgtest pico` 38 Prüfungen am
+  Pico).
 - Die Debug-Ansichten (Register, Stack, Speicher) ändern ihre Zeilen an Ort und Stelle und flackern weniger.
-- Dismonite: **PE-Dateien für das alte ARM** (Machine 0x01C0: der ARM-Befehlssatz aus der Zeit vor Thumb-2, wie ihn Windows CE benutzte) lassen sich öffnen und werden zerlegt: der Code ab dem Einsprung ist ARM (A32, der Zerleger der ARM-ELF-Dateien), der Export schreibt den Code als Bytes mit dem Befehl als Kommentar (als Befehle lässt er sich nicht übersetzen: Asmonite hat keinen A32-Assembler). Vorher zeigte so eine Datei gar keinen Code. Die Statuszeile sagt „old ARM (Windows CE): ... no Windows PC runs it“, und die Prüfung vor dem Start nennt das alte ARM ($1C0 / $1C2) als einen Typ, den kein Windows-PC ausführt. Die Seite `winarm.html` hat eine Tabelle der ARM-Dateitypen (ARM64, ARM32 mit Thumb-2, das alte ARM, ARM64EC/X) und sagt, was Asmonite und Dismonite damit tun. Fall in `anatest` (`pe_oldarm_example.exe`, mit fasmarm gemacht). Werkzeuge: `tools/pe_scan.c` (natives Programm, das die PE-Dateien eines Laufwerks erfasst) und `tools/pe_stats.py` (Statistik der Maschinentypen).
+- Dismonite: **PE-Dateien für das alte ARM** (Machine 0x01C0: der ARM-Befehlssatz aus der Zeit vor Thumb-2, wie ihn
+  Windows CE benutzte) lassen sich öffnen und werden zerlegt: der Code ab dem Einsprung ist ARM (A32, der Zerleger der
+  ARM-ELF-Dateien), der Export schreibt den Code als Bytes mit dem Befehl als Kommentar (als Befehle lässt er sich
+  nicht übersetzen: Asmonite hat keinen A32-Assembler). Vorher zeigte so eine Datei gar keinen Code. Die Statuszeile
+  sagt „old ARM (Windows CE): ... no Windows PC runs it“, und die Prüfung vor dem Start nennt das alte ARM ($1C0 /
+  $1C2) als einen Typ, den kein Windows-PC ausführt. Die Seite `winarm.html` hat eine Tabelle der ARM-Dateitypen
+  (ARM64, ARM32 mit Thumb-2, das alte ARM, ARM64EC/X) und sagt, was Asmonite und Dismonite damit tun. Fall in `anatest`
+  (`pe_oldarm_example.exe`, mit fasmarm gemacht). Werkzeuge: `tools/pe_scan.c` (natives Programm, das die PE-Dateien
+  eines Laufwerks erfasst) und `tools/pe_stats.py` (Statistik der Maschinentypen).
 
 ## 0.7.6 – 2026-10-30
 
 ### Neu
-- Beispiele: `examples/windows_intel/if_x64.asm`, `examples/windows_arm/if_arm64.asm` und `if_arm32.asm` benutzen `if` / `else` mit mehreren Arten von Bedingungen; jedes endet mit dem Exit-Code 31 (die ARM-Beispiele sind auf einem echten Windows-on-ARM-Rechner gelaufen).
-- Assembler, Thumb (`.arch thumb`): **`if` / `else` / `endif` und `do` ... `while`** gehen wie bei arm64 (`bne`, `blt` ..., `tst`, eine Zahl bekommt ihr `#`, keine Speicheroperanden). Fälle `thumb_*`, auch mit Blöcken aus 130 Befehlen.
-- Assembler, arm64: **`if` / `else` / `endif` und `do` ... `while`** gehen in `.arch arm64`-Quelltext mit denselben Wörtern und Regeln (`if w0 == 5`, `if signed x1 < x2`, `if zero`, `if x3 & x4`, `do ... while not zero`, verschachtelt): die Sprünge sind `b.cond`, `if a & b` ist `tst`, eine Zahl bekommt ihr `#`; es gibt keine Speicheroperanden und kein `parity`; Thumb / ARM 32 bleibt ein Fehler. Fälle `a64_*`; der Editor färbt die Wörter in arm64-Quelltext. Noch nicht auf einem Gerät gelaufen.
-- Assembler, x64: **`if` / `else` / `endif` und `do` ... `while`** gehen jetzt in `.arch x64`-Quelltext mit denselben Wörtern und Regeln wie bei i386 (`if rax == rbx`, `if signed eax < r8d`, `if zero`, `if eax & ebx`, `do ... while not zero`, verschachtelt); `func` und `call Name(args)` bleiben nur für i386, in ARM-Quelltext meldet `if` weiterhin einen Fehler. Die Sprünge vorwärts haben die lange Form (rel32). Fälle `x64_if_*`, `x64_do_while_*`, `x64_compare_default`, `x64_error_*`.
+- Beispiele: `examples/windows_intel/if_x64.asm`, `examples/windows_arm/if_arm64.asm` und `if_arm32.asm` benutzen `if`
+  / `else` mit mehreren Arten von Bedingungen; jedes endet mit dem Exit-Code 31 (die ARM-Beispiele sind auf einem
+  echten Windows-on-ARM-Rechner gelaufen).
+- Assembler, Thumb (`.arch thumb`): **`if` / `else` / `endif` und `do` ... `while`** gehen wie bei arm64 (`bne`, `blt`
+  ..., `tst`, eine Zahl bekommt ihr `#`, keine Speicheroperanden). Fälle `thumb_*`, auch mit Blöcken aus 130 Befehlen.
+- Assembler, arm64: **`if` / `else` / `endif` und `do` ... `while`** gehen in `.arch arm64`-Quelltext mit denselben
+  Wörtern und Regeln (`if w0 == 5`, `if signed x1 < x2`, `if zero`, `if x3 & x4`, `do ... while not zero`,
+  verschachtelt): die Sprünge sind `b.cond`, `if a & b` ist `tst`, eine Zahl bekommt ihr `#`; es gibt keine
+  Speicheroperanden und kein `parity`; Thumb / ARM 32 bleibt ein Fehler. Fälle `a64_*`; der Editor färbt die Wörter in
+  arm64-Quelltext. Noch nicht auf einem Gerät gelaufen.
+- Assembler, x64: **`if` / `else` / `endif` und `do` ... `while`** gehen jetzt in `.arch x64`-Quelltext mit denselben
+  Wörtern und Regeln wie bei i386 (`if rax == rbx`, `if signed eax < r8d`, `if zero`, `if eax & ebx`,
+  `do ... while not zero`, verschachtelt); `func` und `call Name(args)` bleiben nur für i386, in ARM-Quelltext meldet
+  `if` weiterhin einen Fehler. Die Sprünge vorwärts haben die lange Form (rel32). Fälle `x64_if_*`, `x64_do_while_*`,
+  `x64_compare_default`, `x64_error_*`.
 
 ### Behoben
-- Assembler, Thumb: ein **Sprung vorwärts, der in der kurzen Form nicht reicht, wird von selbst die lange Form** (ein weiterer Durchgang läuft); vorher musste der Befehl mit `.w` geschrieben werden („the branch does not reach its target in this form“).
-- Assembler, x64 und Thumb: die Größen der Zeilen (aus Durchgang 1 für Durchgang 2 gemerkt) wurden mit der Quelltextzeile indiziert; bei erzeugten Zeilen (`if`, `else`, `do`, `func`) teilen sich mehrere Zeilen eine Quelltextzeile, und die Größen kamen durcheinander (Fehler „the instruction does not have the size it had in pass 1“). Jetzt zählt die erzeugte Zeile.
+- Assembler, Thumb: ein **Sprung vorwärts, der in der kurzen Form nicht reicht, wird von selbst die lange Form** (ein
+  weiterer Durchgang läuft); vorher musste der Befehl mit `.w` geschrieben werden („the branch does not reach its
+  target in this form“).
+- Assembler, x64 und Thumb: die Größen der Zeilen (aus Durchgang 1 für Durchgang 2 gemerkt) wurden mit der
+  Quelltextzeile indiziert; bei erzeugten Zeilen (`if`, `else`, `do`, `func`) teilen sich mehrere Zeilen eine
+  Quelltextzeile, und die Größen kamen durcheinander (Fehler „the instruction does not have the size it had in pass
+  1“). Jetzt zählt die erzeugte Zeile.
 
 ## 0.7.5 – 2026-10-28
 
 ### Neu
-- Dismonite: **Export mit `call Name(Argumente)`** (Menü Datei, *Export with call Name(args)*, gespeichert in `Dismonite.ini`; `DismoniteC --calls`). In einem 32-Bit-Windows-Programm werden die `push`-Befehle direkt vor einem Aufruf als dessen Argumente geschrieben: `push 3` / `push eax` / `call near Fatal` / `add esp,8` wird zu `call cdecl Fatal(eax, 3)`. Welche Pushes zum Aufruf gehören: ein `add esp, 4*m` dahinter sagt cdecl und m Argumente; ein direkter Aufruf eines Labels, dessen Code mit `ret 4*n` endet, ist stdcall mit n Argumenten; ein `call [Import]` einer Windows-Funktion, die `help\<Sprache>\winapi.md` mit ihrer Parameterzahl kennt, ist stdcall mit so vielen. Alles andere bleibt (die Pushes könnten zu etwas anderem gehören); eine Folge von Pushes endet an einem Label, einer Kommentarzeile oder einem Push, der keine Zahl, kein Register, kein Label und kein Dword ist. Nur wo der Assembler dieselben Bytes macht: die Datei wird assembliert und verglichen, sonst ohne geschrieben (der Dialog sagt es). Es lässt sich zusammen mit dem `if`-Export benutzen. Im 32-Bit-dcc32 1.832 Aufrufe (die Datei kommt zusammen mit den 10.224 Ifs und Schleifen Byte für Byte zurück), in Dism.exe 542 von 4.091, in OpenWith.exe 205, in PkgMgr.exe 304. Unit `DisCallExport`; Fälle in `anatest` (`CallExportText`) und der Round Trip von `wste1.exe` mit `--if --calls`.
+- Dismonite: **Export mit `call Name(Argumente)`** (Menü Datei, *Export with call Name(args)*, gespeichert in
+  `Dismonite.ini`; `DismoniteC --calls`). In einem 32-Bit-Windows-Programm werden die `push`-Befehle direkt vor einem
+  Aufruf als dessen Argumente geschrieben: `push 3` / `push eax` / `call near Fatal` / `add esp,8` wird zu
+  `call cdecl Fatal(eax, 3)`. Welche Pushes zum Aufruf gehören: ein `add esp, 4*m` dahinter sagt cdecl und m Argumente;
+  ein direkter Aufruf eines Labels, dessen Code mit `ret 4*n` endet, ist stdcall mit n Argumenten; ein `call [Import]`
+  einer Windows-Funktion, die `help\<Sprache>\winapi.md` mit ihrer Parameterzahl kennt, ist stdcall mit so vielen.
+  Alles andere bleibt (die Pushes könnten zu etwas anderem gehören); eine Folge von Pushes endet an einem Label, einer
+  Kommentarzeile oder einem Push, der keine Zahl, kein Register, kein Label und kein Dword ist. Nur wo der Assembler
+  dieselben Bytes macht: die Datei wird assembliert und verglichen, sonst ohne geschrieben (der Dialog sagt es). Es
+  lässt sich zusammen mit dem `if`-Export benutzen. Im 32-Bit-dcc32 1.832 Aufrufe (die Datei kommt zusammen mit den
+  10.224 Ifs und Schleifen Byte für Byte zurück), in Dism.exe 542 von 4.091, in OpenWith.exe 205, in PkgMgr.exe 304.
+  Unit `DisCallExport`; Fälle in `anatest` (`CallExportText`) und der Round Trip von `wste1.exe` mit `--if --calls`.
 
-- Assembler, i386 (auch `.arch x86_real`): **ein Zeichen in Anführungszeichen ist in einem Befehl eine Zahl**: `mov al, '0'`, `cmp al, '9'`, `add al, "A"`, `push 'x'`, `mov eax, 'abcd'` (bis zu vier Zeichen, das erste im niedrigsten Byte, wie bei NASM); beide Anführungszeichen gehen, `db` behält seine Zeichenketten. Fall `char_immediate`.
-- Assembler, i386: **`loop`, `loope`, `loopne`, `jecxz` und `jcxz` nehmen ein Label ohne `short`** (sie haben keine andere Form; ein Label außer Reichweite ist ein Fehler wie bei `short`). Fälle `loop_label`, `loop_label_far`.
-- Beispiele: `examples/dos/tick.asm` zählt in `ebx` und gibt es jede Sekunde aus einem Haken im Zeitgeber-Interrupt 08h aus (der Handler sieht die Register der Zählschleife); `examples/windows_intel/tick_i386.asm` macht dasselbe für Windows mit einem zweiten Thread, der `ebx` mit `GetThreadContext` liest; `examples/func/func_fact.asm` ist die Fakultät.
+- Assembler, i386 (auch `.arch x86_real`): **ein Zeichen in Anführungszeichen ist in einem Befehl eine Zahl**:
+  `mov al, '0'`, `cmp al, '9'`, `add al, "A"`, `push 'x'`, `mov eax, 'abcd'` (bis zu vier Zeichen, das erste im
+  niedrigsten Byte, wie bei NASM); beide Anführungszeichen gehen, `db` behält seine Zeichenketten. Fall
+  `char_immediate`.
+- Assembler, i386: **`loop`, `loope`, `loopne`, `jecxz` und `jcxz` nehmen ein Label ohne `short`** (sie haben keine
+  andere Form; ein Label außer Reichweite ist ein Fehler wie bei `short`). Fälle `loop_label`, `loop_label_far`.
+- Beispiele: `examples/dos/tick.asm` zählt in `ebx` und gibt es jede Sekunde aus einem Haken im Zeitgeber-Interrupt 08h
+  aus (der Handler sieht die Register der Zählschleife); `examples/windows_intel/tick_i386.asm` macht dasselbe für
+  Windows mit einem zweiten Thread, der `ebx` mit `GetThreadContext` liest; `examples/func/func_fact.asm` ist die
+  Fakultät.
 
 ### Behoben
-- Assembler: **`call Name(0x1B)`**: eine hexadezimale Zahl, die auf `B` endet, als einziges Argument (`(0x1B)`, `(0xB)`) wurde als Zahl mit dem Binär-Suffix gelesen und abgelehnt (*unexpected token*).
+- Assembler: **`call Name(0x1B)`**: eine hexadezimale Zahl, die auf `B` endet, als einziges Argument (`(0x1B)`,
+  `(0xB)`) wurde als Zahl mit dem Binär-Suffix gelesen und abgelehnt (*unexpected token*).
 
 ## 0.7.4 – 2026-10-26
 
 ### Neu
-- Dismonite: **`if` auf den Flags und `do ... while` im Listing und im Export** (dieselben Regeln wie in Asmonite seit 0.7.3). Ein bedingter Sprung vorwärts zu einem Label, das nur er benutzt, ohne ein `cmp` / `test` davor, aus dem sich eine Bedingung lesen lässt, wird als `if zero`, `if not below` ... geschrieben (`dec ecx` + `jnz` über den Block ist `if zero`); ein bedingter Sprung **zurück** zu einem Label, das nur er benutzt, ist eine Schleife: das Label wird zu `do`, der Sprung zu `while <Bedingung>` (cmp + `jnz` ist `while a != b`, `dec ecx` + `jnz` ist `while not zero`). Schleifen und Ifs verschachteln sich; das Listing zeigt `; do` am Label, `while ...` / `back to do` am Ende und rückt den Körper ein. Im 32-Bit-dcc32: 9.090 `if` (davon 1.035 auf den Flags) und 1.134 `do ... while`; der Export kommt Byte für Byte zurück. Der Export versucht zuerst alles, dann nur die Ifs mit Flags, dann nur die Ifs mit `cmp` / `test` und behält den ersten, der dieselben Bytes ergibt. `DismoniteC --if-dump <Vorsilbe>` speichert jeden Versuch als Datei (eine Testhilfe).
+- Dismonite: **`if` auf den Flags und `do ... while` im Listing und im Export** (dieselben Regeln wie in Asmonite seit
+  0.7.3). Ein bedingter Sprung vorwärts zu einem Label, das nur er benutzt, ohne ein `cmp` / `test` davor, aus dem sich
+  eine Bedingung lesen lässt, wird als `if zero`, `if not below` ... geschrieben (`dec ecx` + `jnz` über den Block ist
+  `if zero`); ein bedingter Sprung **zurück** zu einem Label, das nur er benutzt, ist eine Schleife: das Label wird zu
+  `do`, der Sprung zu `while <Bedingung>` (cmp + `jnz` ist `while a != b`, `dec ecx` + `jnz` ist `while not zero`).
+  Schleifen und Ifs verschachteln sich; das Listing zeigt `; do` am Label, `while ...` / `back to do` am Ende und rückt
+  den Körper ein. Im 32-Bit-dcc32: 9.090 `if` (davon 1.035 auf den Flags) und 1.134 `do ... while`; der Export kommt
+  Byte für Byte zurück. Der Export versucht zuerst alles, dann nur die Ifs mit Flags, dann nur die Ifs mit `cmp` /
+  `test` und behält den ersten, der dieselben Bytes ergibt. `DismoniteC --if-dump <Vorsilbe>` speichert jeden Versuch
+  als Datei (eine Testhilfe).
 
 ### Behoben
-- Assembler, i386: **Sprünge ohne `short` / `near` beginnen kurz und werden nur dort lang, wo sie nicht reichen** (vorher begannen sie lang und wurden kurz, wo sie passten; so bleiben Sprünge lang, die nur zusammen kurz sein können: zwei Sprünge, die übereinander hinweggehen, eine Schleife und der Sprung darüber). Das Ergebnis ist die kürzeste Anordnung, wie sie ein Compiler hat. Fälle `jump_short_together`, `jump_short_back_edge`.
+- Assembler, i386: **Sprünge ohne `short` / `near` beginnen kurz und werden nur dort lang, wo sie nicht reichen**
+  (vorher begannen sie lang und wurden kurz, wo sie passten; so bleiben Sprünge lang, die nur zusammen kurz sein
+  können: zwei Sprünge, die übereinander hinweggehen, eine Schleife und der Sprung darüber). Das Ergebnis ist die
+  kürzeste Anordnung, wie sie ein Compiler hat. Fälle `jump_short_together`, `jump_short_back_edge`.
 
 ## 0.7.3 – 2026-10-26
 
 ### Neu
-- Asmonite, i386: **`if` auf den Flags** und **`do ... while`**. `if zero`, `if not carry`, `if below or equal` und so weiter brauchen keinen Vergleich: die Flags des Befehls davor zählen, und nur der Sprung um den Block wird geschrieben (`dec ecx` / `if zero` ist ein `jnz` über den Block). Die Wörter: `zero` (`equal`), `carry`, `sign`, `overflow`, `parity`, `above` / `below` (ohne Vorzeichen), `less` / `greater` (mit Vorzeichen), `not` davor, `or equal` hinter den letzten vier. **`do` ... `while <Bedingung>`** lässt den Block einmal und dann so lange laufen, wie die Bedingung gilt: die Bedingung hat die Formen des `if` (ein Vergleich mit `signed` / `unsigned` oder `.compare`, `a & b`, ein Flag-Wort), und der Sprung zurück zum `do` ist die Bedingung selbst (`while not zero` ist `jnz`, `while signed eax < 10` ist `cmp` und `jl`). Das Label am `do` macht der Assembler (`asmogen_do<Zeile>s`). Schleifen und Ifs verschachteln sich; eine am falschen Ort geschlossene ist ein Fehler (`endif without if (the open block is the do in line 3, while is missing)`). `do` und `while` dürfen keine func, keinen Parameter und kein Lokales benennen; sie haben die Farbe der Syntax. Beispiel `examples/func/func_loop.asm`, Fälle `func_if_flag_*` und `func_do_*`; die Seite `if.html` hat Abschnitte zu beidem.
-- Asmonite, i386: **`if a & b`** prüft Bits: `if eax & ebx` ist `test eax, ebx` und der Sprung um den Block, wenn in beiden kein Bit gesetzt ist, `if eax & ebx == 0` lässt den Block laufen, wenn keines gesetzt ist, `if eax & ebx != 0` ist dasselbe wie `if eax & ebx`. Ein Register, eine Zahl oder Speicher (`if byte [ebx] & 1`, `if al & 0x80`); `test` kennt nicht „Register gegen Speicher“, die Operanden werden vertauscht. Kein `signed` / `unsigned` dabei, dahinter nur `== 0` / `!= 0`. Fälle `func_if_test*.asm`; die Seite `if.html` hat einen Abschnitt dazu.- Dismonite: **Export mit `if` / `else` / `endif`** (Menü Datei, *Export with if / else / endif*, gemerkt in `Dismonite.ini`; `DismoniteC --if`). In einem 32-Bit-Windows-Programm wird ein `cmp` oder `test` mit dem bedingten Sprung dahinter, der vorwärts zu einem Label geht, das nur dieser Sprung benutzt, als `if a == b` ... `endif` geschrieben (der Sprung der Gegenbedingung: `jne` ist `==`, `jl` ist `if signed a >= b`, `jbe` ist `if unsigned a > b`, `test` + `jz` ist `if a & b`); ein `jmp` zu einem Label, das nur er benutzt, am Ende des Blocks ergibt `else`; Blöcke sind um zwei Leerzeichen eingerückt. Nur wo der Assembler dieselben Bytes daraus macht: die Datei wird assembliert und verglichen, sonst wird sie ohne geschrieben (der Dialog sagt es); Sprünge, die das Programm als `near` hat, bleiben wie sie sind. Im 32-Bit-dcc32 (19.663 bedingte Sprünge) werden 8.055 zu einem `if`, und die Datei kommt Byte für Byte zurück. Unit `DisIfExport`.
-- Dismonite: **Export mit `if` / `else` / `endif`** (Menü Datei, *Export with if / else / endif*, gemerkt in `Dismonite.ini`; `DismoniteC --if`). In einem 32-Bit-Windows-Programm wird ein `cmp` oder `test` mit dem bedingten Sprung dahinter, der vorwärts zu einem Label geht, das nur dieser Sprung benutzt, als `if a == b` ... `endif` geschrieben (der Sprung der Gegenbedingung: `jne` ist `==`, `jl` ist `if signed a >= b`, `jbe` ist `if unsigned a > b`, `test` + `jz` ist `if a & b`); ein `jmp` zu einem Label, das nur er benutzt, am Ende des Blocks ergibt `else`; Blöcke sind um zwei Leerzeichen eingerückt. Nur wo der Assembler dieselben Bytes daraus macht: die Datei wird assembliert und verglichen, sonst wird sie ohne geschrieben (der Dialog sagt es); Sprünge, die das Programm als `near` hat, bleiben wie sie sind. Im 32-Bit-dcc32 (19.663 bedingte Sprünge) werden 8.055 zu einem `if`, und die Datei kommt Byte für Byte zurück. Unit `DisIfExport`.
-- Dismonite: **if / else / endif im Listing** (Menü Analyze, *Show if / else / endif in the listing*, beim Start an, gemerkt in `Dismonite.ini`). Die Stellen, die der Export als `if` schreiben würde, bekommen einen Kommentar: die Zeile mit `cmp` / `test` sagt `if eax == 0x10`, der Sprung `if not: to endif` (oder `to else`), der Sprung am Ende des Then-Teils `then part done: to endif`, das Label `; else` / `; endif`; der Code eines Blocks steht je Ebene zwei Zeichen weiter rechts. Nur eine Ansicht: jeder Befehl behält seine Zeile, Adresse, Bytes und seinen Haltepunkt, der Debugger geht wie vorher; Listing, Suche und Export sind dieselben. Die Regel ist die des Exports (ein Label, das nur dieser Sprung benutzt, verschachtelte Blöcke), gefunden je Funktion; der Einsprungcode vor der ersten Funktion auch. Rund 1,4 s mehr für alle 338.000 Zeilen des 32-Bit-dcc32; wo ein Sprung im Export `near` geschrieben ist, zeigt das Listing den Block trotzdem.
+- Asmonite, i386: **`if` auf den Flags** und **`do ... while`**. `if zero`, `if not carry`, `if below or equal` und so
+  weiter brauchen keinen Vergleich: die Flags des Befehls davor zählen, und nur der Sprung um den Block wird
+  geschrieben (`dec ecx` / `if zero` ist ein `jnz` über den Block). Die Wörter: `zero` (`equal`), `carry`, `sign`,
+  `overflow`, `parity`, `above` / `below` (ohne Vorzeichen), `less` / `greater` (mit Vorzeichen), `not` davor,
+  `or equal` hinter den letzten vier. **`do` ... `while <Bedingung>`** lässt den Block einmal und dann so lange laufen,
+  wie die Bedingung gilt: die Bedingung hat die Formen des `if` (ein Vergleich mit `signed` / `unsigned` oder
+  `.compare`, `a & b`, ein Flag-Wort), und der Sprung zurück zum `do` ist die Bedingung selbst (`while not zero` ist
+  `jnz`, `while signed eax < 10` ist `cmp` und `jl`). Das Label am `do` macht der Assembler (`asmogen_do<Zeile>s`).
+  Schleifen und Ifs verschachteln sich; eine am falschen Ort geschlossene ist ein Fehler
+  (`endif without if (the open block is the do in line 3, while is missing)`). `do` und `while` dürfen keine func,
+  keinen Parameter und kein Lokales benennen; sie haben die Farbe der Syntax. Beispiel `examples/func/func_loop.asm`,
+  Fälle `func_if_flag_*` und `func_do_*`; die Seite `if.html` hat Abschnitte zu beidem.
+- Asmonite, i386: **`if a & b`** prüft Bits: `if eax & ebx` ist `test eax, ebx` und der Sprung um den Block, wenn in
+  beiden kein Bit gesetzt ist, `if eax & ebx == 0` lässt den Block laufen, wenn keines gesetzt ist, `if eax & ebx != 0`
+  ist dasselbe wie `if eax & ebx`. Ein Register, eine Zahl oder Speicher (`if byte [ebx] & 1`, `if al & 0x80`); `test`
+  kennt nicht „Register gegen Speicher“, die Operanden werden vertauscht. Kein `signed` / `unsigned` dabei, dahinter
+  nur `== 0` / `!= 0`. Fälle `func_if_test*.asm`; die Seite `if.html` hat einen Abschnitt dazu.- Dismonite: **Export
+  mit `if` / `else` / `endif`** (Menü Datei, *Export with if / else / endif*, gemerkt in `Dismonite.ini`;
+  `DismoniteC --if`). In einem 32-Bit-Windows-Programm wird ein `cmp` oder `test` mit dem bedingten Sprung dahinter,
+  der vorwärts zu einem Label geht, das nur dieser Sprung benutzt, als `if a == b` ... `endif` geschrieben (der Sprung
+  der Gegenbedingung: `jne` ist `==`, `jl` ist `if signed a >= b`, `jbe` ist `if unsigned a > b`, `test` + `jz` ist
+  `if a & b`); ein `jmp` zu einem Label, das nur er benutzt, am Ende des Blocks ergibt `else`; Blöcke sind um zwei
+  Leerzeichen eingerückt. Nur wo der Assembler dieselben Bytes daraus macht: die Datei wird assembliert und verglichen,
+  sonst wird sie ohne geschrieben (der Dialog sagt es); Sprünge, die das Programm als `near` hat, bleiben wie sie sind.
+  Im 32-Bit-dcc32 (19.663 bedingte Sprünge) werden 8.055 zu einem `if`, und die Datei kommt Byte für Byte zurück. Unit
+  `DisIfExport`.
+- Dismonite: **Export mit `if` / `else` / `endif`** (Menü Datei, *Export with if / else / endif*, gemerkt in
+  `Dismonite.ini`; `DismoniteC --if`). In einem 32-Bit-Windows-Programm wird ein `cmp` oder `test` mit dem bedingten
+  Sprung dahinter, der vorwärts zu einem Label geht, das nur dieser Sprung benutzt, als `if a == b` ... `endif`
+  geschrieben (der Sprung der Gegenbedingung: `jne` ist `==`, `jl` ist `if signed a >= b`, `jbe` ist
+  `if unsigned a > b`, `test` + `jz` ist `if a & b`); ein `jmp` zu einem Label, das nur er benutzt, am Ende des Blocks
+  ergibt `else`; Blöcke sind um zwei Leerzeichen eingerückt. Nur wo der Assembler dieselben Bytes daraus macht: die
+  Datei wird assembliert und verglichen, sonst wird sie ohne geschrieben (der Dialog sagt es); Sprünge, die das
+  Programm als `near` hat, bleiben wie sie sind. Im 32-Bit-dcc32 (19.663 bedingte Sprünge) werden 8.055 zu einem `if`,
+  und die Datei kommt Byte für Byte zurück. Unit `DisIfExport`.
+- Dismonite: **if / else / endif im Listing** (Menü Analyze, *Show if / else / endif in the listing*, beim Start an,
+  gemerkt in `Dismonite.ini`). Die Stellen, die der Export als `if` schreiben würde, bekommen einen Kommentar: die
+  Zeile mit `cmp` / `test` sagt `if eax == 0x10`, der Sprung `if not: to endif` (oder `to else`), der Sprung am Ende
+  des Then-Teils `then part done: to endif`, das Label `; else` / `; endif`; der Code eines Blocks steht je Ebene zwei
+  Zeichen weiter rechts. Nur eine Ansicht: jeder Befehl behält seine Zeile, Adresse, Bytes und seinen Haltepunkt, der
+  Debugger geht wie vorher; Listing, Suche und Export sind dieselben. Die Regel ist die des Exports (ein Label, das nur
+  dieser Sprung benutzt, verschachtelte Blöcke), gefunden je Funktion; der Einsprungcode vor der ersten Funktion auch.
+  Rund 1,4 s mehr für alle 338.000 Zeilen des 32-Bit-dcc32; wo ein Sprung im Export `near` geschrieben ist, zeigt das
+  Listing den Block trotzdem.
 
 ### Geändert
-- Dismonite, Debugger: die beiden Fenster unten haben die Plätze getauscht: links die Ausgabe des Programms, rechts der Speicher (feste Breite, genug für eine Zeile mit 16 Bytes und dem Text; der Trenner verschiebt sie).
+- Dismonite, Debugger: die beiden Fenster unten haben die Plätze getauscht: links die Ausgabe des Programms, rechts der
+  Speicher (feste Breite, genug für eine Zeile mit 16 Bytes und dem Text; der Trenner verschiebt sie).
 
 ### Geändert
-- Assembler, i386: Sprünge ohne `short` / `near` werden in **Runden** gekürzt, bis sich nichts mehr ändert. Vorher fiel eine Entscheidung aus den Abständen des ersten Durchlaufs, ein Sprung über andere Sprünge, die erst kurz werden, blieb lang (`jmp x` über zwanzig `jne`: 5 statt 2 Bytes). Jetzt kommt das kürzeste Ergebnis heraus, wie bei anderen Assemblern; eine Datei mit vielen solchen Sprüngen wird einige Male assembliert (rund 16 s statt 7 s für die 231.000 Zeilen eines disassemblierten dcc32). Fall `jump_relax_rounds`.
+- Assembler, i386: Sprünge ohne `short` / `near` werden in **Runden** gekürzt, bis sich nichts mehr ändert. Vorher fiel
+  eine Entscheidung aus den Abständen des ersten Durchlaufs, ein Sprung über andere Sprünge, die erst kurz werden,
+  blieb lang (`jmp x` über zwanzig `jne`: 5 statt 2 Bytes). Jetzt kommt das kürzeste Ergebnis heraus, wie bei anderen
+  Assemblern; eine Datei mit vielen solchen Sprüngen wird einige Male assembliert (rund 16 s statt 7 s für die 231.000
+  Zeilen eines disassemblierten dcc32). Fall `jump_relax_rounds`.
 
 ### Behoben
-- Assembler, i386, zwei Fehler bei Sprüngen, die automatisch kurz werden (`jmp x` / `jne x` ohne `short`): (1) ein Befehl, den asm_x86 an den anderen Kodierer abgibt (x87 wie `fld tword [label]` und andere), nahm die Adresse eines Labels weiter unten aus dem ersten Durchlauf, vor dem Kürzen der Sprünge: falsche Adresse im Code; (2) ein `jmp short` über Sprünge, die erst später kurz werden, bekam den Fehler „error with bdo“, obwohl er am Ende reicht. Gefunden beim Zurückbauen des 32-Bit-dcc32 aus seiner `if`-Form. Fälle `jump_short_fpu_label`, `jump_short_over_shortened`.
+- Assembler, i386, zwei Fehler bei Sprüngen, die automatisch kurz werden (`jmp x` / `jne x` ohne `short`): (1) ein
+  Befehl, den asm_x86 an den anderen Kodierer abgibt (x87 wie `fld tword [label]` und andere), nahm die Adresse eines
+  Labels weiter unten aus dem ersten Durchlauf, vor dem Kürzen der Sprünge: falsche Adresse im Code; (2) ein
+  `jmp short` über Sprünge, die erst später kurz werden, bekam den Fehler „error with bdo“, obwohl er am Ende reicht.
+  Gefunden beim Zurückbauen des 32-Bit-dcc32 aus seiner `if`-Form. Fälle `jump_short_fpu_label`,
+  `jump_short_over_shortened`.
 
 ## 0.7.2 – 2026-10-23
 
 ### Geändert
-- `conwatch.exe` (das Hilfsprogramm, das die Konsole des debuggten Programms spiegelt) hat jetzt eine Versionsinformation und importiert `AttachConsole` normal: weniger Fehlalarme von Virenscannern (Urteile von maschinellem Lernen).
+- `conwatch.exe` (das Hilfsprogramm, das die Konsole des debuggten Programms spiegelt) hat jetzt eine
+  Versionsinformation und importiert `AttachConsole` normal: weniger Fehlalarme von Virenscannern (Urteile von
+  maschinellem Lernen).
 
 ## 0.7.1 – 2026-10-23
 
 ### Geändert
-- Die ZIP-Datei enthält die Beispielprogramme (`.exe`) von `examples\windows_intel`, `windows_arm`, `func`, `x64`, `arm64` und `winarm` nicht mehr: Virenscanner meldeten winzige, von Hand gebaute Programme fälschlich. Die Quelltexte sind da; F9 in Asmonite baut die Programme. `examples\dos\HELLO.EXE` (für Dismonite) bleibt.
+- Die ZIP-Datei enthält die Beispielprogramme (`.exe`) von `examples\windows_intel`, `windows_arm`, `func`, `x64`,
+  `arm64` und `winarm` nicht mehr: Virenscanner meldeten winzige, von Hand gebaute Programme fälschlich. Die Quelltexte
+  sind da; F9 in Asmonite baut die Programme. `examples\dos\HELLO.EXE` (für Dismonite) bleibt.
 
 ## 0.7.0 – 2026-10-23
 
 ### Neu
-- Assembler: **Ausdrücke, `equ`, `$` und `$$`**. Überall, wo eine Zahl steht, rechnet der Assembler: `* / % + - << >> & ^ | ~` und Klammern, Zahlen als `0x1F`, `1Fh`, `101b`, `'A'`. `name equ ausdruck` definiert eine Konstante (auch hinter ihrer Verwendung), `$` ist die Adresse der Zeile, `$$` der Anfang des Abschnitts, und die **Differenz zweier Labels** ist eine Zahl: `mov ecx, end-start`, `len equ $-msg`. Der konstante Teil eines Speicheroperanden wird ebenfalls gerechnet (`[ebx+2*4]`). Eine Differenz von Labels braucht die Adressen, der Assembler läuft deshalb erneut, bis sie gleich bleiben. Gemacht von einem Durchlauf über den Quelltext (`src/cpu/asm_expr.pas`) vor dem Kern, für alle Architekturen; was kein Ausdruck ist, bleibt wie es war. Neu auch im Kern: eine Zahl hinter einem Label als Wert, `mov eax, table+4`, `push table-4`, `dd table+4` (Sprung und Aufruf: Fehler).
-- Asmonite, i386: die Wörter der `func`- und `if`-Syntax (`func begin end var uses cdecl stdcall if else endif signed unsigned`) dürfen nicht der Name einer func, eines Parameters oder eines Lokalen sein (ein Fehler, wie es die Hilfe für Register, Befehle und Schlüsselwörter schon immer sagte); Labels und Datennamen sind nicht betroffen. Fälle `func_error_keyword_*`.
-- Asmonite, i386: **`if` / `else` / `endif`** mit direktem Vergleich: `if ebx == [0x04+eax]` ... `endif` ist `cmp` und der Sprung der Gegenbedingung um den Block (ohne eigenes Label); `else` geht, Ifs lassen sich verschachteln, es gilt überall im i386-Code und in einer func (ihre Namen gehen im Vergleich). Ein Vergleich, keine Ausdrücke: `==`, `!=`, `<`, `<=`, `>`, `>=`; die vier Ordnungsvergleiche sagen **`signed`** oder **`unsigned`** (`if unsigned eax < ebx` ist `jae`, `if signed eax < ebx` ist `jge`), ohne das Wort ist es ein Fehler, außer davor steht **`.compare signed`** / **`.compare unsigned`** (für alle Ifs dahinter, bis zum nächsten `.compare`; `.compare none` nimmt es zurück; ein Wort in der `if`-Zeile gilt immer). Der Debugger führt die `if`-Zeile (`cmp` und Sprung) als einen Schritt aus. Beispiel `examples/func/func_if.asm`, Fälle `func_if_*.asm`.
-- Asmonite und Dismonite, Debugger: **Register und Flags ändern** beim angehaltenen Programm, für x86 (Windows, DOS), x64, ARM / Thumb und ARM64. **Doppelklick** (oder **F2**, **Enter**) auf ein Register öffnet einen kleinen Dialog mit seinem Wert; ein **Flag** (CF, ZF, N, Z, T ...) schaltet der Doppelklick oder **Leertaste** um; das Kontextmenü hat *Change value...*, *Toggle flag*, *Set to 0* und *Copy value*. Der Wert ist hex (`1F`, `0x1F`, `$1F`, `1Fh`), dezimal mit `#` (`#31`), ein Zeichen (`'A'`) oder ein Ausdruck aus Werten und Registernamen mit `+` und `-` (`esp+8`, `r0-#1`); ein Wert, der nicht ins Register passt, oder ein unbekanntes Wort bleibt mit der Begründung im Dialog. Ein neues `EIP` / `RIP` / `PC` versetzt das Programm: Editor und Ansicht zeigen die neue Stelle wie einen Halt („nächste Anweisung setzen“). In Dismonite führt ein Doppelklick auf ein Register, das ins Programm zeigt, weiter dorthin; ändern mit F2 oder über das Menü. Die Änderungen gehen an das Programm, wenn es weiterläuft (Windows: `SetThreadContext`; die Debug-Server und QEMU: das `G`-Paket). Beide Programme benutzen denselben Code (`DbgRegEdit`, `DbgRegDlg`).
-- Dismonite: **Argumente und Lokale in mehr Funktionen gefunden**, und mehr dazu gesagt. Die Funktionen der Microsoft-Compiler, die mit `mov edi,edi` beginnen (Hotpatch-Präfix), 16-Bit-Funktionen (`push bp / mov bp,sp`: die Argumente sind 2-Byte-Plätze ab `[bp+4]`, ab `[bp+6]` in einer Far-Funktion, die mit `retf` endet; `[word 0xFE7E+bp]` ist eine negative Verschiebung) und Funktionen, die nur angesprungen werden (ein Label am `push ebp`), bekommen jetzt die Hinweise `arg1` / `loc1`. Lokale, die sich überlappen (ein `byte [ebp-7]` im `dword [ebp-8]`), sind eine Variable (`loc2+1`), die Rahmengröße wird aus `sub esp,N` / `add esp,-N` / `push ecx` gelesen. Die Zusammenfassung am `push ebp` sagt mehr: `stdcall, 2 args, 3 locals, frame 0x10`; die Konvention (`stdcall`, `cdecl`, `pascal`, `far`, `register`) kommt aus `ret N` und den Argumenten, **Register als Argumente** (`eax`, `edx`, `ecx`, gelesen bevor sie geschrieben werden: Delphi `register`, fastcall, thiscall) werden genannt (`register, regs eax edx ecx, 1 stack args, ...`), und das Sichern eines solchen Registers in einem Lokalen steht als `loc2 = ecx`. Nur Kommentare: der Export ergibt dieselben Bytes. Im 32-Bit-Notepad hatten vorher 0 von 6894 `[ebp+x]`-Operanden einen Hinweis, jetzt 94 %; in einem DOS-Compiler (TPC) 0 von 1060, jetzt 71 %.
+- Assembler: **Ausdrücke, `equ`, `$` und `$$`**. Überall, wo eine Zahl steht, rechnet der Assembler:
+  `* / % + - << >> & ^ | ~` und Klammern, Zahlen als `0x1F`, `1Fh`, `101b`, `'A'`. `name equ ausdruck` definiert eine
+  Konstante (auch hinter ihrer Verwendung), `$` ist die Adresse der Zeile, `$$` der Anfang des Abschnitts, und die
+  **Differenz zweier Labels** ist eine Zahl: `mov ecx, end-start`, `len equ $-msg`. Der konstante Teil eines
+  Speicheroperanden wird ebenfalls gerechnet (`[ebx+2*4]`). Eine Differenz von Labels braucht die Adressen, der
+  Assembler läuft deshalb erneut, bis sie gleich bleiben. Gemacht von einem Durchlauf über den Quelltext
+  (`src/cpu/asm_expr.pas`) vor dem Kern, für alle Architekturen; was kein Ausdruck ist, bleibt wie es war. Neu auch im
+  Kern: eine Zahl hinter einem Label als Wert, `mov eax, table+4`, `push table-4`, `dd table+4` (Sprung und Aufruf:
+  Fehler).
+- Asmonite, i386: die Wörter der `func`- und `if`-Syntax
+  (`func begin end var uses cdecl stdcall if else endif signed unsigned`) dürfen nicht der Name einer func, eines
+  Parameters oder eines Lokalen sein (ein Fehler, wie es die Hilfe für Register, Befehle und Schlüsselwörter schon
+  immer sagte); Labels und Datennamen sind nicht betroffen. Fälle `func_error_keyword_*`.
+- Asmonite, i386: **`if` / `else` / `endif`** mit direktem Vergleich: `if ebx == [0x04+eax]` ... `endif` ist `cmp` und
+  der Sprung der Gegenbedingung um den Block (ohne eigenes Label); `else` geht, Ifs lassen sich verschachteln, es gilt
+  überall im i386-Code und in einer func (ihre Namen gehen im Vergleich). Ein Vergleich, keine Ausdrücke: `==`, `!=`,
+  `<`, `<=`, `>`, `>=`; die vier Ordnungsvergleiche sagen **`signed`** oder **`unsigned`** (`if unsigned eax < ebx` ist
+  `jae`, `if signed eax < ebx` ist `jge`), ohne das Wort ist es ein Fehler, außer davor steht **`.compare signed`** /
+  **`.compare unsigned`** (für alle Ifs dahinter, bis zum nächsten `.compare`; `.compare none` nimmt es zurück; ein
+  Wort in der `if`-Zeile gilt immer). Der Debugger führt die `if`-Zeile (`cmp` und Sprung) als einen Schritt aus.
+  Beispiel `examples/func/func_if.asm`, Fälle `func_if_*.asm`.
+- Asmonite und Dismonite, Debugger: **Register und Flags ändern** beim angehaltenen Programm, für x86 (Windows, DOS),
+  x64, ARM / Thumb und ARM64. **Doppelklick** (oder **F2**, **Enter**) auf ein Register öffnet einen kleinen Dialog mit
+  seinem Wert; ein **Flag** (CF, ZF, N, Z, T ...) schaltet der Doppelklick oder **Leertaste** um; das Kontextmenü hat
+  *Change value...*, *Toggle flag*, *Set to 0* und *Copy value*. Der Wert ist hex (`1F`, `0x1F`, `$1F`, `1Fh`), dezimal
+  mit `#` (`#31`), ein Zeichen (`'A'`) oder ein Ausdruck aus Werten und Registernamen mit `+` und `-` (`esp+8`,
+  `r0-#1`); ein Wert, der nicht ins Register passt, oder ein unbekanntes Wort bleibt mit der Begründung im Dialog. Ein
+  neues `EIP` / `RIP` / `PC` versetzt das Programm: Editor und Ansicht zeigen die neue Stelle wie einen Halt („nächste
+  Anweisung setzen“). In Dismonite führt ein Doppelklick auf ein Register, das ins Programm zeigt, weiter dorthin;
+  ändern mit F2 oder über das Menü. Die Änderungen gehen an das Programm, wenn es weiterläuft (Windows:
+  `SetThreadContext`; die Debug-Server und QEMU: das `G`-Paket). Beide Programme benutzen denselben Code (`DbgRegEdit`,
+  `DbgRegDlg`).
+- Dismonite: **Argumente und Lokale in mehr Funktionen gefunden**, und mehr dazu gesagt. Die Funktionen der
+  Microsoft-Compiler, die mit `mov edi,edi` beginnen (Hotpatch-Präfix), 16-Bit-Funktionen (`push bp / mov bp,sp`: die
+  Argumente sind 2-Byte-Plätze ab `[bp+4]`, ab `[bp+6]` in einer Far-Funktion, die mit `retf` endet; `[word 0xFE7E+bp]`
+  ist eine negative Verschiebung) und Funktionen, die nur angesprungen werden (ein Label am `push ebp`), bekommen jetzt
+  die Hinweise `arg1` / `loc1`. Lokale, die sich überlappen (ein `byte [ebp-7]` im `dword [ebp-8]`), sind eine Variable
+  (`loc2+1`), die Rahmengröße wird aus `sub esp,N` / `add esp,-N` / `push ecx` gelesen. Die Zusammenfassung am
+  `push ebp` sagt mehr: `stdcall, 2 args, 3 locals, frame 0x10`; die Konvention (`stdcall`, `cdecl`, `pascal`, `far`,
+  `register`) kommt aus `ret N` und den Argumenten, **Register als Argumente** (`eax`, `edx`, `ecx`, gelesen bevor sie
+  geschrieben werden: Delphi `register`, fastcall, thiscall) werden genannt
+  (`register, regs eax edx ecx, 1 stack args, ...`), und das Sichern eines solchen Registers in einem Lokalen steht als
+  `loc2 = ecx`. Nur Kommentare: der Export ergibt dieselben Bytes. Im 32-Bit-Notepad hatten vorher 0 von 6894
+  `[ebp+x]`-Operanden einen Hinweis, jetzt 94 %; in einem DOS-Compiler (TPC) 0 von 1060, jetzt 71 %.
 
 ## 0.6.0 – 2026-10-22
 
 ### Neu
-- Asmonite: **neue Fensteraufteilung**: Register, Stack und Memory stehen untereinander in einer Spalte rechts über die ganze Höhe (nur beim Debuggen; jeder Block ist im Menü View schaltbar, die Spalte entfällt, wenn alle drei aus sind), links Code und Ausgabefenster. Größen und Blöcke stehen in `Asmonite.ini`. Memory zeigt in einer schmalen Spalte 8 Bytes je Zeile, in einer breiten 16, und den Stack (`esp`), solange nichts eingegeben ist.
-- Asmonite, Debugger: **Step Over auf `call Name(args)` und `call [printf](args)`** führt die ganze Zeile in einem Schritt aus (den Aufruf und das Aufräumen dahinter) und geht nicht in eine func hinein, wenn die Zeile Argumente ablegt.
-- Asmonite: **die Konvention eines Imports** in `call [name](...)`: die `.import`-Zeile sagt sie für ihre Namen: `.import msvcrt.dll cdecl printf`, dann räumt `call [printf](fmt, 42)` den Stack auf (`add esp, 8`); ohne das Wort ist ein Import stdcall. Bei einer DLL der C-Laufzeit (`msvcrt.dll`, `ucrtbase.dll`, `api-ms-win-crt-*`) ist das Wort Pflicht: ein Aufruf mit Argumenten ohne es ist ein Fehler. `call cdecl [name](...)` oder `call stdcall [name](...)` entscheidet für einen Aufruf. Beispiel `examples/func/func_printf.asm`.
-- Dismonite, DOS-Programme (MZ): **Konstanten und Displacements im Code** lassen sich als Offsets bezeichnen, mit denselben Tasten wie die Wörter einer Tabelle: auf einem Befehl **L** (Offset auf Code), **Umschalt+L** (Offset auf Daten), **X** (eine Zahl). Das Label des Ziels steht im Operanden (`mov bx,C0000_9C2A`, `jmp [cs: word L0000_085A+bx]`), der Code hinter einem Code-Offset ist sicher und wird verfolgt, und der Export schreibt das Label ebenfalls (vom Assembler geprüft, Bytes identisch). Daten, die eine Konstante nennt, liegen im **Datensegment**: dem Paragraphen, den DS enthält, aus dem Einstiegscode erkannt (`mov ax,0x10D0 / mov ds,ax`) oder in DOS > Data segment gesetzt (als `dataseg` gespeichert); mit `cs:` liegt das Ziel im Codesegment. Ein Befehl mit zwei Feldern: das Displacement (außer es ist ein einfaches `[0x1788]`), sonst die Konstante. Gespeichert als `ref <Offset> operand <Rolle>`; Entf nimmt zuerst die Entscheidung des Befehls zurück.
-- Dismonite: **die Markierungen des Benutzers im Gutter**: ein Balken vor der Adresse (blau: ein Eintrag, grün: der Anfang eines Laufs, lila: eine Entscheidung über eine Adresse). Die Maus im Gutter sagt, was die Markierung ist (Art und Größe, der Lauf mit seinen Grenzen, die Entscheidung und ihr Ziel, dein Name für das Label) und was Entf zurücknimmt.
-- Dismonite: **strenge Markierungen über mehrere Bytes** (was du eingibst; das Lesen einer .dmon-Datei wird nicht geprüft): Ein Word, Dword oder Qword wird abgelehnt (mit Ton und dem Grund in der Statuszeile), wenn ein Label darin läge (ein Label am ersten Byte ist in Ordnung), wenn eine andere Markierung von dir überdeckt würde oder wenn ein Feld des Dateiformats darin liegt; ascii und UTF-16 enden vor dem nächsten Label oder der nächsten Markierung von dir. Der Eintrag, den du neu markierst, darf ersetzt werden; ein Lauf aus B/W/D/Q endet vor einer Markierung von dir, die er nicht selbst macht.
-- Dismonite: Ein Klick in den Gutter (die Spalte mit den Adressen) setzt einen Haltepunkt auf diesen Eintrag oder nimmt ihn weg, wie F5.
-- Dismonite, DOS-Programme (MZ): **manuelles Markieren**. Menü DOS > Manual marking (im `.dmon` als `manual` gespeichert): Das Programm markiert den Code, der *sicher* ist, selbst - alles, wohin Ablauf, Calls und Jumps vom Einstiegspunkt, von deinem markierten Code und von den Wörtern führen, die du als Offset auf Code bezeichnet hast - und macht das nach jeder Entscheidung von dir neu (was du zurücknimmst, geht wieder weg). Sonst wird nichts analysiert; was übrig bleibt (was nur über eine Tabelle oder einen indirekten Sprung erreichbar ist, Daten, der Rest), ist deine Sache: **Strg+F5** / **Strg+Umschalt+F5** springen zur nächsten / vorigen Stelle, an der du entscheiden musst, die Statusleiste zählt sie. **C** markiert Code (seine Calls und Jumps werden sofort verfolgt), **L** / **Umschalt+L** / **X** sagen, dass das Wort am Cursor ein Offset auf Code / auf Daten / eine Zahl ist (gespeichert als `ref <Offset> word code|data|number`; ein Byte wird dabei zum Wort); die Statuszeile sagt sofort, was am Ziel steht: Anfang eines Befehls, Anfang von Daten, noch nicht markiert, mitten in einem Befehl oder Datenfeld (dort kann kein Label stehen), außerhalb des Segments oder der Datei. **Entf** nimmt zuerst die Entscheidung zurück, dann die Markierung des Wortes. Was die Befehle des Analyze-Menüs markieren (Tabellen, Strings), sind nur Vorschläge mit orangen Bytes, bis du sie annimmst (**Strg+Y** den am Cursor, DOS > Accept all suggestions). DismoniteC folgt dem sicheren Code eines Dokuments mit `manual` genauso.
-- Dismonite: **Strg+F4** / **Strg+Umschalt+F4** (Menü Go) springen zur nächsten / vorigen Stelle, an der Code und Daten wechseln: vorwärts zum Anfang des nächsten Abschnitts aus Einträgen der anderen Art (Code: Befehle, Daten: alles andere), rückwärts zum Anfang des Abschnitts, in dem du stehst, oder - an dessen Anfang - des Abschnitts davor.
-- Dismonite: **Entf** nimmt die Markierung des Eintrags unter dem Cursor zurück (Menü Data > Unmark this item): die eigene oder die der Analyse; die Bytes sind wieder einzelne, unmarkierte Bytes, Namen und Kommentare bleiben. Ein Lauf, zu dem der Eintrag gehört, wird aufgelöst, seine übrigen Einträge bleiben. Der Cursor geht danach zum nächsten Eintrag, so dass sich mehrere Markierungen hintereinander zurücknehmen lassen (nach dem Zurücknehmen einer Entscheidung über eine Adresse bleibt er stehen: das nächste Entf nimmt die Markierung des Wortes zurück).
-- Dismonite, DOS-Programme (MZ): Die Analyse weiß, wie ein DOS-Programm endet. Nach `mov ah,4Ch` / `int 21h` (auch AH = 00 und 31,
-  `int 20h`, `int 27h`) folgt kein Code mehr - was dort steht (die Optionstabelle eines Compilers), wird nicht mehr als Code
-  gelesen, auch nicht vom Code-Lauf des Benutzers (C). `mov dx,offset` / `mov ax,25xxh` / `int 21h` (Interruptvektor setzen)
-  macht den Handler zu Code.
-- Dismonite, DOS-Programme: Zeigertabellen. Folgen von mindestens 6 Wörtern (Sätze von 2 bis 6 Bytes: ein Zeiger und ein Schlüssel oder
-  Flags) in den Bytes, die kein Code sind, deren Werte auf den Anfang von Code im selben Segment zeigen - 90 % davon hinter einem
-  `ret`/`jmp` oder bei bekanntem Code, und sauber decodierbar -, werden zu Wort-Einträgen, die Adressen sind: `dw J0000_01F5`, mit Labels
-  an den Zielen, deren Code verfolgt wird; 4 und 5 Einträge, wenn alle auf bekannten Code hinter einem `ret`/`jmp` zeigen. Auch von dir
-  markierte Wörter (W), die auf so eine Stelle zeigen, sind Adressen (eine Tabelle mit 3 Einträgen). Tabellen, die der Code benutzt
-  (`jmp [cs: 0x2355+bx]`, auch `call`), findet die Analyse an diesem Befehl: ihre Wörter sind Adressen, solange sie auf sauber decodierbaren
-  Code zeigen und nahe bei den anderen bleiben (Case-Labels); ungenutzte Plätze (0) davor oder dazwischen werden übersprungen. Teil von „Analysieren“ (Menüpunkt
-  *Find tables of pointers to code (DOS)*) und „Neu analysieren“ (nicht gespeichert). TPC.EXE: Von den Code-Labels seiner Quelle sind
-  nach der automatischen Analyse 85 % (vorher 37 %) Code, mit einer `.dmon` des Benutzers 90 % (vorher 63 %). Der Export schreibt `dw Label`.
-- Asmonite: `dw Label` in einem Quelltext mit `segment`-Zeilen (MZ) ist der Offset des Labels in seinem Segment (vorher: der Dateioffset).
-- Asmonite: `call Name(Arg, ...)` (auch `call cdecl name(...)`, `call [Import](...)`) legt die Argumente von rechts nach links ab,
-  ruft auf und räumt bei `cdecl` auf; eine `func` gibt Konvention und Argumentzahl vor. Argumente: Register, Zahl, Label,
-  Parameter oder Local (Byte/Word aufgefüllt, Feld = Adresse), `&local`, `[ebx+4]`; für eine Adresse oder ein Byte/Word dient das
-  erste von eax/ecx/edx, das die Argumentliste nicht nennt, als Register. Beispiele `examples/func/func_call*.asm`.
+- Asmonite: **neue Fensteraufteilung**: Register, Stack und Memory stehen untereinander in einer Spalte rechts über die
+  ganze Höhe (nur beim Debuggen; jeder Block ist im Menü View schaltbar, die Spalte entfällt, wenn alle drei aus sind),
+  links Code und Ausgabefenster. Größen und Blöcke stehen in `Asmonite.ini`. Memory zeigt in einer schmalen Spalte 8
+  Bytes je Zeile, in einer breiten 16, und den Stack (`esp`), solange nichts eingegeben ist.
+- Asmonite, Debugger: **Step Over auf `call Name(args)` und `call [printf](args)`** führt die ganze Zeile in einem
+  Schritt aus (den Aufruf und das Aufräumen dahinter) und geht nicht in eine func hinein, wenn die Zeile Argumente
+  ablegt.
+- Asmonite: **die Konvention eines Imports** in `call [name](...)`: die `.import`-Zeile sagt sie für ihre Namen:
+  `.import msvcrt.dll cdecl printf`, dann räumt `call [printf](fmt, 42)` den Stack auf (`add esp, 8`); ohne das Wort
+  ist ein Import stdcall. Bei einer DLL der C-Laufzeit (`msvcrt.dll`, `ucrtbase.dll`, `api-ms-win-crt-*`) ist das Wort
+  Pflicht: ein Aufruf mit Argumenten ohne es ist ein Fehler. `call cdecl [name](...)` oder `call stdcall [name](...)`
+  entscheidet für einen Aufruf. Beispiel `examples/func/func_printf.asm`.
+- Dismonite, DOS-Programme (MZ): **Konstanten und Displacements im Code** lassen sich als Offsets bezeichnen, mit
+  denselben Tasten wie die Wörter einer Tabelle: auf einem Befehl **L** (Offset auf Code), **Umschalt+L** (Offset auf
+  Daten), **X** (eine Zahl). Das Label des Ziels steht im Operanden (`mov bx,C0000_9C2A`,
+  `jmp [cs: word L0000_085A+bx]`), der Code hinter einem Code-Offset ist sicher und wird verfolgt, und der Export
+  schreibt das Label ebenfalls (vom Assembler geprüft, Bytes identisch). Daten, die eine Konstante nennt, liegen im
+  **Datensegment**: dem Paragraphen, den DS enthält, aus dem Einstiegscode erkannt (`mov ax,0x10D0 / mov ds,ax`) oder
+  in DOS > Data segment gesetzt (als `dataseg` gespeichert); mit `cs:` liegt das Ziel im Codesegment. Ein Befehl mit
+  zwei Feldern: das Displacement (außer es ist ein einfaches `[0x1788]`), sonst die Konstante. Gespeichert als
+  `ref <Offset> operand <Rolle>`; Entf nimmt zuerst die Entscheidung des Befehls zurück.
+- Dismonite: **die Markierungen des Benutzers im Gutter**: ein Balken vor der Adresse (blau: ein Eintrag, grün: der
+  Anfang eines Laufs, lila: eine Entscheidung über eine Adresse). Die Maus im Gutter sagt, was die Markierung ist (Art
+  und Größe, der Lauf mit seinen Grenzen, die Entscheidung und ihr Ziel, dein Name für das Label) und was Entf
+  zurücknimmt.
+- Dismonite: **strenge Markierungen über mehrere Bytes** (was du eingibst; das Lesen einer .dmon-Datei wird nicht
+  geprüft): Ein Word, Dword oder Qword wird abgelehnt (mit Ton und dem Grund in der Statuszeile), wenn ein Label darin
+  läge (ein Label am ersten Byte ist in Ordnung), wenn eine andere Markierung von dir überdeckt würde oder wenn ein
+  Feld des Dateiformats darin liegt; ascii und UTF-16 enden vor dem nächsten Label oder der nächsten Markierung von
+  dir. Der Eintrag, den du neu markierst, darf ersetzt werden; ein Lauf aus B/W/D/Q endet vor einer Markierung von dir,
+  die er nicht selbst macht.
+- Dismonite: Ein Klick in den Gutter (die Spalte mit den Adressen) setzt einen Haltepunkt auf diesen Eintrag oder nimmt
+  ihn weg, wie F5.
+- Dismonite, DOS-Programme (MZ): **manuelles Markieren**. Menü DOS > Manual marking (im `.dmon` als `manual`
+  gespeichert): Das Programm markiert den Code, der *sicher* ist, selbst - alles, wohin Ablauf, Calls und Jumps vom
+  Einstiegspunkt, von deinem markierten Code und von den Wörtern führen, die du als Offset auf Code bezeichnet hast -
+  und macht das nach jeder Entscheidung von dir neu (was du zurücknimmst, geht wieder weg). Sonst wird nichts
+  analysiert; was übrig bleibt (was nur über eine Tabelle oder einen indirekten Sprung erreichbar ist, Daten, der
+  Rest), ist deine Sache: **Strg+F5** / **Strg+Umschalt+F5** springen zur nächsten / vorigen Stelle, an der du
+  entscheiden musst, die Statusleiste zählt sie. **C** markiert Code (seine Calls und Jumps werden sofort verfolgt),
+  **L** / **Umschalt+L** / **X** sagen, dass das Wort am Cursor ein Offset auf Code / auf Daten / eine Zahl ist
+  (gespeichert als `ref <Offset> word code|data|number`; ein Byte wird dabei zum Wort); die Statuszeile sagt sofort,
+  was am Ziel steht: Anfang eines Befehls, Anfang von Daten, noch nicht markiert, mitten in einem Befehl oder Datenfeld
+  (dort kann kein Label stehen), außerhalb des Segments oder der Datei. **Entf** nimmt zuerst die Entscheidung zurück,
+  dann die Markierung des Wortes. Was die Befehle des Analyze-Menüs markieren (Tabellen, Strings), sind nur Vorschläge
+  mit orangen Bytes, bis du sie annimmst (**Strg+Y** den am Cursor, DOS > Accept all suggestions). DismoniteC folgt dem
+  sicheren Code eines Dokuments mit `manual` genauso.
+- Dismonite: **Strg+F4** / **Strg+Umschalt+F4** (Menü Go) springen zur nächsten / vorigen Stelle, an der Code und Daten
+  wechseln: vorwärts zum Anfang des nächsten Abschnitts aus Einträgen der anderen Art (Code: Befehle, Daten: alles
+  andere), rückwärts zum Anfang des Abschnitts, in dem du stehst, oder - an dessen Anfang - des Abschnitts davor.
+- Dismonite: **Entf** nimmt die Markierung des Eintrags unter dem Cursor zurück (Menü Data > Unmark this item): die
+  eigene oder die der Analyse; die Bytes sind wieder einzelne, unmarkierte Bytes, Namen und Kommentare bleiben. Ein
+  Lauf, zu dem der Eintrag gehört, wird aufgelöst, seine übrigen Einträge bleiben. Der Cursor geht danach zum nächsten
+  Eintrag, so dass sich mehrere Markierungen hintereinander zurücknehmen lassen (nach dem Zurücknehmen einer
+  Entscheidung über eine Adresse bleibt er stehen: das nächste Entf nimmt die Markierung des Wortes zurück).
+- Dismonite, DOS-Programme (MZ): Die Analyse weiß, wie ein DOS-Programm endet. Nach `mov ah,4Ch` / `int 21h` (auch AH =
+  00 und 31, `int 20h`, `int 27h`) folgt kein Code mehr - was dort steht (die Optionstabelle eines Compilers), wird
+  nicht mehr als Code gelesen, auch nicht vom Code-Lauf des Benutzers (C). `mov dx,offset` / `mov ax,25xxh` / `int 21h`
+  (Interruptvektor setzen) macht den Handler zu Code.
+- Dismonite, DOS-Programme: Zeigertabellen. Folgen von mindestens 6 Wörtern (Sätze von 2 bis 6 Bytes: ein Zeiger und
+  ein Schlüssel oder Flags) in den Bytes, die kein Code sind, deren Werte auf den Anfang von Code im selben Segment
+  zeigen - 90 % davon hinter einem `ret`/`jmp` oder bei bekanntem Code, und sauber decodierbar -, werden zu
+  Wort-Einträgen, die Adressen sind: `dw J0000_01F5`, mit Labels an den Zielen, deren Code verfolgt wird; 4 und 5
+  Einträge, wenn alle auf bekannten Code hinter einem `ret`/`jmp` zeigen. Auch von dir markierte Wörter (W), die auf so
+  eine Stelle zeigen, sind Adressen (eine Tabelle mit 3 Einträgen). Tabellen, die der Code benutzt
+  (`jmp [cs: 0x2355+bx]`, auch `call`), findet die Analyse an diesem Befehl: ihre Wörter sind Adressen, solange sie auf
+  sauber decodierbaren Code zeigen und nahe bei den anderen bleiben (Case-Labels); ungenutzte Plätze (0) davor oder
+  dazwischen werden übersprungen. Teil von „Analysieren“ (Menüpunkt *Find tables of pointers to code (DOS)*) und „Neu
+  analysieren“ (nicht gespeichert). TPC.EXE: Von den Code-Labels seiner Quelle sind nach der automatischen Analyse 85 %
+  (vorher 37 %) Code, mit einer `.dmon` des Benutzers 90 % (vorher 63 %). Der Export schreibt `dw Label`.
+- Asmonite: `dw Label` in einem Quelltext mit `segment`-Zeilen (MZ) ist der Offset des Labels in seinem Segment
+  (vorher: der Dateioffset).
+- Asmonite: `call Name(Arg, ...)` (auch `call cdecl name(...)`, `call [Import](...)`) legt die Argumente von rechts
+  nach links ab, ruft auf und räumt bei `cdecl` auf; eine `func` gibt Konvention und Argumentzahl vor. Argumente:
+  Register, Zahl, Label, Parameter oder Local (Byte/Word aufgefüllt, Feld = Adresse), `&local`, `[ebx+4]`; für eine
+  Adresse oder ein Byte/Word dient das erste von eax/ecx/edx, das die Argumentliste nicht nennt, als Register.
+  Beispiele `examples/func/func_call*.asm`.
 - Dismonite: Solange das Programm angehalten ist (Win32), zeigt die Maus über einem `[ebp+x]`-Operanden (oder seinem
-  Kommentar `arg1` / `loc1`) den Wert: `loc1: dword 0x0000000A  10`; die Größe kommt vom Größenwort oder vom Register, ein
-  Operand mit Indexregister zeigt die ersten Bytes des Feldes; ein Zeiger auf einen Text ergänzt `-> "Text"`.
+  Kommentar `arg1` / `loc1`) den Wert: `loc1: dword 0x0000000A  10`; die Größe kommt vom Größenwort oder vom Register,
+  ein Operand mit Indexregister zeigt die ersten Bytes des Feldes; ein Zeiger auf einen Text ergänzt `-> "Text"`.
 - Asmonite: Solange das Programm angehalten ist, zeigt die Maus über einem Wort im Quelltext den Wert: Parameter und
-  Locals einer `func` (mit Größe und Feldgröße) und Labels von Daten (`db`, `dw`, `dd`, `resb` ...): `byte`, `word`, `dword`
-  (hex und dezimal), `qword`, Text als `pchar "..."`, sonst die ersten Bytes; ein Dword, das auf einen Text zeigt, ergänzt `-> "Text"`.
+  Locals einer `func` (mit Größe und Feldgröße) und Labels von Daten (`db`, `dw`, `dd`, `resb` ...): `byte`, `word`,
+  `dword` (hex und dezimal), `qword`, Text als `pchar "..."`, sonst die ersten Bytes; ein Dword, das auf einen Text
+  zeigt, ergänzt `-> "Text"`.
 - Asmonite: Im Debugger sind `begin` und `end` einer `func` je ein Schritt (Einzelschritt und Prozedurschritt führen den
   ganzen Prolog bzw. Epilog aus); allgemein sind aufeinanderfolgende Befehle einer Quellzeile ein Schritt.
-- Dismonite: In einer Funktion, die mit `push ebp / mov ebp,esp` beginnt (ein Call-Label, Ende beim nächsten), benennt der
-  Kommentar eines Befehls mit `[ebp+x]` den Platz: `arg1` ([ebp+8], [ebp+0xC] = `arg2` ...) und `loc1`, `loc2` ...
-  (die benutzten Plätze unter ebp, der nächste zuerst; `[]` wenn ein Indexregister dazukommt); der erste Befehl zeigt die
-  Zusammenfassung (`2 args, 3 locals`, die Argumente auch aus `ret N`). Nur Kommentare: der Export ergibt dieselben Bytes.
+- Dismonite: In einer Funktion, die mit `push ebp / mov ebp,esp` beginnt (ein Call-Label, Ende beim nächsten), benennt
+  der Kommentar eines Befehls mit `[ebp+x]` den Platz: `arg1` ([ebp+8], [ebp+0xC] = `arg2` ...) und `loc1`, `loc2` ...
+  (die benutzten Plätze unter ebp, der nächste zuerst; `[]` wenn ein Indexregister dazukommt); der erste Befehl zeigt
+  die Zusammenfassung (`2 args, 3 locals`, die Argumente auch aus `ret N`). Nur Kommentare: der Export ergibt dieselben
+  Bytes.
 - Asmonite: `func Name(Parameter) [cdecl|stdcall] [uses Register]` / `var` / `begin` / `end` schreibt den Stackframe:
   Namen für Parameter (`[ebp+8]` ...) und Lokale (`[ebp-4]`, Felder `buf:16`), Prolog und Epilog (auch bei jedem `ret`),
   `uses` rettet Register. Nur `.arch i386`; Beispiele in `examples/func/`, Hilfethema `func`.
-- Dismonite: Ein Code-Lauf (C) übernimmt einzelne Bytes, die der Benutzer als Byte markiert hat (vorher hielt ein solches Byte den
-  Lauf sofort an); andere Elemente des Benutzers (Word, Dword, Text ...) und die Dateistrukturen halten ihn weiter an.
+- Dismonite: Ein Code-Lauf (C) übernimmt einzelne Bytes, die der Benutzer als Byte markiert hat (vorher hielt ein
+  solches Byte den Lauf sofort an); andere Elemente des Benutzers (Word, Dword, Text ...) und die Dateistrukturen
+  halten ihn weiter an.
 - Dismonite: Alt+E exportiert die `.asm`, Alt+X beendet das Programm.
 - Dismonite: die Taste **F** folgt dem Label der Zeile zu seinem Ziel (wie Strg+Klick; Alt+Links kommt zurück).
-- Dismonite: Suchen (Strg+F) schlägt den Namen des Labels vor, wenn der Cursor auf einer Labelzeile oder auf einem Befehl mit Label (`call C00401234`) steht.
-- Dismonite: Beim Öffnen läuft jetzt die Standardanalyse automatisch (nach dem Anwenden der `.dmon`; Fortschrittsfenster mit
-  Abbrechen): Entry Point und Exporte, Relokationen, Konstanten, Call- und Sprungziele bis nichts Neues kommt, Strings.
-  Menü Analyze: **Re-analyze** (die Marken der Analyse neu, die des Benutzers bleiben), **Analyze automatically when a file
-  is opened** (an) und **Follow new targets automatically after marking code** (aus; die Rückfrage nach einem Code-Lauf hat
-  einen Knopf „Yes to All“). Die `.dmon` merkt sich auch die Stelle des Cursors (`cursor <Offset>`).
+- Dismonite: Suchen (Strg+F) schlägt den Namen des Labels vor, wenn der Cursor auf einer Labelzeile oder auf einem
+  Befehl mit Label (`call C00401234`) steht.
+- Dismonite: Beim Öffnen läuft jetzt die Standardanalyse automatisch (nach dem Anwenden der `.dmon`;
+  Fortschrittsfenster mit Abbrechen): Entry Point und Exporte, Relokationen, Konstanten, Call- und Sprungziele bis
+  nichts Neues kommt, Strings. Menü Analyze: **Re-analyze** (die Marken der Analyse neu, die des Benutzers bleiben),
+  **Analyze automatically when a file is opened** (an) und **Follow new targets automatically after marking code**
+  (aus; die Rückfrage nach einem Code-Lauf hat einen Knopf „Yes to All“). Die `.dmon` merkt sich auch die Stelle des
+  Cursors (`cursor <Offset>`).
 - Dismonite: Die Analyse ist dort viel schneller, wo Startpunkte scheitern: asmoc.exe 40 s -> 5 s (ein gescheiterter
-  Relokationspunkt verfolgt die wartenden Stränge nicht mehr weiter), und die Zeilenzahlen des Dokuments werden einmal je
-  Analyseschritt gezählt.
+  Relokationspunkt verfolgt die wartenden Stränge nicht mehr weiter), und die Zeilenzahlen des Dokuments werden einmal
+  je Analyseschritt gezählt.
 - Dismonite: Ein Befehl, dessen letzter Operand eine Zahl von 0x20 bis 0x7E ist, zeigt das Zeichen im Kommentar
   (`cmp al,0x41   ; 'A'`); nicht bei `add`/`sub` des Stackpointers, Schiebebefehlen, `ret`, `int`, `in`/`out`.
 - Dismonite: Ist das Programm im Debugger angehalten, zeigt die Maus über einem Namen (Label im Code oder seine
@@ -1785,17 +2288,26 @@ Mit cBelle 1.2.0 (`cbelle --version`), das auch einzeln erscheint:
   sich ändern, wenn die Analyse mehr findet. Der Export (`.asm`) benutzt dieselben Namen.
 
 ### Behoben
-- Dismonite: Beim Markieren von ascii (oder Word, Dword, Qword) konnte ein Label überdeckt werden, das ein Zeiger hinter dem Eintrag erzeugte: Die Labels der Einträge in einem Fenster von 4 KB wurden vor der Prüfung freigegeben. Die Regeln sehen die Labels jetzt so, wie sie sind.
-- Dismonite, DOS-Programme: Die Analyse folgte einem `call` oder `jmp`, der im Segment überläuft, zur falschen Stelle (`call -0x85E7` wird als `+0x7A19` geschrieben; das Label zeigte das richtige Ziel, der Code wurde 64 KB weiter markiert). Sie folgt jetzt dem richtigen Ziel, auch einem Sprung vorwärts um mehr als 32 KB (als negative Zahl geschrieben). Manuelles Markieren: ein bis drei Nops (0x90) zwischen anderen Dingen sind keine Stelle, an der du entscheiden musst.
-- Disassembler (16-Bit-Code): `ror` mit Zähler 1 oder CL (`D0`..`D3 /1`) wurde als `ror ax,imm8` gelesen und nahm ein Byte zu viel: `D1 C8` wurde `ror ax,0xAB`, der Befehl danach ging verloren. Gefunden beim Vergleich von TPC.EXE mit dem TASM-Listing.
-- Asmonite (i386): Eine als 0x80..0xFF geschriebene Zahl wurde als vorzeichenerweitertes Byte codiert, das ist ein anderer
-  Wert: `push 0x80` wurde `6A 80` (= 0xFFFFFF80), `cmp ebx,0xC8` wurde `83 FB C8`, ebenso `or edx,0x80`, `sub ecx,0x90`,
-  `imul eax,ebx,0x80`. Jetzt gilt der 32-Bit- (bzw. 16-Bit-)Wert (`push 0x80` = `68 80 00 00 00`); die kurzen Formen bleiben
-  für 0..127 und die negativen Bytes. (Aufgefallen bei `CreateFileA(..., 0x80, ...)`: Flags 0xFFFFFF80.)
-- Dismonite / der Disassembler: Das Byte von `83 /x`, `6A` und `6B` ist eine vorzeichenerweiterte Zahl und wird jetzt so
-  geschrieben: `and cx,0xFFFE`, `push 0xFFFFFF80`, `cmp eax,0xFFFFFFFF` (vorher `and cx,0xFE`, das der Assembler als 0x00FE
-  liest, also ein anderer Wert). Der Assembler führt so eine Zahl (auch `-2`) wieder auf die kurze Form zurück, Exporte ergeben
-  also dieselben Bytes.
+- Dismonite: Beim Markieren von ascii (oder Word, Dword, Qword) konnte ein Label überdeckt werden, das ein Zeiger
+  hinter dem Eintrag erzeugte: Die Labels der Einträge in einem Fenster von 4 KB wurden vor der Prüfung freigegeben.
+  Die Regeln sehen die Labels jetzt so, wie sie sind.
+- Dismonite, DOS-Programme: Die Analyse folgte einem `call` oder `jmp`, der im Segment überläuft, zur falschen Stelle
+  (`call -0x85E7` wird als `+0x7A19` geschrieben; das Label zeigte das richtige Ziel, der Code wurde 64 KB weiter
+  markiert). Sie folgt jetzt dem richtigen Ziel, auch einem Sprung vorwärts um mehr als 32 KB (als negative Zahl
+  geschrieben). Manuelles Markieren: ein bis drei Nops (0x90) zwischen anderen Dingen sind keine Stelle, an der du
+  entscheiden musst.
+- Disassembler (16-Bit-Code): `ror` mit Zähler 1 oder CL (`D0`..`D3 /1`) wurde als `ror ax,imm8` gelesen und nahm ein
+  Byte zu viel: `D1 C8` wurde `ror ax,0xAB`, der Befehl danach ging verloren. Gefunden beim Vergleich von TPC.EXE mit
+  dem TASM-Listing.
+- Asmonite (i386): Eine als 0x80..0xFF geschriebene Zahl wurde als vorzeichenerweitertes Byte codiert, das ist ein
+  anderer Wert: `push 0x80` wurde `6A 80` (= 0xFFFFFF80), `cmp ebx,0xC8` wurde `83 FB C8`, ebenso `or edx,0x80`,
+  `sub ecx,0x90`, `imul eax,ebx,0x80`. Jetzt gilt der 32-Bit- (bzw. 16-Bit-)Wert (`push 0x80` = `68 80 00 00 00`); die
+  kurzen Formen bleiben für 0..127 und die negativen Bytes. (Aufgefallen bei `CreateFileA(..., 0x80, ...)`: Flags
+  0xFFFFFF80.)
+- Dismonite / der Disassembler: Das Byte von `83 /x`, `6A` und `6B` ist eine vorzeichenerweiterte Zahl und wird jetzt
+  so geschrieben: `and cx,0xFFFE`, `push 0xFFFFFF80`, `cmp eax,0xFFFFFFFF` (vorher `and cx,0xFE`, das der Assembler als
+  0x00FE liest, also ein anderer Wert). Der Assembler führt so eine Zahl (auch `-2`) wieder auf die kurze Form zurück,
+  Exporte ergeben also dieselben Bytes.
 
 ## 0.5.0 – 2026-10-14
 
@@ -1820,12 +2332,15 @@ Mit cBelle 1.2.0 (`cbelle --version`), das auch einzeln erscheint:
   eigener Desktop).
 - Asmonite schreibt beim Start einer Debug-Sitzung die Zeile `Target: ...` (z. B. `Target: Windows x64 on this
   computer`) in das Ausgabefenster; Help > Asmonite on Discord öffnet in beiden Programmen den Discord-Kanal.
-- Beispiel `window_x64.asm`: dasselbe Fenster für x64 (Shadow Space, rcx/rdx/r8/r9, WNDCLASS mit 72 Bytes), gleich getestet.
-- Die Beispiele sind nach System sortiert: `examples/dos`, `examples/windows_intel`, `examples/windows_arm` (vorher `examples/asmonite`).
+- Beispiel `window_x64.asm`: dasselbe Fenster für x64 (Shadow Space, rcx/rdx/r8/r9, WNDCLASS mit 72 Bytes), gleich
+  getestet.
+- Die Beispiele sind nach System sortiert: `examples/dos`, `examples/windows_intel`, `examples/windows_arm` (vorher
+  `examples/asmonite`).
 - F1-Hilfe für ARM64 (`help/de|en/a64.md`): die häufigen Befehle, Register (xzr, sp, lr, x18) und Bedingungen.
 - Beispiele `messagebox_i386.asm`, `messagebox_x64.asm`, `messagebox_arm32.asm`, `messagebox_arm64.asm` in
-  `examples/windows_intel` und `examples/windows_arm`: eine Message Box (`.format pe gui`, Importe aus zwei DLLs), um zu sehen, wo die Fenster
-  eines debuggten Programms erscheinen (auf dem Desktop des Rechners, auf dem das Programm läuft).
+  `examples/windows_intel` und `examples/windows_arm`: eine Message Box (`.format pe gui`, Importe aus zwei DLLs), um
+  zu sehen, wo die Fenster eines debuggten Programms erscheinen (auf dem Desktop des Rechners, auf dem das Programm
+  läuft).
 - **x64-Programme auf einem anderen Rechner**: Asmonite und Dismonite debuggen x64-Programme an
   `asmodbgx64.exe --listen` auf einem Intel/AMD-Windows-Rechner (z. B. von einem Windows-on-ARM-Rechner aus):
   Debug > Debug target x64 computer... (dieser Rechner oder direkt: Host, Port, Code; „Search LAN“ und „Test
@@ -1841,7 +2356,8 @@ Mit cBelle 1.2.0 (`cbelle --version`), das auch einzeln erscheint:
   liegen in einem Abschnitt, der Code ist pc-relativ.
 - Thumb: `adr rd, label` und `ldr rt, label` (der Abstand zum pc wird ausgerechnet, schmale oder breite Form);
   `rva label + zahl`; ein Label vor `db`/`dw`/`dd` braucht keinen Doppelpunkt.
-- Beispiele `hello_i386.asm`, `hello_x64.asm`, `hello_arm32.asm`, `hello_arm64.asm` in `examples/windows_intel` und `examples/windows_arm`.
+- Beispiele `hello_i386.asm`, `hello_x64.asm`, `hello_arm32.asm`, `hello_arm64.asm` in `examples/windows_intel` und
+  `examples/windows_arm`.
 - **Asmonite debuggt ARM32-Programme (Thumb-2)** auf einem Windows-on-ARM-Rechner (asmodbg.exe, dieselben Ziele
   wie bei ARM64: ssh, direkt oder dieser Rechner): F9 und F8/F7 nach Quelltextzeilen, Haltepunkte, Ausführen bis
   zur Zeile, Register, Stack und Speicher. Test: `run_tests.bat thumbdbgtest` (nur wenn genannt; ssh zum Host winarm).
@@ -1888,12 +2404,12 @@ Mit cBelle 1.2.0 (`cbelle --version`), das auch einzeln erscheint:
   Labels bei Sprüngen, Aufrufen und rip-relativen oder `adrp`-Adressen), nicht als `db`-Bytes; jeder
   Befehl wird wieder übersetzt und mit den Bytes der Datei verglichen, und was nicht dieselben Bytes
   gibt, bleibt `db` mit dem Befehl als Kommentar (kernel32: 49 von 200000 Zeilen).
-  - Für Kodierungen, die der Text nicht sagen kann, hat der x64-Assembler Präfixwörter, die der Export
-    schreibt: `enc.load` / `enc.store` (von den beiden Kodierungen einer Registerkopie die mit dem
-    Register im `reg`- / im `rm`-Feld, `mov rcx, rbx` = 48 8B CB / 48 89 D9), `rex` und `rex.w` (ein REX-Präfix, das nichts ändert,
-    `48 FF 15`), `enc.alt` (von gleich langen nicht die erste: `66 83 E8 2D` für `sub ax, 0x2d`);
-    `short +18` und `near -7` (eine Zahl mit Vorzeichen nach `short`/`near`) sind Verschiebungen vom
-    Ende des Befehls; `[0+rax+rax]` behält sein Verschiebungsbyte 0 (das lange `nop`).
+  - Für Kodierungen, die der Text nicht sagen kann, hat der x64-Assembler Präfixwörter, die der Export schreibt:
+    `enc.load` / `enc.store` (von den beiden Kodierungen einer Registerkopie die mit dem Register im `reg`- / im
+    `rm`-Feld, `mov rcx, rbx` = 48 8B CB / 48 89 D9), `rex` und `rex.w` (ein REX-Präfix, das nichts ändert,
+    `48 FF 15`), `enc.alt` (von gleich langen nicht die erste: `66 83 E8 2D` für `sub ax, 0x2d`); `short +18` und
+    `near -7` (eine Zahl mit Vorzeichen nach `short`/`near`) sind Verschiebungen vom Ende des Befehls; `[0+rax+rax]`
+    behält sein Verschiebungsbyte 0 (das lange `nop`).
   - Test: `exptest` (hello64, find, where, ipconfig, kernel32 von x64 und msvcrt von ARM64 werden
     wieder zur selben Datei; die letzten drei aus dem Ordner sandbox nur, wo die Dateien liegen).
 - **ARM64-Assembler in Asmonite**: `.arch arm64` übersetzt A64-Befehle (Ganzzahl, Laden und Speichern,
@@ -2051,13 +2567,12 @@ Mit cBelle 1.2.0 (`cbelle --version`), das auch einzeln erscheint:
   `dcc32.exe` (Delphi-Compiler), das Delphi-Programm `asmoc.exe`, das clang-Programm und die Beispiele:
   33 Abschnitte mehr für das, was `dcc32.exe` importiert und noch fehlte (Ressourcen, Laufwerke, Umgebung,
   Zeitzone, Konsolen-Steuerung, GUIDs, ...), jetzt 238 Abschnitte.
-- Befehlsinfo (F1) im Editor von Asmonite: Die Zeile des Cursors wird in einem neuen Reiter „Help“ in der Spalte
-  rechts neben den Registern erklärt, aus denselben Hilfedateien wie in Dismonite (x86 oder, nach
-  `.arch thumb`, `arm.md`; importierte Funktionen aus `winapi.md`: jeder Name der Zeile, der einen Abschnitt
-  hat, z. B. `call [ExitProcess]`). Der Text ändert sich auf F1; *Help > Help
-  language* schaltet Deutsch/English um (`Asmonite.ini`, `[Help] Language`). Der Hilfe-Code zog von
-  `DisHelp.pas` in die gemeinsame Unit `src/HelpText.pas` (Hilfebücher, Markdown nach RTF); `DisHelp` behält,
-  was die Zeilen des Disassemblers braucht.
+- Befehlsinfo (F1) im Editor von Asmonite: Die Zeile des Cursors wird in einem neuen Reiter „Help“ in der Spalte rechts
+  neben den Registern erklärt, aus denselben Hilfedateien wie in Dismonite (x86 oder, nach `.arch thumb`, `arm.md`;
+  importierte Funktionen aus `winapi.md`: jeder Name der Zeile, der einen Abschnitt hat, z. B. `call [ExitProcess]`).
+  Der Text ändert sich auf F1; *Help > Help language* schaltet Deutsch/English um (`Asmonite.ini`, `[Help] Language`).
+  Der Hilfe-Code zog von `DisHelp.pas` in die gemeinsame Unit `src/HelpText.pas` (Hilfebücher, Markdown nach RTF);
+  `DisHelp` behält, was die Zeilen des Disassemblers braucht.
 - Asmonite: Ein Quelltext ohne `.format` und ohne `.arch` (und ohne `org`, `section`, `segment`, `codeend`)
   wird als `.arch i386` + `.format pe console` übersetzt: Schon die eine Zeile `mov eax, 1` ergibt ein
   32-Bit-Windows-Programm (das Ausgabefenster sagt es). Was `.arch` oder `.format` nennt oder `org`/`section`
@@ -2156,15 +2671,13 @@ Mit cBelle 1.2.0 (`cbelle --version`), das auch einzeln erscheint:
   Segment:Offset; geänderte Werte sind rot. Die Ausgabe: was das Programm in diesem Lauf
   geschrieben hat (Windows: seine Konsole, DOS: der Bildschirm, ARM: stdout). Jede Anzeige lässt
   sich im Debug-Menü abschalten; sie erscheinen mit der ersten Debug-Sitzung.
-- Dismonite liest 32-Bit-Programme für Windows on ARM (Machine 0x1C4): Header, Imports und
-  Exporte wie bei i386, den Einsprungpunkt ohne das Thumb-Bit (Label `start` bei 0x401000 für
-  `AddressOfEntryPoint` 0x1001) und den Thumb-2-Code: Die Analyse folgt ihm ab Einsprungpunkt und
-  Exporten, IT-Blöcke erscheinen mit ihren Bedingungen, `adr`/`ldr [pc]` bekommen den Import oder
-  das Label, auf das sie zeigen, als Hinweis. Der Export schreibt Thumb-Code als Bytes mit dem
-  Befehl als Kommentar und ergibt so wieder dieselbe Datei. Gleitkommabefehle (VFP: `vldr`, `vmov`,
-  `vadd.f64`, `vpush`, `vmrs`, ...) dekodiert es, NEON-Befehle noch nicht. Neuer tabellengetriebener
-  Decoder `dis_thumb` (alle 16-Bit-Codes und die
-  Thumb-2-Befehle so, wie capstone sie schreibt; `tools/thumb_check.py`, Testteil `thumbtest`).
+- Dismonite liest 32-Bit-Programme für Windows on ARM (Machine 0x1C4): Header, Imports und Exporte wie bei i386, den
+  Einsprungpunkt ohne das Thumb-Bit (Label `start` bei 0x401000 für `AddressOfEntryPoint` 0x1001) und den Thumb-2-Code:
+  Die Analyse folgt ihm ab Einsprungpunkt und Exporten, IT-Blöcke erscheinen mit ihren Bedingungen, `adr`/`ldr [pc]`
+  bekommen den Import oder das Label, auf das sie zeigen, als Hinweis. Der Export schreibt Thumb-Code als Bytes mit dem
+  Befehl als Kommentar und ergibt so wieder dieselbe Datei. Gleitkommabefehle (VFP: `vldr`, `vmov`, `vadd.f64`,
+  `vpush`, `vmrs`, ...) dekodiert es, NEON-Befehle noch nicht. Neuer tabellengetriebener Decoder `dis_thumb` (alle
+  16-Bit-Codes und die Thumb-2-Befehle so, wie capstone sie schreibt; `tools/thumb_check.py`, Testteil `thumbtest`).
 - Dismonite: ARM-Linux-Programme dürfen ARM- und Thumb-Code mischen (wie GCC sie erzeugt): jede Stelle
   hat ihre Art (neue Art „thumb“, Taste T). Die Analyse folgt dem Einsprungpunkt und den Funktionen der
   Symboltabellen in ihrer Art (Bit 0), wechselt sie bei blx und nutzt die Mapping-Symbole ($a, $t, $d)
@@ -2210,9 +2723,8 @@ Die erste Version.
 - Assembler für den i386: `.format pe` (Header und Importtabelle werden erzeugt) oder jedes
   Byte im Quelltext; Labels, `.imagebase`, `org`, `align`, `rva`.
 - Prüfung der erzeugten PE-Datei vor dem Start (Header, Sections, Importe).
-- Win32-Debugger: Haltepunkte (sie wirken auch, während das Programm läuft), Step Over/Into,
-  Run to Cursor, Pause, Ausführungsstelle zeigen;
-  Register, Stack und Speicher; die Ausgabe des Programms im Ausgabefenster.
+- Win32-Debugger: Haltepunkte (sie wirken auch, während das Programm läuft), Step Over/Into, Run to Cursor, Pause,
+  Ausführungsstelle zeigen; Register, Stack und Speicher; die Ausgabe des Programms im Ausgabefenster.
 - DOS-Programme in QEMU mit FreeDOS (nicht mitgeliefert: `qemu\run_freedos.bat` lädt die
   FreeDOS-Diskette und bietet die Installation von QEMU an); dasselbe Programm startet im
   laufenden QEMU erneut.

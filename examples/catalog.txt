@@ -450,6 +450,18 @@ example window
     Windows calls the window procedure (`__stdcall`), `#pragma subsystem windows` starts it without a console. For
     every Windows target (*Project > Target*), on x64 and ARM64 with the fields of 8 bytes in `WNDCLASS`.
 
+example draw
+  files: windows_intel/draw.c
+  boards: windows winarm
+  title.de: Zeichnen mit der Maus
+  title.en: Drawing with the mouse
+  de: ein Fensterprogramm im üblichen Stil von C mit `<windows.h>`: `WinMain`, `LRESULT CALLBACK WndProc`, Menü mit
+    Häkchen. Die linke Maustaste zeichnet, die rechte (oder *Color*) wechselt die Farbe, Esc löscht; `WM_PAINT`
+    zeichnet das Bild aus der Liste der Punkte neu. Für jedes Windows-Ziel (*Project > Target*).
+  en: a window program in the usual style of C with `<windows.h>`: `WinMain`, `LRESULT CALLBACK WndProc`, a menu
+    with a check mark. The left mouse button draws, the right one (or *Color*) changes the color, Esc clears;
+    `WM_PAINT` draws the picture again from the list of points. For every Windows target (*Project > Target*).
+
 example wol_windows
   files: windows_intel/wol.c
   boards: windows

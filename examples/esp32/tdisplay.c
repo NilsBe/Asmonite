@@ -20,8 +20,8 @@
 // (240 x 320): in landscape its first column is column 40 of the memory, its first row row 53.
 //
 // The font: 5 x 7 pixels in a cell of 6 x 8, ASCII 32 .. 126 (and 127: the degree sign), drawn 1, 2 or 3 times
-// bigger. cBelle has no arrays with a start value, so the font is text: 5 bytes per character, one per column, bit 0
-// the top row ("\x3E\x51\x49\x45\x3E" is the 0).
+// bigger. The font is text, four characters per string (glyphs): 5 bytes per character, one per column, bit 0 the
+// top row ("\x3E\x51\x49\x45\x3E" is the 0).
 
 #pragma target esp32
 #include "console.c"

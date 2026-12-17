@@ -39,18 +39,18 @@ void main() {
 ```
 
 `#include "cpuclock.c"` steht nach `#include "console.c"`. Asmonite nimmt die Datei des Boards aus
-`cBelle/lib/<board>/`. Sie ist eine eigene Datei und nicht Teil von `console.c`. Ein Programm enthält nur die Funktionen, die `main`
-erreicht; wer den Takt nicht ändert, zahlt dafür nichts.
+`cBelle/lib/<board>/`. Sie ist eine eigene Datei und nicht Teil von `console.c`. Ein Programm enthält nur die
+Funktionen, die `main` erreicht; wer den Takt nicht ändert, zahlt dafür nichts.
 
-Fertige Beispiele: `examples/esp32/clockspeed.c`, `examples/esp32s3/clockspeed.c`,
-`examples/esp32c3/clockspeed.c`, `examples/esp32s31/clockspeed.c`, `examples/pico/clockspeed.c` und
-`examples/pico2/clockspeed.c` lassen dieselbe Arbeit bei jedem Takt laufen und zeigen, wie lange sie dauert.
-`slowclock.c` in den Ordnern des ESP32 und der Picos lässt die LED bei jedem Takt einmal pro Sekunde blinken, bis
-hinunter zu 5 kHz (ESP32) bzw. 1 kHz (Pico, Pico 2), und misst die Zeit dabei mit gezählten Takten (siehe
-[Zeit ohne `millis()`](#zeit-ohne-millis)); für den ESP32-S3 und den ESP32-C3 gibt es dieses Beispiel nicht, ihr Takt
-geht nur bis 10 MHz hinunter, und beim ESP32-S31 nicht, seine RGB-LED braucht einen hohen Takt. `setclock.c` stellt
-den Takt der Konsole ein: hochladen, dann in der Konsole `setclock 240` (ESP32, ESP32-S3), `setclock 160` (ESP32-C3),
-`setclock 320` (ESP32-S31), `setclock 133` (Pico) oder `setclock 150` (Pico 2); `setclock` ohne Zahl zeigt den Takt.
+Fertige Beispiele: `examples/esp32/clockspeed.c`, `examples/esp32s3/clockspeed.c`, `examples/esp32c3/clockspeed.c`,
+`examples/esp32s31/clockspeed.c`, `examples/pico/clockspeed.c` und `examples/pico2/clockspeed.c` lassen dieselbe Arbeit
+bei jedem Takt laufen und zeigen, wie lange sie dauert. `slowclock.c` in den Ordnern des ESP32 und der Picos lässt die
+LED bei jedem Takt einmal pro Sekunde blinken, bis hinunter zu 5 kHz (ESP32) bzw. 1 kHz (Pico, Pico 2), und misst die
+Zeit dabei mit gezählten Takten (siehe [Zeit ohne `millis()`](#zeit-ohne-millis)); für den ESP32-S3 und den ESP32-C3
+gibt es dieses Beispiel nicht, ihr Takt geht nur bis 10 MHz hinunter, und beim ESP32-S31 nicht, seine RGB-LED braucht
+einen hohen Takt. `setclock.c` stellt den Takt der Konsole ein: hochladen, dann in der Konsole `setclock 240` (ESP32,
+ESP32-S3), `setclock 160` (ESP32-C3), `setclock 320` (ESP32-S31), `setclock 133` (Pico) oder `setclock 150` (Pico 2);
+`setclock` ohne Zahl zeigt den Takt.
 
 ## Die Funktionen
 
@@ -70,10 +70,11 @@ den Takt der Konsole ein: hochladen, dann in der Konsole `setclock 240` (ESP32, 
 | ein Wert im Bereich des Boards | stellt den nächstmöglichen Takt ein und gibt ihn in kHz zurück |
 | ein Wert außerhalb | -1, nichts ändert sich |
 
-Ab 1000 kHz (ESP32, ESP32-S31), ab 10000 kHz (ESP32-S3, ESP32-C3) bzw. ab 48000 kHz (Pico, Pico 2) ruft
-`cpu_clock_khz` einfach `cpu_clock` mit den ganzen MHz auf; der Wert muss dann einer sein, den `cpu_clock` kann. Darunter teilt die Funktion eine Taktquelle durch eine ganze Zahl
-und nimmt den Teiler, der dem gewünschten Wert am nächsten kommt. Deshalb ist der Rückgabewert wichtig: Er sagt, was
-wirklich eingestellt ist (beim Pico ergibt `cpu_clock_khz(2500)` zum Beispiel 2400).
+Ab 1000 kHz (ESP32, ESP32-S31), ab 10000 kHz (ESP32-S3, ESP32-C3) bzw. ab 48000 kHz (Pico, Pico 2) ruft `cpu_clock_khz`
+einfach `cpu_clock` mit den ganzen MHz auf; der Wert muss dann einer sein, den `cpu_clock` kann. Darunter teilt die
+Funktion eine Taktquelle durch eine ganze Zahl und nimmt den Teiler, der dem gewünschten Wert am nächsten kommt. Deshalb
+ist der Rückgabewert wichtig: Er sagt, was wirklich eingestellt ist (beim Pico ergibt `cpu_clock_khz(2500)` zum Beispiel
+2400).
 
 Zurück zu einem normalen Takt geht es mit `cpu_clock(mhz)` (oder `cpu_clock_khz` mit einem Wert ab 1 MHz bzw.
 48 MHz). Endet das Programm mit einem der tiefen Takte, stellt die Konsole ihren Standardtakt her (siehe oben).

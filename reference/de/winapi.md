@@ -55,7 +55,8 @@ kernel32.dll · stdcall · 1 Parameter (4 Bytes)
 
 **Aufruf:** `GetStdHandle(nStdHandle)`
 
-- nStdHandle: DWORD – `-10` Eingabe (STD_INPUT_HANDLE), `-11` Ausgabe (STD_OUTPUT_HANDLE), `-12` Fehlerausgabe (STD_ERROR_HANDLE)
+- nStdHandle: DWORD – `-10` Eingabe (STD_INPUT_HANDLE), `-11` Ausgabe
+  (STD_OUTPUT_HANDLE), `-12` Fehlerausgabe (STD_ERROR_HANDLE)
 
 **Ergebnis:** eax = Handle der Konsole oder Umleitung; `-1` bei Fehler, 0 ohne Konsole
 
@@ -76,7 +77,8 @@ kernel32.dll · stdcall · 5 Parameter (20 Bytes)
 - hFile: HANDLE – Datei, Pipe oder Konsole (`GetStdHandle`, `CreateFileA`)
 - lpBuffer: LPCVOID – die Bytes
 - nBytes: DWORD – wie viele
-- lpWritten: LPDWORD – Adresse eines Doppelworts für die geschriebene Anzahl (darf 0 sein, wenn lpOverlapped gesetzt ist)
+- lpWritten: LPDWORD – Adresse eines Doppelworts für die geschriebene Anzahl (darf 0
+  sein, wenn lpOverlapped gesetzt ist)
 - lpOverlapped: LPOVERLAPPED – 0 (synchron)
 
 **Ergebnis:** eax = 1 bei Erfolg, 0 bei Fehler (`GetLastError`)
@@ -158,7 +160,8 @@ kernel32.dll · stdcall · 2 Parameter (8 Bytes)
 - hFile: HANDLE – offene Datei
 - lpSizeHigh: LPDWORD – Adresse für die oberen 32 Bit oder 0
 
-**Ergebnis:** eax = untere 32 Bit der Größe; `0xFFFFFFFF` bei Fehler (dann `GetLastError` prüfen, wenn lpSizeHigh gesetzt war)
+**Ergebnis:** eax = untere 32 Bit der Größe; `0xFFFFFFFF` bei Fehler (dann
+`GetLastError` prüfen, wenn lpSizeHigh gesetzt war)
 
 ## SetFilePointer – Dateiposition setzen
 
@@ -203,7 +206,8 @@ kernel32.dll · stdcall · 1 Parameter (4 Bytes)
 
 - hFile: HANDLE – ein Handle von `CreateFileA` oder `GetStdHandle`
 
-**Ergebnis:** eax = `1` Datei (FILE_TYPE_DISK), `2` Konsole oder Gerät (FILE_TYPE_CHAR), `3` Pipe (FILE_TYPE_PIPE), `0` unbekannt oder Fehler
+**Ergebnis:** eax = `1` Datei (FILE_TYPE_DISK), `2` Konsole oder Gerät (FILE_TYPE_CHAR),
+`3` Pipe (FILE_TYPE_PIPE), `0` unbekannt oder Fehler
 
 So erkennt ein Programm, ob seine Ausgabe in eine Datei umgeleitet ist.
 
@@ -215,7 +219,8 @@ kernel32.dll · stdcall · 1 Parameter (4 Bytes)
 
 - lpFileName: LPCSTR – Pfad
 
-**Ergebnis:** eax = Attribute (`0x10` Verzeichnis, `0x01` schreibgeschützt, `0x02` versteckt, `0x80` normal); `0xFFFFFFFF`, wenn es die Datei nicht gibt
+**Ergebnis:** eax = Attribute (`0x10` Verzeichnis, `0x01` schreibgeschützt, `0x02`
+versteckt, `0x80` normal); `0xFFFFFFFF`, wenn es die Datei nicht gibt
 
 Der einfachste Test, ob eine Datei existiert.
 
@@ -273,7 +278,8 @@ kernel32.dll · stdcall · 2 Parameter (8 Bytes)
 **Aufruf:** `FindFirstFileA(lpFileName, lpFindFileData)`
 
 - lpFileName: LPCSTR – Muster mit `*` und `?`, z. B. `*.asm`
-- lpFindFileData: LPWIN32_FIND_DATAA – Struktur von 320 Bytes: Attribute, drei Zeiten, Größe (hoch, niedrig), Name ab Offset 44
+- lpFindFileData: LPWIN32_FIND_DATAA – Struktur von 320 Bytes: Attribute, drei Zeiten,
+  Größe (hoch, niedrig), Name ab Offset 44
 
 **Ergebnis:** eax = Such-Handle für `FindNextFileA` und `FindClose`; `-1`, wenn nichts passt
 
@@ -335,7 +341,8 @@ kernel32.dll · stdcall · 2 Parameter (8 Bytes)
 **Aufruf:** `SetConsoleTextAttribute(hConsoleOutput, wAttributes)`
 
 - hConsoleOutput: HANDLE – `GetStdHandle(-11)`
-- wAttributes: WORD – Vordergrund Bits 0..3 (1 blau, 2 grün, 4 rot, 8 hell), Hintergrund Bits 4..7; `0x07` ist hellgrau auf schwarz
+- wAttributes: WORD – Vordergrund Bits 0..3 (1 blau, 2 grün, 4 rot, 8 hell), Hintergrund
+  Bits 4..7; `0x07` ist hellgrau auf schwarz
 
 **Ergebnis:** eax = 1 bei Erfolg, 0 bei Fehler
 
@@ -346,7 +353,8 @@ kernel32.dll · stdcall · 2 Parameter (8 Bytes)
 **Aufruf:** `SetConsoleCursorPosition(hConsoleOutput, dwCursorPosition)`
 
 - hConsoleOutput: HANDLE – `GetStdHandle(-11)`
-- dwCursorPosition: COORD – Spalte in den unteren 16 Bit, Zeile in den oberen (eine Struktur von 4 Bytes, als Wert übergeben)
+- dwCursorPosition: COORD – Spalte in den unteren 16 Bit, Zeile in den oberen (eine
+  Struktur von 4 Bytes, als Wert übergeben)
 
 **Ergebnis:** eax = 1 bei Erfolg, 0 bei Fehler
 
@@ -357,7 +365,8 @@ kernel32.dll · stdcall · 2 Parameter (8 Bytes)
 **Aufruf:** `GetConsoleScreenBufferInfo(hConsoleOutput, lpInfo)`
 
 - hConsoleOutput: HANDLE – `GetStdHandle(-11)`
-- lpInfo: PCONSOLE_SCREEN_BUFFER_INFO – Struktur von 22 Bytes: Größe (Spalten, Zeilen), Cursorposition, Attribute, sichtbares Fenster, größte Größe
+- lpInfo: PCONSOLE_SCREEN_BUFFER_INFO – Struktur von 22 Bytes: Größe (Spalten, Zeilen),
+  Cursorposition, Attribute, sichtbares Fenster, größte Größe
 
 **Ergebnis:** eax = 1 bei Erfolg, 0 bei Fehler
 
@@ -379,7 +388,8 @@ kernel32.dll · stdcall · keine Parameter
 
 **Ergebnis:** eax = 1 bei Erfolg, 0 bei Fehler
 
-Ein Fensterprogramm (Subsystem GUI) bekommt mit `AllocConsole` ein Konsolenfenster; danach gelten `GetStdHandle` und `WriteConsoleA`.
+Ein Fensterprogramm (Subsystem GUI) bekommt mit `AllocConsole` ein Konsolenfenster;
+danach gelten `GetStdHandle` und `WriteConsoleA`.
 
 ## GetCommandLineA, GetCommandLineW – die Befehlszeile
 
@@ -411,7 +421,8 @@ kernel32.dll · stdcall · 1 Parameter (4 Bytes)
 
 - lpModuleName: LPCSTR – Name einer geladenen DLL oder 0 für das Programm selbst
 
-**Ergebnis:** eax = HMODULE = die Adresse, an der das Modul im Speicher liegt (`.imagebase`, meist `0x400000`); 0, wenn es nicht geladen ist
+**Ergebnis:** eax = HMODULE = die Adresse, an der das Modul im Speicher liegt
+(`.imagebase`, meist `0x400000`); 0, wenn es nicht geladen ist
 
 Fensterprogramme brauchen das Handle für `RegisterClassExA` und `CreateWindowExA`.
 
@@ -447,7 +458,8 @@ kernel32.dll · stdcall · 3 Parameter (12 Bytes)
 
 - lpLibFileName: LPCSTR – Dateiname der DLL
 - hFile: HANDLE – 0 (reserviert)
-- dwFlags: DWORD – 0 wie `LoadLibraryA`; `2` LOAD_LIBRARY_AS_DATAFILE (nur Ressourcen, kein Code); `8` LOAD_WITH_ALTERED_SEARCH_PATH
+- dwFlags: DWORD – 0 wie `LoadLibraryA`; `2` LOAD_LIBRARY_AS_DATAFILE (nur Ressourcen,
+  kein Code); `8` LOAD_WITH_ALTERED_SEARCH_PATH
 
 **Ergebnis:** eax = HMODULE; 0 bei Fehler
 
@@ -487,9 +499,12 @@ kernel32.dll · stdcall · keine Parameter
 
 **Aufruf:** `GetLastError()`
 
-**Ergebnis:** eax = der Fehlercode des letzten gescheiterten Aufrufs in diesem Thread: `2` Datei nicht gefunden, `5` Zugriff verweigert, `6` ungültiges Handle, `32` von einem anderen Prozess benutzt, `87` falscher Parameter, `183` existiert schon
+**Ergebnis:** eax = der Fehlercode des letzten gescheiterten Aufrufs in diesem Thread:
+`2` Datei nicht gefunden, `5` Zugriff verweigert, `6` ungültiges Handle, `32` von einem
+anderen Prozess benutzt, `87` falscher Parameter, `183` existiert schon
 
-Sofort nach dem gescheiterten Aufruf lesen; ein weiterer Aufruf kann ihn überschreiben. `FormatMessageA` macht Text daraus.
+Sofort nach dem gescheiterten Aufruf lesen; ein weiterer Aufruf kann ihn überschreiben.
+`FormatMessageA` macht Text daraus.
 
 ## SetLastError – Fehlercode setzen
 
@@ -507,7 +522,9 @@ kernel32.dll · stdcall · 7 Parameter (28 Bytes)
 
 **Aufruf:** `FormatMessageA(dwFlags, lpSource, dwMessageId, dwLanguageId, lpBuffer, nSize, Arguments)`
 
-- dwFlags: DWORD – `0x1000` FORMAT_MESSAGE_FROM_SYSTEM (Windows-Fehler), dazu `0x200` IGNORE_INSERTS; `0x100` ALLOCATE_BUFFER legt den Puffer selbst an (dann lpBuffer = Adresse eines Zeigers, Freigabe mit `LocalFree`)
+- dwFlags: DWORD – `0x1000` FORMAT_MESSAGE_FROM_SYSTEM (Windows-Fehler), dazu `0x200`
+  IGNORE_INSERTS; `0x100` ALLOCATE_BUFFER legt den Puffer selbst an (dann lpBuffer =
+  Adresse eines Zeigers, Freigabe mit `LocalFree`)
 - lpSource: LPCVOID – 0 bei FROM_SYSTEM
 - dwMessageId: DWORD – der Code von `GetLastError`
 - dwLanguageId: DWORD – 0 (Sprache des Benutzers)
@@ -523,7 +540,8 @@ kernel32.dll · stdcall · keine Parameter
 
 **Aufruf:** `GetVersion()`
 
-**Ergebnis:** eax = Hauptversion im niedrigsten Byte, Nebenversion im zweiten, Build in den oberen 16 Bit (Bit 31 = 0 bei Windows NT)
+**Ergebnis:** eax = Hauptversion im niedrigsten Byte, Nebenversion im zweiten, Build in
+den oberen 16 Bit (Bit 31 = 0 bei Windows NT)
 
 Seit Windows 8.1 meldet sie für Programme ohne Manifest 6.2. Delphi-Programme rufen sie beim Start.
 
@@ -533,7 +551,9 @@ kernel32.dll · stdcall · 1 Parameter (4 Bytes)
 
 **Aufruf:** `GetVersionExA(lpVersionInfo)`
 
-- lpVersionInfo: LPOSVERSIONINFOA – Struktur von 148 Bytes, das erste Doppelwort vorher auf 148 setzen; danach Haupt-, Nebenversion, Build, Plattform (`2` = NT), Service-Pack-Text
+- lpVersionInfo: LPOSVERSIONINFOA – Struktur von 148 Bytes, das erste Doppelwort vorher
+  auf 148 setzen; danach Haupt-, Nebenversion, Build, Plattform (`2` = NT),
+  Service-Pack-Text
 
 **Ergebnis:** eax = 1 bei Erfolg, 0 bei Fehler
 
@@ -543,11 +563,14 @@ kernel32.dll · stdcall · 1 Parameter (4 Bytes)
 
 **Aufruf:** `GetNativeSystemInfo(lpSystemInfo)`
 
-- lpSystemInfo: LPSYSTEM_INFO – Struktur von 36 Bytes: Architektur (Wort am Anfang: `0` x86, `5` ARM, `9` x64, `12` ARM64), Seitengröße, kleinste und größte Adresse, Anzahl Prozessoren
+- lpSystemInfo: LPSYSTEM_INFO – Struktur von 36 Bytes: Architektur (Wort am Anfang: `0`
+  x86, `5` ARM, `9` x64, `12` ARM64), Seitengröße, kleinste und größte Adresse, Anzahl
+  Prozessoren
 
 **Ergebnis:** keins
 
-`GetNativeSystemInfo` sagt die echte Architektur auch unter Emulation (x86-Programm auf ARM64); `GetSystemInfo` die emulierte.
+`GetNativeSystemInfo` sagt die echte Architektur auch unter Emulation (x86-Programm auf
+ARM64); `GetSystemInfo` die emulierte.
 
 ## GetStartupInfoA, GetStartupInfoW – Startinformationen
 
@@ -555,7 +578,8 @@ kernel32.dll · stdcall · 1 Parameter (4 Bytes)
 
 **Aufruf:** `GetStartupInfoA(lpStartupInfo)`
 
-- lpStartupInfo: LPSTARTUPINFOA – Struktur von 68 Bytes: Fenstertitel, Position, Größe, `wShowWindow` (Offset 48), Standard-Handles, wie der Elternprozess sie übergab
+- lpStartupInfo: LPSTARTUPINFOA – Struktur von 68 Bytes: Fenstertitel, Position, Größe,
+  `wShowWindow` (Offset 48), Standard-Handles, wie der Elternprozess sie übergab
 
 **Ergebnis:** keins
 
@@ -594,7 +618,8 @@ Härter als `ExitProcess`: keine DLL wird benachrichtigt.
 
 kernel32.dll · stdcall · 10 Parameter (40 Bytes)
 
-**Aufruf:** `CreateProcessA(lpApplicationName, lpCommandLine, lpProcessAttributes, lpThreadAttributes, bInheritHandles, dwCreationFlags, lpEnvironment, lpCurrentDirectory, lpStartupInfo, lpProcessInformation)`
+**Aufruf:**
+`CreateProcessA(lpApplicationName, lpCommandLine, lpProcessAttributes, lpThreadAttributes, bInheritHandles, dwCreationFlags, lpEnvironment, lpCurrentDirectory, lpStartupInfo, lpProcessInformation)`
 
 - lpApplicationName: LPCSTR – Pfad der EXE oder 0 (dann steht sie vorn in lpCommandLine)
 - lpCommandLine: LPSTR – die Befehlszeile (veränderbarer Puffer)
@@ -648,7 +673,8 @@ kernel32.dll · stdcall · 1 Parameter (4 Bytes)
 
 **Aufruf:** `GetLocalTime(lpSystemTime)`
 
-- lpSystemTime: LPSYSTEMTIME – Struktur von 16 Bytes, je ein Wort: Jahr, Monat, Wochentag (0 = Sonntag), Tag, Stunde, Minute, Sekunde, Millisekunde
+- lpSystemTime: LPSYSTEMTIME – Struktur von 16 Bytes, je ein Wort: Jahr, Monat,
+  Wochentag (0 = Sonntag), Tag, Stunde, Minute, Sekunde, Millisekunde
 
 **Ergebnis:** keins
 
@@ -684,7 +710,9 @@ kernel32.dll · stdcall · 4 Parameter (16 Bytes)
 **Aufruf:** `GetLocaleInfoA(Locale, LCType, lpLCData, cchData)`
 
 - Locale: LCID – von `GetThreadLocale` oder `0x400`
-- LCType: LCTYPE – was: `0x0E` LOCALE_SDECIMAL (Dezimaltrenner), `0x0F` LOCALE_STHOUSAND, `0x1D` LOCALE_SDATE, `0x1E` LOCALE_STIME, `0x1F` LOCALE_SSHORTDATE, `0x20` LOCALE_SLONGDATE
+- LCType: LCTYPE – was: `0x0E` LOCALE_SDECIMAL (Dezimaltrenner), `0x0F`
+  LOCALE_STHOUSAND, `0x1D` LOCALE_SDATE, `0x1E` LOCALE_STIME, `0x1F` LOCALE_SSHORTDATE,
+  `0x20` LOCALE_SLONGDATE
 - lpLCData: LPSTR – der Puffer
 - cchData: int – seine Größe in Zeichen
 
@@ -698,7 +726,8 @@ kernel32.dll · stdcall · 4 Parameter (16 Bytes)
 
 **Aufruf:** `EnumCalendarInfoA(lpCalInfoEnumProc, Locale, Calendar, CalType)`
 
-- lpCalInfoEnumProc: CALINFO_ENUMPROCA – eine eigene Funktion, die je Eintrag mit dem Text aufgerufen wird (stdcall, 1 Parameter; Ergebnis 1 = weiter)
+- lpCalInfoEnumProc: CALINFO_ENUMPROCA – eine eigene Funktion, die je Eintrag mit dem
+  Text aufgerufen wird (stdcall, 1 Parameter; Ergebnis 1 = weiter)
 - Locale: LCID – die Sprache
 - Calendar: CALID – `1` CAL_GREGORIAN, `0xFFFFFFFF` alle
 - CalType: CALTYPE – `0x15` CAL_SMONTHNAME1 (Monatsnamen ab Januar), `0x07` CAL_SDAYNAME1 (Wochentage), ...
@@ -745,7 +774,8 @@ kernel32.dll · stdcall · 6 Parameter (24 Bytes)
 
 kernel32.dll · stdcall · 8 Parameter (32 Bytes)
 
-**Aufruf:** `WideCharToMultiByte(CodePage, dwFlags, lpWideCharStr, cchWideChar, lpMultiByteStr, cbMultiByte, lpDefaultChar, lpUsedDefaultChar)`
+**Aufruf:**
+`WideCharToMultiByte(CodePage, dwFlags, lpWideCharStr, cchWideChar, lpMultiByteStr, cbMultiByte, lpDefaultChar, lpUsedDefaultChar)`
 
 - CodePage: UINT – Codepage des Ziels
 - dwFlags: DWORD – 0
@@ -783,7 +813,9 @@ kernel32.dll · stdcall · 5 Parameter (20 Bytes)
 - dwInfoType: DWORD – `1` CT_CTYPE1 (Buchstabe, Ziffer, Leerzeichen, ...)
 - lpSrcStr: LPCSTR – der Text
 - cchSrc: int – seine Länge; `-1`: bis zur 0
-- lpCharType: LPWORD – ein Wort je Zeichen: Bit 0 Großbuchstabe (C1_UPPER), Bit 1 Kleinbuchstabe, Bit 2 Ziffer, Bit 3 Leerraum, Bit 4 Satzzeichen, Bit 8 Buchstabe (C1_ALPHA)
+- lpCharType: LPWORD – ein Wort je Zeichen: Bit 0 Großbuchstabe (C1_UPPER), Bit 1
+  Kleinbuchstabe, Bit 2 Ziffer, Bit 3 Leerraum, Bit 4 Satzzeichen, Bit 8 Buchstabe
+  (C1_ALPHA)
 
 **Ergebnis:** eax = 1 bei Erfolg, 0 bei Fehler
 
@@ -845,7 +877,8 @@ kernel32.dll · stdcall · 2 Parameter (8 Bytes)
 
 - lpString1, lpString2: LPCSTR – die Texte
 
-**Ergebnis:** eax = negativ, 0 oder positiv, wenn der erste kleiner, gleich oder größer ist; `lstrcmpi` ohne Groß-/Kleinschreibung
+**Ergebnis:** eax = negativ, 0 oder positiv, wenn der erste kleiner, gleich oder größer
+ist; `lstrcmpi` ohne Groß-/Kleinschreibung
 
 Vergleicht nach der Sprache des Benutzers wie `CompareStringA`.
 
@@ -921,7 +954,8 @@ kernel32.dll · stdcall · 2 Parameter (8 Bytes)
 
 **Aufruf:** `LocalAlloc(uFlags, uBytes)`
 
-- uFlags: UINT – `0` LMEM_FIXED (Adresse), `0x40` LMEM_ZEROINIT (mit Nullen); `GlobalAlloc`: `0x42` GMEM_MOVEABLE|ZEROINIT für die Zwischenablage
+- uFlags: UINT – `0` LMEM_FIXED (Adresse), `0x40` LMEM_ZEROINIT (mit Nullen);
+  `GlobalAlloc`: `0x42` GMEM_MOVEABLE|ZEROINIT für die Zwischenablage
 - uBytes: SIZE_T – Anzahl Bytes
 
 **Ergebnis:** eax = Adresse (fixed) oder Handle (moveable); 0 bei Fehler
@@ -987,7 +1021,9 @@ kernel32.dll · stdcall · 3 Parameter (12 Bytes)
 **Aufruf:** `VirtualQuery(lpAddress, lpBuffer, dwLength)`
 
 - lpAddress: LPCVOID – eine Adresse
-- lpBuffer: PMEMORY_BASIC_INFORMATION – Struktur von 28 Bytes: Basisadresse, Basis der Reservierung, ihr Schutz, Größe des Bereichs, Zustand (`0x1000` MEM_COMMIT, `0x2000` MEM_RESERVE, `0x10000` MEM_FREE), Schutz, Art (`0x1000000` MEM_IMAGE)
+- lpBuffer: PMEMORY_BASIC_INFORMATION – Struktur von 28 Bytes: Basisadresse, Basis der
+  Reservierung, ihr Schutz, Größe des Bereichs, Zustand (`0x1000` MEM_COMMIT, `0x2000`
+  MEM_RESERVE, `0x10000` MEM_FREE), Schutz, Art (`0x1000000` MEM_IMAGE)
 - dwLength: SIZE_T – 28
 
 **Ergebnis:** eax = Anzahl geschriebener Bytes; 0 bei Fehler
@@ -1041,7 +1077,8 @@ kernel32.dll · stdcall · 2 Parameter (8 Bytes)
 - hHandle: HANDLE – Thread, Prozess, Ereignis, Mutex, Semaphor
 - dwMilliseconds: DWORD – Wartezeit; `0xFFFFFFFF` INFINITE
 
-**Ergebnis:** eax = `0` WAIT_OBJECT_0 (signalisiert: Thread oder Prozess beendet, Ereignis gesetzt), `0x102` WAIT_TIMEOUT, `0xFFFFFFFF` WAIT_FAILED
+**Ergebnis:** eax = `0` WAIT_OBJECT_0 (signalisiert: Thread oder Prozess beendet,
+Ereignis gesetzt), `0x102` WAIT_TIMEOUT, `0xFFFFFFFF` WAIT_FAILED
 
 ## CreateEventA, CreateEventW – Ereignis anlegen
 
@@ -1078,7 +1115,8 @@ kernel32.dll · stdcall · 1 Parameter (4 Bytes)
 
 **Ergebnis:** keins
 
-Eine kritische Sektion lässt immer nur einen Thread in den Bereich zwischen `EnterCriticalSection` und `LeaveCriticalSection`.
+Eine kritische Sektion lässt immer nur einen Thread in den Bereich zwischen
+`EnterCriticalSection` und `LeaveCriticalSection`.
 
 ## EnterCriticalSection, LeaveCriticalSection – Sperre nehmen und geben
 
@@ -1090,7 +1128,8 @@ kernel32.dll · stdcall · 1 Parameter (4 Bytes)
 
 **Ergebnis:** keins
 
-`Enter` wartet, bis kein anderer Thread die Sektion hält; derselbe Thread darf sie mehrfach nehmen und muss sie ebenso oft geben.
+`Enter` wartet, bis kein anderer Thread die Sektion hält; derselbe Thread darf sie
+mehrfach nehmen und muss sie ebenso oft geben.
 
 ## InterlockedIncrement, InterlockedDecrement – Zähler atomar ändern
 
@@ -1102,7 +1141,8 @@ kernel32.dll · stdcall · 1 Parameter (4 Bytes)
 
 **Ergebnis:** eax = der neue Wert
 
-Erhöht oder verringert um 1, ohne dass ein anderer Thread dazwischenkommt (wie `lock inc`). Delphi zählt so die Referenzen von Strings und Interfaces.
+Erhöht oder verringert um 1, ohne dass ein anderer Thread dazwischenkommt (wie
+`lock inc`). Delphi zählt so die Referenzen von Strings und Interfaces.
 
 ## InterlockedExchange, InterlockedCompareExchange – Wert atomar tauschen
 
@@ -1165,7 +1205,8 @@ kernel32.dll · stdcall · 4 Parameter (16 Bytes)
 
 **Ergebnis:** keins
 
-Ruft die Handler der inneren Rahmen mit `EXCEPTION_UNWINDING` auf (`finally`-Blöcke) und entfernt sie aus der Kette. Teil der Delphi-Ausnahmebehandlung.
+Ruft die Handler der inneren Rahmen mit `EXCEPTION_UNWINDING` auf (`finally`-Blöcke) und
+entfernt sie aus der Kette. Teil der Delphi-Ausnahmebehandlung.
 
 ## SetUnhandledExceptionFilter – letzter Ausnahmefilter
 
@@ -1173,7 +1214,9 @@ kernel32.dll · stdcall · 1 Parameter (4 Bytes)
 
 **Aufruf:** `SetUnhandledExceptionFilter(lpTopLevelExceptionFilter)`
 
-- lpTopLevelExceptionFilter: LPTOP_LEVEL_EXCEPTION_FILTER – eigene Funktion (stdcall, 1 Parameter: Zeiger auf EXCEPTION_POINTERS; Ergebnis `1` EXCEPTION_EXECUTE_HANDLER beendet, `0` zeigt den Windows-Dialog, `-1` setzt fort) oder 0
+- lpTopLevelExceptionFilter: LPTOP_LEVEL_EXCEPTION_FILTER – eigene Funktion (stdcall, 1
+  Parameter: Zeiger auf EXCEPTION_POINTERS; Ergebnis `1` EXCEPTION_EXECUTE_HANDLER
+  beendet, `0` zeigt den Windows-Dialog, `-1` setzt fort) oder 0
 
 **Ergebnis:** eax = der vorherige Filter
 
@@ -1230,7 +1273,9 @@ user32.dll · stdcall · 4 Parameter (16 Bytes)
 - hWnd: HWND – Besitzerfenster oder 0
 - lpText: LPCSTR – der Text (Zeilenumbruch mit `0x0A`)
 - lpCaption: LPCSTR – der Titel oder 0 („Fehler“)
-- uType: UINT – Knöpfe `0` MB_OK, `1` MB_OKCANCEL, `3` MB_YESNOCANCEL, `4` MB_YESNO; Symbol `0x10` MB_ICONERROR, `0x20` MB_ICONQUESTION, `0x30` MB_ICONWARNING, `0x40` MB_ICONINFORMATION
+- uType: UINT – Knöpfe `0` MB_OK, `1` MB_OKCANCEL, `3` MB_YESNOCANCEL, `4` MB_YESNO;
+  Symbol `0x10` MB_ICONERROR, `0x20` MB_ICONQUESTION, `0x30` MB_ICONWARNING, `0x40`
+  MB_ICONINFORMATION
 
 **Ergebnis:** eax = gedrückter Knopf: `1` IDOK, `2` IDCANCEL, `6` IDYES, `7` IDNO; 0 bei Fehler
 
@@ -1260,11 +1305,14 @@ user32.dll · stdcall · 1 Parameter (4 Bytes)
 
 **Aufruf:** `RegisterClassA(lpWndClass)`
 
-- lpWndClass: const WNDCLASSA* – Struktur von 40 Bytes: style, lpfnWndProc (die Fensterfunktion), cbClsExtra, cbWndExtra, hInstance, hIcon, hCursor, hbrBackground, lpszMenuName, lpszClassName
+- lpWndClass: const WNDCLASSA* – Struktur von 40 Bytes: style, lpfnWndProc (die
+  Fensterfunktion), cbClsExtra, cbWndExtra, hInstance, hIcon, hCursor, hbrBackground,
+  lpszMenuName, lpszClassName
 
 **Ergebnis:** eax = Atom der Klasse (16 Bit); 0 bei Fehler
 
-Eine Klasse beschreibt, wie Fenster aussehen und welche Funktion ihre Nachrichten bekommt. Danach `CreateWindowExA` mit dem Klassennamen.
+Eine Klasse beschreibt, wie Fenster aussehen und welche Funktion ihre Nachrichten
+bekommt. Danach `CreateWindowExA` mit dem Klassennamen.
 
 ## RegisterClassExA, RegisterClassExW – Fensterklasse anmelden (mit kleinem Symbol)
 
@@ -1280,12 +1328,15 @@ user32.dll · stdcall · 1 Parameter (4 Bytes)
 
 user32.dll · stdcall · 12 Parameter (48 Bytes)
 
-**Aufruf:** `CreateWindowExA(dwExStyle, lpClassName, lpWindowName, dwStyle, X, Y, nWidth, nHeight, hWndParent, hMenu, hInstance, lpParam)`
+**Aufruf:**
+`CreateWindowExA(dwExStyle, lpClassName, lpWindowName, dwStyle, X, Y, nWidth, nHeight, hWndParent, hMenu, hInstance, lpParam)`
 
 - dwExStyle: DWORD – 0 oder `0x200` WS_EX_CLIENTEDGE, `0x8` WS_EX_TOPMOST
-- lpClassName: LPCSTR – eigene Klasse (`RegisterClassExA`) oder eine von Windows: `BUTTON`, `EDIT`, `STATIC`, `LISTBOX`, `COMBOBOX`
+- lpClassName: LPCSTR – eigene Klasse (`RegisterClassExA`) oder eine von Windows:
+  `BUTTON`, `EDIT`, `STATIC`, `LISTBOX`, `COMBOBOX`
 - lpWindowName: LPCSTR – Titel oder Text des Steuerelements
-- dwStyle: DWORD – `0xCF0000` WS_OVERLAPPEDWINDOW, `0x10000000` WS_VISIBLE, `0x40000000` WS_CHILD, `0x800000` WS_BORDER; Knopf: `1` BS_DEFPUSHBUTTON; Edit: `4` ES_MULTILINE
+- dwStyle: DWORD – `0xCF0000` WS_OVERLAPPEDWINDOW, `0x10000000` WS_VISIBLE, `0x40000000`
+  WS_CHILD, `0x800000` WS_BORDER; Knopf: `1` BS_DEFPUSHBUTTON; Edit: `4` ES_MULTILINE
 - X, Y, nWidth, nHeight: int – Lage und Größe; `0x80000000` CW_USEDEFAULT
 - hWndParent: HWND – Elternfenster (Pflicht bei WS_CHILD) oder 0
 - hMenu: HMENU – Menü, bei WS_CHILD die Nummer des Steuerelements (ID)
@@ -1418,7 +1469,8 @@ user32.dll · stdcall · 4 Parameter (16 Bytes)
 
 **Ergebnis:** eax = das Ergebnis der Standardbehandlung
 
-Die eigene Fensterfunktion ruft es für alle Nachrichten, die sie nicht selbst behandelt (Rahmen, Verschieben, Schließen, Größe ändern).
+Die eigene Fensterfunktion ruft es für alle Nachrichten, die sie nicht selbst behandelt
+(Rahmen, Verschieben, Schließen, Größe ändern).
 
 ## PostQuitMessage – Nachrichtenschleife beenden
 
@@ -1439,7 +1491,9 @@ user32.dll · stdcall · 4 Parameter (16 Bytes)
 **Aufruf:** `SendMessageA(hWnd, Msg, wParam, lParam)`
 
 - hWnd: HWND – das Zielfenster
-- Msg: UINT – die Nachricht: `0x0C` WM_SETTEXT, `0x0D` WM_GETTEXT, `0x0E` WM_GETTEXTLENGTH, `0x30` WM_SETFONT, `0x10` WM_CLOSE, Steuerelemente ab `0x100` (z. B. `0x180` LB_ADDSTRING, `0xB1` EM_SETSEL)
+- Msg: UINT – die Nachricht: `0x0C` WM_SETTEXT, `0x0D` WM_GETTEXT, `0x0E`
+  WM_GETTEXTLENGTH, `0x30` WM_SETFONT, `0x10` WM_CLOSE, Steuerelemente ab `0x100` (z. B.
+  `0x180` LB_ADDSTRING, `0xB1` EM_SETSEL)
 - wParam, lParam: WPARAM, LPARAM – je nach Nachricht
 
 **Ergebnis:** eax = die Antwort der Fensterfunktion
@@ -1602,7 +1656,8 @@ user32.dll · stdcall · 2 Parameter (8 Bytes)
 **Aufruf:** `LoadCursorA(hInstance, lpCursorName)`
 
 - hInstance: HINSTANCE – 0 für die Zeiger von Windows
-- lpCursorName: LPCSTR – `32512` IDC_ARROW, `32513` IDC_IBEAM, `32514` IDC_WAIT, `32515` IDC_CROSS, `32649` IDC_HAND (als Zahl)
+- lpCursorName: LPCSTR – `32512` IDC_ARROW, `32513` IDC_IBEAM, `32514` IDC_WAIT, `32515`
+  IDC_CROSS, `32649` IDC_HAND (als Zahl)
 
 **Ergebnis:** eax = HCURSOR; 0 bei Fehler
 
@@ -1615,7 +1670,8 @@ user32.dll · stdcall · 2 Parameter (8 Bytes)
 **Aufruf:** `LoadIconA(hInstance, lpIconName)`
 
 - hInstance: HINSTANCE – 0 für die Symbole von Windows, sonst das Modul
-- lpIconName: LPCSTR – `32512` IDI_APPLICATION, `32513` IDI_ERROR, `32514` IDI_QUESTION, `32516` IDI_INFORMATION; eigene: Name oder Nummer der Ressource
+- lpIconName: LPCSTR – `32512` IDI_APPLICATION, `32513` IDI_ERROR, `32514` IDI_QUESTION,
+  `32516` IDI_INFORMATION; eigene: Name oder Nummer der Ressource
 
 **Ergebnis:** eax = HICON; 0 bei Fehler
 
@@ -1645,7 +1701,8 @@ user32.dll · stdcall · 2 Parameter (8 Bytes)
 
 **Ergebnis:** `BeginPaint`: eax = HDC zum Zeichnen (nur innerhalb von WM_PAINT); `EndPaint`: 1
 
-Zwischen beiden zeichnet die Fensterfunktion mit GDI (`TextOutA`, `Rectangle`); `EndPaint` macht den Bereich wieder gültig.
+Zwischen beiden zeichnet die Fensterfunktion mit GDI (`TextOutA`, `Rectangle`);
+`EndPaint` macht den Bereich wieder gültig.
 
 ## GetDC, ReleaseDC – Gerätekontext außerhalb von WM_PAINT
 
@@ -1691,7 +1748,8 @@ user32.dll · stdcall · 1 Parameter (4 Bytes)
 
 **Aufruf:** `GetKeyState(nVirtKey)`, `GetAsyncKeyState(vKey)`
 
-- nVirtKey: int – virtueller Tastencode: `0x10` VK_SHIFT, `0x11` VK_CONTROL, `0x12` VK_MENU (Alt), `0x0D` VK_RETURN, `0x1B` VK_ESCAPE, `0x41` bis `0x5A` A bis Z
+- nVirtKey: int – virtueller Tastencode: `0x10` VK_SHIFT, `0x11` VK_CONTROL, `0x12`
+  VK_MENU (Alt), `0x0D` VK_RETURN, `0x1B` VK_ESCAPE, `0x41` bis `0x5A` A bis Z
 
 **Ergebnis:** eax = Bit 15 (negativ): gedrückt; `GetKeyState` Bit 0: Umschalttaste aktiv (Feststelltaste)
 
@@ -1715,7 +1773,8 @@ user32.dll · stdcall · 1 Parameter (4 Bytes)
 
 **Aufruf:** `GetSystemMetrics(nIndex)`
 
-- nIndex: int – `0` SM_CXSCREEN Bildschirmbreite, `1` SM_CYSCREEN Höhe, `4` SM_CYCAPTION Titelhöhe, `43` SM_CMOUSEBUTTONS Maustasten, `80` SM_CMONITORS Anzahl Monitore
+- nIndex: int – `0` SM_CXSCREEN Bildschirmbreite, `1` SM_CYSCREEN Höhe, `4` SM_CYCAPTION
+  Titelhöhe, `43` SM_CMOUSEBUTTONS Maustasten, `80` SM_CMONITORS Anzahl Monitore
 
 **Ergebnis:** eax = der Wert in Pixeln bzw. die Anzahl; 0 bei Fehler
 
@@ -1782,7 +1841,8 @@ add esp, 12
 
 gdi32.dll · stdcall · 14 Parameter (56 Bytes)
 
-**Aufruf:** `CreateFontA(cHeight, cWidth, cEscapement, cOrientation, cWeight, bItalic, bUnderline, bStrikeOut, iCharSet, iOutPrecision, iClipPrecision, iQuality, iPitchAndFamily, pszFaceName)`
+**Aufruf:**
+`CreateFontA(cHeight, cWidth, cEscapement, cOrientation, cWeight, bItalic, bUnderline, bStrikeOut, iCharSet, iOutPrecision, iClipPrecision, iQuality, iPitchAndFamily, pszFaceName)`
 
 - cHeight: int – Höhe in Pixeln (negativ: Zeichenhöhe ohne innere Abstände, üblich)
 - cWidth: int – 0 (passend)
@@ -1805,7 +1865,8 @@ gdi32.dll · stdcall · 1 Parameter (4 Bytes)
 
 **Aufruf:** `GetStockObject(i)`
 
-- i: int – `0` WHITE_BRUSH, `4` BLACK_BRUSH, `5` NULL_BRUSH, `6` WHITE_PEN, `7` BLACK_PEN, `13` SYSTEM_FONT, `17` DEFAULT_GUI_FONT
+- i: int – `0` WHITE_BRUSH, `4` BLACK_BRUSH, `5` NULL_BRUSH, `6` WHITE_PEN, `7`
+  BLACK_PEN, `13` SYSTEM_FONT, `17` DEFAULT_GUI_FONT
 
 **Ergebnis:** eax = Handle des Objekts (nicht löschen)
 
@@ -1905,7 +1966,8 @@ gdi32.dll · stdcall · 4 Parameter (16 Bytes) / 3 Parameter
 
 **Ergebnis:** eax = 1 bei Erfolg
 
-`MoveToEx` setzt den Anfang, `LineTo` zieht mit dem aktuellen Stift bis zum Punkt (ausschließlich) und setzt den Anfang dorthin.
+`MoveToEx` setzt den Anfang, `LineTo` zieht mit dem aktuellen Stift bis zum Punkt
+(ausschließlich) und setzt den Anfang dorthin.
 
 ## Rectangle, Ellipse – Rechteck und Ellipse zeichnen
 
@@ -1964,9 +2026,16 @@ comdlg32.dll · stdcall · 1 Parameter (4 Bytes)
 
 **Aufruf:** `GetOpenFileNameA(lpofn)`
 
-- lpofn: LPOPENFILENAMEA – Struktur OPENFILENAME von 76 Bytes (mit den Feldern für Windows 2000: 88): lStructSize, hwndOwner, hInstance, lpstrFilter (`Text\0*.txt\0Alle\0*.*\0\0`), lpstrCustomFilter, nMaxCustFilter, nFilterIndex, lpstrFile (Puffer, erhält den Pfad), nMaxFile, lpstrFileTitle, nMaxFileTitle, lpstrInitialDir, lpstrTitle, Flags (`0x1000` OFN_FILEMUSTEXIST, `0x800` OFN_PATHMUSTEXIST, `0x4` OFN_HIDEREADONLY), nFileOffset, nFileExtension, lpstrDefExt, ...
+- lpofn: LPOPENFILENAMEA – Struktur OPENFILENAME von 76 Bytes (mit den Feldern für
+  Windows 2000: 88): lStructSize, hwndOwner, hInstance, lpstrFilter
+  (`Text\0*.txt\0Alle\0*.*\0\0`), lpstrCustomFilter, nMaxCustFilter, nFilterIndex,
+  lpstrFile (Puffer, erhält den Pfad), nMaxFile, lpstrFileTitle, nMaxFileTitle,
+  lpstrInitialDir, lpstrTitle, Flags (`0x1000` OFN_FILEMUSTEXIST, `0x800`
+  OFN_PATHMUSTEXIST, `0x4` OFN_HIDEREADONLY), nFileOffset, nFileExtension, lpstrDefExt,
+  ...
 
-**Ergebnis:** eax = 1, wenn der Benutzer eine Datei wählte (Pfad in lpstrFile); 0 bei Abbruch oder Fehler (`CommDlgExtendedError`)
+**Ergebnis:** eax = 1, wenn der Benutzer eine Datei wählte (Pfad in lpstrFile); 0 bei
+Abbruch oder Fehler (`CommDlgExtendedError`)
 
 ## GetSaveFileNameA, GetSaveFileNameW – Dialog „Speichern unter“
 
@@ -1974,7 +2043,8 @@ comdlg32.dll · stdcall · 1 Parameter (4 Bytes)
 
 **Aufruf:** `GetSaveFileNameA(lpofn)`
 
-- lpofn: LPOPENFILENAMEA – dieselbe Struktur wie bei `GetOpenFileNameA`; Flags `0x2` OFN_OVERWRITEPROMPT fragt vor dem Überschreiben
+- lpofn: LPOPENFILENAMEA – dieselbe Struktur wie bei `GetOpenFileNameA`; Flags `0x2`
+  OFN_OVERWRITEPROMPT fragt vor dem Überschreiben
 
 **Ergebnis:** eax = 1 bei Auswahl, 0 bei Abbruch
 
@@ -1984,13 +2054,15 @@ advapi32.dll · stdcall · 5 Parameter (20 Bytes)
 
 **Aufruf:** `RegOpenKeyExA(hKey, lpSubKey, ulOptions, samDesired, phkResult)`
 
-- hKey: HKEY – `0x80000001` HKEY_CURRENT_USER, `0x80000002` HKEY_LOCAL_MACHINE, `0x80000000` HKEY_CLASSES_ROOT oder ein offener Schlüssel
+- hKey: HKEY – `0x80000001` HKEY_CURRENT_USER, `0x80000002` HKEY_LOCAL_MACHINE,
+  `0x80000000` HKEY_CLASSES_ROOT oder ein offener Schlüssel
 - lpSubKey: LPCSTR – der Pfad darunter, z. B. `Software\Microsoft\Windows\CurrentVersion`
 - ulOptions: DWORD – 0
 - samDesired: REGSAM – `0x20019` KEY_READ, `0x20006` KEY_WRITE, `0xF003F` KEY_ALL_ACCESS
 - phkResult: PHKEY – Adresse für das Handle
 
-**Ergebnis:** eax = 0 ERROR_SUCCESS; sonst der Fehlercode (`2` nicht gefunden, `5` Zugriff verweigert); nicht `GetLastError`
+**Ergebnis:** eax = 0 ERROR_SUCCESS; sonst der Fehlercode (`2` nicht gefunden, `5`
+Zugriff verweigert); nicht `GetLastError`
 
 Schließen mit `RegCloseKey`.
 
@@ -1998,7 +2070,8 @@ Schließen mit `RegCloseKey`.
 
 advapi32.dll · stdcall · 9 Parameter (36 Bytes)
 
-**Aufruf:** `RegCreateKeyExA(hKey, lpSubKey, Reserved, lpClass, dwOptions, samDesired, lpSecurityAttributes, phkResult, lpdwDisposition)`
+**Aufruf:**
+`RegCreateKeyExA(hKey, lpSubKey, Reserved, lpClass, dwOptions, samDesired, lpSecurityAttributes, phkResult, lpdwDisposition)`
 
 - hKey, lpSubKey, samDesired, phkResult: wie `RegOpenKeyExA`
 - Reserved: DWORD – 0
@@ -2018,7 +2091,8 @@ advapi32.dll · stdcall · 6 Parameter (24 Bytes)
 - hKey: HKEY – offener Schlüssel
 - lpValueName: LPCSTR – Name des Werts (leer oder 0: der Standardwert)
 - lpReserved: LPDWORD – 0
-- lpType: LPDWORD – Adresse für den Typ: `1` REG_SZ, `2` REG_EXPAND_SZ, `3` REG_BINARY, `4` REG_DWORD, `7` REG_MULTI_SZ; oder 0
+- lpType: LPDWORD – Adresse für den Typ: `1` REG_SZ, `2` REG_EXPAND_SZ, `3` REG_BINARY,
+  `4` REG_DWORD, `7` REG_MULTI_SZ; oder 0
 - lpData: LPBYTE – der Puffer oder 0 (nur die Größe ermitteln)
 - lpcbData: LPDWORD – Adresse der Puffergröße in Bytes; danach die Größe der Daten
 
@@ -2130,9 +2204,12 @@ oleaut32.dll · stdcall · 1 Parameter (4 Bytes)
 
 **Aufruf:** `VariantInit(pvarg)`, `VariantClear(pvarg)`
 
-- pvarg: VARIANTARG* – Adresse einer VARIANT von 16 Bytes: Typ im ersten Wort (`0` VT_EMPTY, `2` VT_I2, `3` VT_I4, `5` VT_R8, `8` VT_BSTR, `11` VT_BOOL, `12` VT_VARIANT, `0x2000` VT_ARRAY, `0x4000` VT_BYREF), der Wert ab Offset 8
+- pvarg: VARIANTARG* – Adresse einer VARIANT von 16 Bytes: Typ im ersten Wort (`0`
+  VT_EMPTY, `2` VT_I2, `3` VT_I4, `5` VT_R8, `8` VT_BSTR, `11` VT_BOOL, `12` VT_VARIANT,
+  `0x2000` VT_ARRAY, `0x4000` VT_BYREF), der Wert ab Offset 8
 
-**Ergebnis:** `VariantInit`: keins (setzt VT_EMPTY). `VariantClear`: eax = 0 bei Erfolg; gibt BSTR, Interface oder SafeArray im Variant frei
+**Ergebnis:** `VariantInit`: keins (setzt VT_EMPTY). `VariantClear`: eax = 0 bei Erfolg;
+gibt BSTR, Interface oder SafeArray im Variant frei
 
 Delphi: der Typ `Variant`/`OleVariant`.
 
@@ -2225,12 +2302,15 @@ msvcrt.dll · cdecl · 1 Parameter und mehr (der Aufrufer räumt den Stack)
 
 **Aufruf:** `printf(format, ...)`
 
-- format: const char* – der Text mit Platzhaltern: `%d` Zahl mit Vorzeichen, `%u` ohne, `%x`/`%X` hexadezimal, `%08X` mit 8 Stellen und Nullen, `%s` Text, `%c` Zeichen, `%f` Gleitkomma (8 Bytes), `%%` Prozent, `\n` ist das Byte `0x0A`
+- format: const char* – der Text mit Platzhaltern: `%d` Zahl mit Vorzeichen, `%u` ohne,
+  `%x`/`%X` hexadezimal, `%08X` mit 8 Stellen und Nullen, `%s` Text, `%c` Zeichen, `%f`
+  Gleitkomma (8 Bytes), `%%` Prozent, `\n` ist das Byte `0x0A`
 - ...: die Werte in der Reihenfolge der Platzhalter, je 4 Bytes (`%f`: 8)
 
 **Ergebnis:** eax = Anzahl geschriebener Zeichen; negativ bei Fehler
 
-Schreibt auf die Standardausgabe (gepuffert: bis zum Zeilenende oder zum Programmende). Nach dem Aufruf den Stack selbst abräumen.
+Schreibt auf die Standardausgabe (gepuffert: bis zum Zeilenende oder zum Programmende).
+Nach dem Aufruf den Stack selbst abräumen.
 
 ```asm
 push 42
@@ -2269,7 +2349,9 @@ msvcrt.dll · cdecl · keine Parameter
 
 **Ergebnis:** eax = das Zeichen; `-1` EOF am Ende der Eingabe
 
-`getchar` liest aus der gepufferten Standardeingabe (erst nach der Eingabe-Taste); `_getch` wartet auf eine einzelne Taste ohne Echo, typisch für „Taste drücken“ am Programmende.
+`getchar` liest aus der gepufferten Standardeingabe (erst nach der Eingabe-Taste);
+`_getch` wartet auf eine einzelne Taste ohne Echo, typisch für „Taste drücken“ am
+Programmende.
 
 ## scanf – formatiert einlesen
 
@@ -2315,7 +2397,8 @@ msvcrt.dll · cdecl · 2 Parameter (der Aufrufer räumt den Stack); `strncmp` 3
 - str1, str2: const char* – die Texte
 - count: size_t – `strncmp`: höchstens so viele Bytes
 
-**Ergebnis:** eax = 0 gleich, negativ wenn str1 kleiner, positiv wenn größer (Bytevergleich; `_stricmp` ohne Groß-/Kleinschreibung)
+**Ergebnis:** eax = 0 gleich, negativ wenn str1 kleiner, positiv wenn größer
+(Bytevergleich; `_stricmp` ohne Groß-/Kleinschreibung)
 
 ## memcpy, memmove, memset – Speicher kopieren und füllen
 
@@ -2368,7 +2451,9 @@ msvcrt.dll · cdecl · 1 Parameter (der Aufrufer räumt den Stack)
 
 **Ergebnis:** kehrt nicht zurück
 
-`exit` ruft erst die `atexit`-Funktionen, schließt die Dateien und leert die Puffer (`_cexit`), dann `ExitProcess`; `_exit` beendet sofort. Auch in `api-ms-win-crt-runtime-l1-1-0.dll`.
+`exit` ruft erst die `atexit`-Funktionen, schließt die Dateien und leert die Puffer
+(`_cexit`), dann `ExitProcess`; `_exit` beendet sofort. Auch in
+`api-ms-win-crt-runtime-l1-1-0.dll`.
 
 ## abort – Programm abbrechen
 
@@ -2378,7 +2463,8 @@ msvcrt.dll · cdecl · keine Parameter
 
 **Ergebnis:** kehrt nicht zurück
 
-Löst SIGABRT aus und beendet mit Code 3; unter Windows meist mit dem Dialog „abnormal program termination“. Der Compiler setzt es hinter Code, der nicht zurückkehren darf.
+Löst SIGABRT aus und beendet mit Code 3; unter Windows meist mit dem Dialog „abnormal
+program termination“. Der Compiler setzt es hinter Code, der nicht zurückkehren darf.
 
 ## system – Befehl ausführen
 
@@ -2386,7 +2472,8 @@ msvcrt.dll · cdecl · 1 Parameter (der Aufrufer räumt den Stack)
 
 **Aufruf:** `system(command)`
 
-- command: const char* – eine Befehlszeile für `cmd.exe` (`pause`, `cls`, `dir`); 0: prüft, ob es einen Befehlsinterpreter gibt
+- command: const char* – eine Befehlszeile für `cmd.exe` (`pause`, `cls`, `dir`); 0:
+  prüft, ob es einen Befehlsinterpreter gibt
 
 **Ergebnis:** eax = Rückgabewert des Befehls; `-1` bei Fehler
 
@@ -2456,7 +2543,8 @@ msvcrt.dll · cdecl · 1 Parameter (der Aufrufer räumt den Stack)
 
 **Ergebnis:** eax = 0 bei Erfolg; `-1` EOF bei Fehler
 
-Auch in `api-ms-win-crt-stdio-l1-1-0.dll`. Nötig, wenn die Ausgabe sofort erscheinen soll (`printf` ohne Zeilenende vor `_getch`).
+Auch in `api-ms-win-crt-stdio-l1-1-0.dll`. Nötig, wenn die Ausgabe sofort erscheinen
+soll (`printf` ohne Zeilenende vor `_getch`).
 
 ## setvbuf – Pufferung einer Datei
 
@@ -2483,7 +2571,9 @@ api-ms-win-crt-stdio-l1-1-0.dll · cdecl · 1 Parameter (der Aufrufer räumt den
 
 **Ergebnis:** eax = FILE* des Standardstroms
 
-Die universelle C-Laufzeit (ucrt, Visual C++ ab 2015, clang) hat keine Variablen `stdin`/`stdout` mehr; `printf(...)` ist bei ihr `__stdio_common_vfprintf(..., __acrt_iob_func(1), ...)`.
+Die universelle C-Laufzeit (ucrt, Visual C++ ab 2015, clang) hat keine Variablen
+`stdin`/`stdout` mehr; `printf(...)` ist bei ihr
+`__stdio_common_vfprintf(..., __acrt_iob_func(1), ...)`.
 
 ## __stdio_common_vfprintf – das printf der ucrt
 
@@ -2491,7 +2581,8 @@ api-ms-win-crt-stdio-l1-1-0.dll · cdecl · 5 Parameter, 24 Bytes (der Aufrufer 
 
 **Aufruf:** `__stdio_common_vfprintf(options, stream, format, locale, arglist)`
 
-- options: unsigned __int64 – Optionen (8 Bytes), meist `1` (_CRT_INTERNAL_PRINTF_LEGACY_VSPRINTF_NULL_TERMINATION) oder 0
+- options: unsigned __int64 – Optionen (8 Bytes), meist `1`
+  (_CRT_INTERNAL_PRINTF_LEGACY_VSPRINTF_NULL_TERMINATION) oder 0
 - stream: FILE* – `__acrt_iob_func(1)` für stdout
 - format: const char* – das Format wie bei `printf`
 - locale: _locale_t – 0
@@ -2499,7 +2590,9 @@ api-ms-win-crt-stdio-l1-1-0.dll · cdecl · 5 Parameter, 24 Bytes (der Aufrufer 
 
 **Ergebnis:** eax = Anzahl geschriebener Zeichen; negativ bei Fehler
 
-Alle `printf`-Varianten der ucrt (`printf`, `fprintf`, `vprintf`) sind in der Header-Datei als Inline-Funktionen auf diesen Aufruf zurückgeführt; so sieht man im Programm nie `printf` selbst.
+Alle `printf`-Varianten der ucrt (`printf`, `fprintf`, `vprintf`) sind in der
+Header-Datei als Inline-Funktionen auf diesen Aufruf zurückgeführt; so sieht man im
+Programm nie `printf` selbst.
 
 ## __p__commode, __p__fmode – Modus-Variablen der ucrt
 
@@ -2507,7 +2600,8 @@ api-ms-win-crt-stdio-l1-1-0.dll · cdecl · keine Parameter
 
 **Aufruf:** `__p__commode()`, `__p__fmode()`
 
-**Ergebnis:** eax = Adresse der Variablen `_commode` (Commit-Modus beim Schreiben) bzw. `_fmode` (`0x4000` Text, `0x8000` binär für neue Dateien)
+**Ergebnis:** eax = Adresse der Variablen `_commode` (Commit-Modus beim Schreiben) bzw.
+`_fmode` (`0x4000` Text, `0x8000` binär für neue Dateien)
 
 Die Startroutine schreibt ihre Vorgaben hinein.
 
@@ -2519,7 +2613,8 @@ api-ms-win-crt-runtime-l1-1-0.dll, api-ms-win-crt-environment-l1-1-0.dll · cdec
 
 **Ergebnis:** eax = Adresse der Variablen: `int argc`, `char** argv`, `char** environ`
 
-Nach `_configure_narrow_argv` stehen dort die zerlegte Befehlszeile und die Umgebung; `main(argc, argv)` bekommt die Werte von hier.
+Nach `_configure_narrow_argv` stehen dort die zerlegte Befehlszeile und die Umgebung;
+`main(argc, argv)` bekommt die Werte von hier.
 
 ## _configure_narrow_argv, _initialize_narrow_environment – Befehlszeile und Umgebung einrichten
 
@@ -2539,9 +2634,11 @@ api-ms-win-crt-runtime-l1-1-0.dll · cdecl · 2 Parameter (der Aufrufer räumt d
 
 **Aufruf:** `_initterm(first, last)`, `_initterm_e(first, last)`
 
-- first, last: _PVFV* – Anfang und Ende einer Tabelle von Funktionszeigern (Section `.CRT$XCA` bis `.CRT$XCZ`); Einträge 0 werden übersprungen
+- first, last: _PVFV* – Anfang und Ende einer Tabelle von Funktionszeigern (Section
+  `.CRT$XCA` bis `.CRT$XCZ`); Einträge 0 werden übersprungen
 
-**Ergebnis:** `_initterm`: keins. `_initterm_e`: eax = 0, oder der erste Fehlercode, den eine Funktion zurückgab (sie geben `int`)
+**Ergebnis:** `_initterm`: keins. `_initterm_e`: eax = 0, oder der erste Fehlercode, den
+eine Funktion zurückgab (sie geben `int`)
 
 So laufen die Konstruktoren globaler C++-Objekte und die Initialisierung der Laufzeit vor `main`.
 
@@ -2555,7 +2652,8 @@ api-ms-win-crt-runtime-l1-1-0.dll · cdecl · 1 Parameter / keine (der Aufrufer 
 
 **Ergebnis:** `_crt_atexit`: eax = 0 bei Erfolg. `_cexit`: keins
 
-`_cexit` ruft die `atexit`-Funktionen und leert die Puffer, beendet aber den Prozess nicht; die Startroutine ruft es, wenn `main` zurückkehrt, und danach `ExitProcess`.
+`_cexit` ruft die `atexit`-Funktionen und leert die Puffer, beendet aber den Prozess
+nicht; die Startroutine ruft es, wenn `main` zurückkehrt, und danach `ExitProcess`.
 
 ## _set_app_type – Konsole oder Fenster
 
@@ -2571,11 +2669,13 @@ Bestimmt, ob Fehlermeldungen der Laufzeit auf stderr oder in einem Meldungsfenst
 
 ## _set_invalid_parameter_handler, _set_new_mode, __setusermatherr – Verhalten der Laufzeit
 
-api-ms-win-crt-runtime-l1-1-0.dll, api-ms-win-crt-heap-l1-1-0.dll, api-ms-win-crt-math-l1-1-0.dll · cdecl · 1 Parameter (der Aufrufer räumt den Stack)
+api-ms-win-crt-runtime-l1-1-0.dll, api-ms-win-crt-heap-l1-1-0.dll,
+api-ms-win-crt-math-l1-1-0.dll · cdecl · 1 Parameter (der Aufrufer räumt den Stack)
 
 **Aufruf:** `_set_invalid_parameter_handler(handler)`, `_set_new_mode(mode)`, `__setusermatherr(handler)`
 
-- handler: Funktionszeiger – wird bei ungültigen Parametern (z. B. `strcpy_s` mit 0) bzw. bei Mathematikfehlern gerufen; 0: die Vorgabe
+- handler: Funktionszeiger – wird bei ungültigen Parametern (z. B. `strcpy_s` mit 0)
+  bzw. bei Mathematikfehlern gerufen; 0: die Vorgabe
 - mode: int – `1`: `malloc` ruft bei Speichermangel den `new`-Handler
 
 **Ergebnis:** eax = der vorherige Handler bzw. Modus
@@ -2674,7 +2774,8 @@ user32.dll · stdcall · 3 Parameter (12 Bytes)
 **Aufruf:** `EnumThreadWindows(dwThreadId, lpfn, lParam)`
 
 - dwThreadId: DWORD – die Threadnummer
-- lpfn: WNDENUMPROC – eigene Funktion (stdcall, 2 Parameter: hwnd, lParam), die je Fenster gerufen wird; Ergebnis 1 = weiter, 0 = Ende
+- lpfn: WNDENUMPROC – eigene Funktion (stdcall, 2 Parameter: hwnd, lParam), die je
+  Fenster gerufen wird; Ergebnis 1 = weiter, 0 = Ende
 - lParam: LPARAM – wird an die Funktion durchgereicht
 
 **Ergebnis:** eax = 0, wenn die Funktion 0 zurückgab oder es keine Fenster gibt, sonst 1
@@ -2727,7 +2828,9 @@ kernel32.dll · stdcall · 1 Parameter (4 Bytes)
 
 **Aufruf:** `GetTimeZoneInformation(lpTimeZoneInformation)`
 
-- lpTimeZoneInformation: LPTIME_ZONE_INFORMATION – Struktur von 172 Bytes: Bias (Minuten, UTC = Ortszeit + Bias; Deutschland im Winter -60), Name der Normalzeit, Beginn, Bias der Normalzeit, Name der Sommerzeit, Beginn, Bias der Sommerzeit
+- lpTimeZoneInformation: LPTIME_ZONE_INFORMATION – Struktur von 172 Bytes: Bias
+  (Minuten, UTC = Ortszeit + Bias; Deutschland im Winter -60), Name der Normalzeit,
+  Beginn, Bias der Normalzeit, Name der Sommerzeit, Beginn, Bias der Sommerzeit
 
 **Ergebnis:** eax = `0` unbekannt, `1` es gilt Normalzeit, `2` es gilt Sommerzeit; `0xFFFFFFFF` bei Fehler
 
@@ -2739,7 +2842,8 @@ kernel32.dll · stdcall · 3 Parameter (12 Bytes)
 
 - hModule: HMODULE – das Modul mit der Ressource, 0 für das Programm
 - lpName: LPCSTR – Name oder Nummer (Nummer in den unteren 16 Bit, obere 0)
-- lpType: LPCSTR – Typ: `3` RT_ICON, `6` RT_STRING, `10` RT_RCDATA, `14` RT_GROUP_ICON, `16` RT_VERSION, `24` RT_MANIFEST oder ein Name
+- lpType: LPCSTR – Typ: `3` RT_ICON, `6` RT_STRING, `10` RT_RCDATA, `14` RT_GROUP_ICON,
+  `16` RT_VERSION, `24` RT_MANIFEST oder ein Name
 
 **Ergebnis:** eax = HRSRC; 0 bei Fehler
 
@@ -2823,7 +2927,8 @@ kernel32.dll · stdcall · 1 Parameter (4 Bytes)
 
 - lpRootPathName: LPCSTR – `C:\` oder 0 für das aktuelle Laufwerk
 
-**Ergebnis:** eax = `0` unbekannt, `1` es gibt kein Laufwerk, `2` Wechseldatenträger, `3` Festplatte, `4` Netzlaufwerk, `5` CD/DVD, `6` RAM-Disk
+**Ergebnis:** eax = `0` unbekannt, `1` es gibt kein Laufwerk, `2` Wechseldatenträger,
+`3` Festplatte, `4` Netzlaufwerk, `5` CD/DVD, `6` RAM-Disk
 
 ## GetLogicalDrives – vorhandene Laufwerke
 
@@ -2843,7 +2948,8 @@ kernel32.dll · stdcall · keine Parameter / 1 Parameter
 
 **Ergebnis:** eax = Zeiger auf einen Block von Texten `NAME=Wert`, je mit 0 beendet, am Ende eine zusätzliche 0
 
-Zum Durchlaufen: bis zur 0 lesen, dann gleich weiter; ein leerer Text beendet den Block. Freigeben mit `FreeEnvironmentStringsA`.
+Zum Durchlaufen: bis zur 0 lesen, dann gleich weiter; ein leerer Text beendet den Block.
+Freigeben mit `FreeEnvironmentStringsA`.
 
 ## SetEnvironmentVariableA, SetEnvironmentVariableW – Umgebungsvariable setzen
 
@@ -2865,7 +2971,10 @@ kernel32.dll · stdcall · 2 Parameter (8 Bytes)
 **Aufruf:** `GetFileInformationByHandle(hFile, lpFileInformation)`
 
 - hFile: HANDLE – offene Datei
-- lpFileInformation: LPBY_HANDLE_FILE_INFORMATION – Struktur von 52 Bytes: Attribute, Erstellungszeit, letzter Zugriff, letzte Änderung (je 8 Bytes), Seriennummer des Laufwerks, Größe (hoch, niedrig), Anzahl Verknüpfungen, Index der Datei (hoch, niedrig)
+- lpFileInformation: LPBY_HANDLE_FILE_INFORMATION – Struktur von 52 Bytes: Attribute,
+  Erstellungszeit, letzter Zugriff, letzte Änderung (je 8 Bytes), Seriennummer des
+  Laufwerks, Größe (hoch, niedrig), Anzahl Verknüpfungen, Index der Datei (hoch,
+  niedrig)
 
 **Ergebnis:** eax = 1 bei Erfolg, 0 bei Fehler
 
@@ -2930,7 +3039,10 @@ kernel32.dll · stdcall · 2 Parameter (8 Bytes)
 
 **Aufruf:** `SetConsoleCtrlHandler(HandlerRoutine, Add)`
 
-- HandlerRoutine: PHANDLER_ROUTINE – eigene Funktion (stdcall, 1 Parameter: `0` CTRL_C_EVENT, `1` CTRL_BREAK_EVENT, `2` CTRL_CLOSE_EVENT, `5` CTRL_LOGOFF_EVENT, `6` CTRL_SHUTDOWN_EVENT); Ergebnis 1 = behandelt, 0 = nächster Handler. 0 als Funktion mit Add = 1: Strg+C wird ignoriert
+- HandlerRoutine: PHANDLER_ROUTINE – eigene Funktion (stdcall, 1 Parameter: `0`
+  CTRL_C_EVENT, `1` CTRL_BREAK_EVENT, `2` CTRL_CLOSE_EVENT, `5` CTRL_LOGOFF_EVENT, `6`
+  CTRL_SHUTDOWN_EVENT); Ergebnis 1 = behandelt, 0 = nächster Handler. 0 als Funktion mit
+  Add = 1: Strg+C wird ignoriert
 - Add: BOOL – 1 hinzufügen, 0 entfernen
 
 **Ergebnis:** eax = 1 bei Erfolg, 0 bei Fehler
@@ -2943,7 +3055,10 @@ kernel32.dll · stdcall · 1 Parameter (4 Bytes)
 
 **Aufruf:** `GlobalMemoryStatus(lpBuffer)`
 
-- lpBuffer: LPMEMORYSTATUS – Struktur von 32 Bytes: dwLength (vorher auf 32 setzen), Speicherlast in Prozent, physischer Speicher gesamt und frei, Auslagerungsdatei gesamt und frei, virtueller Adressraum gesamt und frei (alle in Bytes, bei mehr als 4 GB auf 4 GB begrenzt)
+- lpBuffer: LPMEMORYSTATUS – Struktur von 32 Bytes: dwLength (vorher auf 32 setzen),
+  Speicherlast in Prozent, physischer Speicher gesamt und frei, Auslagerungsdatei gesamt
+  und frei, virtueller Adressraum gesamt und frei (alle in Bytes, bei mehr als 4 GB auf
+  4 GB begrenzt)
 
 **Ergebnis:** keins
 
@@ -2955,7 +3070,8 @@ kernel32.dll · stdcall · 3 Parameter (12 Bytes)
 
 - hMem: HLOCAL – ein Block von `LocalAlloc`
 - uBytes: SIZE_T – die neue Größe
-- uFlags: UINT – `0x2` LMEM_MOVEABLE (darf verschoben werden), `0x40` LMEM_ZEROINIT (neuer Teil mit Nullen), `0x80` LMEM_MODIFY (nur Eigenschaften ändern)
+- uFlags: UINT – `0x2` LMEM_MOVEABLE (darf verschoben werden), `0x40` LMEM_ZEROINIT
+  (neuer Teil mit Nullen), `0x80` LMEM_MODIFY (nur Eigenschaften ändern)
 
 **Ergebnis:** eax = Adresse (oder Handle) des Blocks; 0 bei Fehler
 
@@ -3018,7 +3134,8 @@ kernel32.dll · stdcall · 6 Parameter (24 Bytes)
 **Aufruf:** `LCMapStringA(Locale, dwMapFlags, lpSrcStr, cchSrc, lpDestStr, cchDest)`
 
 - Locale: LCID – die Sprache (`0x400` LOCALE_USER_DEFAULT)
-- dwMapFlags: DWORD – `0x100` LCMAP_LOWERCASE, `0x200` LCMAP_UPPERCASE, `0x400` LCMAP_SORTKEY (Sortierschlüssel), dazu `0x1` NORM_IGNORECASE
+- dwMapFlags: DWORD – `0x100` LCMAP_LOWERCASE, `0x200` LCMAP_UPPERCASE, `0x400`
+  LCMAP_SORTKEY (Sortierschlüssel), dazu `0x1` NORM_IGNORECASE
 - lpSrcStr: LPCSTR – der Text
 - cchSrc: int – seine Länge; `-1`: bis zur 0
 - lpDestStr: LPSTR – der Puffer

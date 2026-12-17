@@ -178,7 +178,8 @@ Related: `int21:02`, `int21:40`
 
 **Input:** `ah` = 0Ah, `ds:dx` = buffer: byte 0 = size of the buffer (including the line end), the rest is filled
 
-**Output:** byte 1 of the buffer = number of characters read (without the line end), from byte 2 the text, at the end `0x0D`
+**Output:** byte 1 of the buffer = number of characters read (without the line end), from byte 2 the text, at the
+end `0x0D`
 
 Reads a line with editing (backspace, Esc) up to the Enter key.
 
@@ -384,7 +385,8 @@ Related: `int27`, `int21:25`
 
 ## int21:33 – Int 21h, AH=33h: Ctrl+Break and system data
 
-**Input:** `ah` = 33h, `al` = 00h read, 01h set (`dl` = 0 off, 1 on), 05h boot drive (`dl` = 1 for A), 06h true DOS version
+**Input:** `ah` = 33h, `al` = 00h read, 01h set (`dl` = 0 off, 1 on), 05h boot drive (`dl` = 1 for A), 06h true
+DOS version
 
 **Output:** `dl` = state (`al` = 00h); with `al` = 06h `bl` = major, `bh` = minor version, `dl` = revision,
 `dh` = flags

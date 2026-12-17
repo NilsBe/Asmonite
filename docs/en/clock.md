@@ -2,7 +2,6 @@
 
 A program in C can change the clock of its board's processor core itself: faster when it has a lot to compute,
 slower when it has little to do and should draw less current. The file `cpuclock.c` has two functions for this:
-
 - `cpu_clock(mhz)` sets the clock in whole MHz, within the range the board normally runs at. `millis()`, the terminal
   and the WiFi keep working correctly.
 - `cpu_clock_khz(khz)` goes down to a few kHz. Some limits apply there (see below): on the ESP32 the terminal goes
@@ -41,15 +40,14 @@ void main() {
 `cBelle/lib/<board>/`. It is a file of its own rather than part of `console.c`. A program holds only the functions
 `main` reaches; one that never changes the clock pays nothing for it.
 
-Ready-made examples: `examples/esp32/clockspeed.c`, `examples/esp32s3/clockspeed.c`,
-`examples/esp32c3/clockspeed.c`, `examples/esp32s31/clockspeed.c`, `examples/pico/clockspeed.c` and
-`examples/pico2/clockspeed.c` run the same work at each clock and show how long it takes. `slowclock.c` in the
-folders of the ESP32 and the Picos blinks the LED once a second at each clock, down to 5 kHz (ESP32) or 1 kHz (Pico,
-Pico 2), and keeps time by counting cycles (see [Time without `millis()`](#time-without-millis)); the ESP32-S3 and the
-ESP32-C3 have no such example, as their clock only goes down to 10 MHz, nor does the ESP32-S31, whose RGB LED needs a
-high clock. `setclock.c` sets the clock of the console: upload it, then type `setclock 240` (ESP32, ESP32-S3),
-`setclock 160` (ESP32-C3), `setclock 320` (ESP32-S31), `setclock 133` (Pico) or `setclock 150` (Pico 2) in the
-console; `setclock` without a number shows the clock.
+Ready-made examples: `examples/esp32/clockspeed.c`, `examples/esp32s3/clockspeed.c`, `examples/esp32c3/clockspeed.c`,
+`examples/esp32s31/clockspeed.c`, `examples/pico/clockspeed.c` and `examples/pico2/clockspeed.c` run the same work at
+each clock and show how long it takes. `slowclock.c` in the folders of the ESP32 and the Picos blinks the LED once a
+second at each clock, down to 5 kHz (ESP32) or 1 kHz (Pico, Pico 2), and keeps time by counting cycles (see [Time
+without `millis()`](#time-without-millis)); the ESP32-S3 and the ESP32-C3 have no such example, as their clock only
+goes down to 10 MHz, nor does the ESP32-S31, whose RGB LED needs a high clock. `setclock.c` sets the clock of the
+console: upload it, then type `setclock 240` (ESP32, ESP32-S3), `setclock 160` (ESP32-C3), `setclock 320` (ESP32-S31),
+`setclock 133` (Pico) or `setclock 150` (Pico 2) in the console; `setclock` without a number shows the clock.
 
 ## The functions
 
@@ -69,11 +67,10 @@ console; `setclock` without a number shows the clock.
 | a value within the board's range | sets the nearest possible clock and returns it in kHz |
 | a value outside it | -1, nothing changes |
 
-From 1000 kHz (ESP32, ESP32-S31), 10000 kHz (ESP32-S3, ESP32-C3) or 48000 kHz (Pico, Pico 2) up, `cpu_clock_khz`
-simply calls `cpu_clock` with the whole MHz;
-the value must then be one that `cpu_clock` supports. Below that, the function divides a clock source by a whole
-number and picks the divider that comes closest to the value asked for. That is why the return value matters: it
-tells what is really set (on the Pico, `cpu_clock_khz(2500)` gives 2400, for example).
+From 1000 kHz (ESP32, ESP32-S31), 10000 kHz (ESP32-S3, ESP32-C3) or 48000 kHz (Pico, Pico 2) up, `cpu_clock_khz` simply
+calls `cpu_clock` with the whole MHz; the value must then be one that `cpu_clock` supports. Below that, the function
+divides a clock source by a whole number and picks the divider that comes closest to the value asked for. That is why
+the return value matters: it tells what is really set (on the Pico, `cpu_clock_khz(2500)` gives 2400, for example).
 
 To return to a normal clock, call `cpu_clock(mhz)` (or `cpu_clock_khz` with a value of 1 MHz or 48 MHz and up). If
 the program ends at one of the low clocks, the console sets its default clock (see above).
@@ -90,7 +87,6 @@ the program ends at one of the low clocks, the console sets its default clock (s
 | below 39 kHz down to about 5 kHz | the internal RC_FAST oscillator, divided by up to 1024 | – | ✓ | – |
 
 After a reset the console runs at 40 MHz, or at 160 MHz with the WiFi.
-
 - **WiFi:** the WiFi needs the PLL, so 80 MHz at least. While the WiFi service runs, every clock from the crystal
   returns -1. Type `wlan off` in the console first and `wlan on` afterwards. Between 80, 160 and 240 MHz the
   connection stays up; this needs WiFi service v12 or later on the board (Board Manager: **Install WiFi...**).
@@ -143,7 +139,6 @@ during the slow phase is right.
 
 After a reset the console runs at 40 MHz, or at 160 MHz with the WiFi. Here `cpu_clock_khz` only takes the whole MHz
 that `cpu_clock` takes.
-
 - **Not below 10 MHz:** the console of the S3 talks over the chip's own USB port (USB-Serial-JTAG). When the core runs
   from the crystal, the peripheral bus (APB) gets the same clock as the core, and this USB block needs at least 10 MHz
   of it. Observed: at 8, 5 and 4 MHz characters reached the PC twice; at 2 and 1 MHz the port stopped working
@@ -182,7 +177,6 @@ time.
 | below 10 MHz | – | – (-1) | – (-1) | – |
 
 After a reset the console runs at 160 MHz, with or without the WiFi.
-
 - **Not below 10 MHz:** like the S3, the console of the C3 talks over the chip's own USB port (USB-Serial-JTAG), and
   from the crystal its bus gets the same clock as the core. The 10 MHz limit is taken over from the S3; it has not been
   tried out on the C3 itself.
@@ -220,7 +214,6 @@ With the WiFi connected, at each change between 80 and 160 MHz: 4 of 4 pings to 
 
 After a reset the console runs at 160 MHz. 53 MHz is really 53.3 MHz (`cpu_clock` returns 53, `cpu_clock_khz`
 53333).
-
 - **The USB port does not run from the clock of the core:** unlike on the ESP32-S3 and the ESP32-C3, the console of the
   S31 keeps working at every clock. Tried down to 156 kHz: output, `info`, `ls` and even uploading a program (2.8 s
   instead of 0.9 s at 1 MHz). So the console keeps every clock.
@@ -261,7 +254,6 @@ WiFi connected, at each change between 320, 160, 80 and 53 MHz: 4 of 4 pings to 
 | between 12 and 48 MHz | – | – | – (-1) |
 
 133 MHz is the highest clock the RP2040 is specified for at its voltage, 150 MHz for the RP2350.
-
 - **`millis()`, the terminal and USB:** the timer (TIMER) counts from the crystal, and the UART and the USB port get
   their 48 MHz straight from the USB PLL. They do not notice any clock that `cpu_clock` sets.
 - **Below about 1 MHz** `millis()` stops: the timer gets its microsecond ticks from the crystal clock, and a core that
@@ -347,8 +339,8 @@ On the Pico, `khz * 50000` no longer fits into 32 bits from about 43 MHz up; abo
 below 39 kHz from RC_FAST. The PLL runs at 320 MHz for 80 and 160 MHz (`CPUPERIOD_SEL` 0 or 1) and at 480 MHz for
 240 MHz; at 480 MHz every `CPUPERIOD_SEL` gives 240 MHz. Switching to 240 MHz and back therefore goes through the
 crystal: the PLL off, set up anew (over the I2C bus inside the chip, `rom_i2c_writeReg`), and at 480 MHz the core
-voltage raised to 1.25 V first. From the crystal the core runs at 40 MHz / (`PRE_DIV_CNT` + 1), 10 bits, so up to
-1024. At each change of the APB clock the divider of UART0 is recomputed (the baud rate stays), as is the one of
+voltage raised to 1.25 V first. From the crystal the core runs at 40 MHz / (`PRE_DIV_CNT` + 1), 10 bits, so up
+to 1024. At each change of the APB clock the divider of UART0 is recomputed (the baud rate stays), as is the one of
 timer 0 of the WiFi service, and `g_ticks_per_us` of both cores gets the new MHz (the ROM and `millis()` need it).
 RC_FAST also needs the bit `DIG_CLK8M_EN`; without it the core gets no clock and stops. At the end of a program the
 console only checks whether the core runs below 1 MHz (`PRE_DIV_CNT` 40 or more, or RC_FAST) and then switches back to
@@ -368,7 +360,6 @@ does not notice.
 The voltage sits in two registers of an analog block (`I2C_DIG_REG`, block 0x6D: `EXT_RTC_DREG` and `EXT_DIG_DREG`,
 registers 4 and 6, bits 4 … 0), which can only be reached over an I2C bus inside the chip. They read 24, and 25 for
 240 MHz (ESP-IDF uses "dbias + 3" instead of "+ 2" there). Two things were needed for this to work reliably:
-
 - **Not through `rom_i2c_readReg`.** This ROM function jumps through a table of functions in the ROM's RAM (its
   pointer at 0x3FCEF3D4). When the WiFi starts for the first time, the WiFi library puts its own I2C functions into
   that table, and they stay there until a reset. Those functions, however, need a pointer of the library

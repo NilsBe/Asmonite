@@ -1,6 +1,7 @@
 # Die Boards von Asmonite: Debuggen und serielle Ausgabe
 
-Auf welchen Boards Asmonite Programme laufen lässt, wie es sie über ihr USB-Kabel debuggt und wie das, was ein Programm schreibt, zum PC kommt. Die Einzelheiten stehen in der Anleitung jedes Boards.
+Auf welchen Boards Asmonite Programme laufen lässt, wie es sie über ihr USB-Kabel debuggt und wie das, was ein Programm
+schreibt, zum PC kommt. Die Einzelheiten stehen in der Anleitung jedes Boards.
 
 > **Die Beispiele dieser Seite:** Die Beispiele in C sind freigegeben
 > ([examples/README.de.md](../../examples/README.de.md)). Die in Assembler (`examples/<board>/…`) werden gerade noch
@@ -85,17 +86,18 @@ Asmonite nach: Prepare Board, oder das Programm wie bisher mit dem Debugger star
 Manager) schreibt die Konsole über das Boot-ROM in den Flash und legt ihr Dateisystem an, wenn noch keins da ist;
 Dateien der Konsole bleiben.
 
-Die Boards mit serieller Ausgabe haben ein Beispiel, das auf diesem Weg „Hello, world!“ schreibt: `examples/esp32/hello_uart_ram.asm`,
-`examples/esp32s3/hello_usb_ram.asm`, `examples/esp32c3/blink_ram.asm` (eine Zeile bei jedem Wechsel der LEDs),
-`examples/pico2/hello_console.asm`, `examples/pico/hello_console.asm` (über die Konsole), `examples/stm32/hello_uart_ram.asm`.
+Die Boards mit serieller Ausgabe haben ein Beispiel, das auf diesem Weg „Hello, world!“ schreibt:
+`examples/esp32/hello_uart_ram.asm`, `examples/esp32s3/hello_usb_ram.asm`, `examples/esp32c3/blink_ram.asm` (eine Zeile
+bei jedem Wechsel der LEDs), `examples/pico2/hello_console.asm`, `examples/pico/hello_console.asm` (über die Konsole),
+`examples/stm32/hello_uart_ram.asm`.
 
 ## Was die Konsolen können
 
 Die Konsole von Asmonite auf jedem Board, ihr WLAN (beim Pico das W) und die Programme in C dafür, wie der Code sie
 jetzt hat. Die Programme übersetzt cBelle, der C-Compiler von Asmonite
-([github.com/NilsBe/cbelle](https://github.com/NilsBe/cbelle));
-sein Vorgänger war aBelle, eine eigene kleine Sprache mit der Schreibweise von Python. „–“ fehlt noch; das Ziel ist auf
-jedem Board dasselbe, soweit seine Hardware es hergibt.
+([github.com/NilsBe/cbelle](https://github.com/NilsBe/cbelle)); sein Vorgänger war aBelle, eine eigene kleine Sprache
+mit der Schreibweise von Python. „–“ fehlt noch; das Ziel ist auf jedem Board dasselbe, soweit seine Hardware es
+hergibt.
 
 | | ESP32 | ESP32-S3 | Pico, Pico 2 (W) | ESP32-C3 | ESP32-S31 |
 |---|---|---|---|---|---|
@@ -128,8 +130,8 @@ Firmware (`wlan/esp8285_fw.asm`) bindet die Bibliotheken des ESP8266 NONOS SDK v
 die Frames über UART0 (460800 Baud) an die Konsole weiter, ARP, Ping und DHCP macht die Konsole wie beim Pico W.
 Die Firmware, mit der der ESP8285 kam (eine AT-Firmware), wird dabei überschrieben.
 
-Dateien kommen auf jedes Board über die Pakete seiner Konsole (Board Manager: Upload File...; Compile and Upload);
-keine Konsole hat einen Befehl, um eine Datei einzutippen. Die
-Funktionen der Konsole für Programme: ESP32, S3, C3 und S31 haben dieselben zwölf (exit … args), C3 und S31 dazu `wifi_up` (das WLAN an), der S31 `rgb` (die RGB-LED), Pico und Pico 2 dazu `led`
-und `wl_call` (ihr WLAN); `file_write` schreibt auch dort eine Datei (wie bei den ESP-Boards), nur `flash_read`
-antwortet dort noch mit -1 (ein Programm liest den Flash bei 0x10000000 selbst).
+Dateien kommen auf jedes Board über die Pakete seiner Konsole (Board Manager: Upload File...; Compile and Upload); keine
+Konsole hat einen Befehl, um eine Datei einzutippen. Die Funktionen der Konsole für Programme: ESP32, S3, C3 und S31
+haben dieselben zwölf (exit … args), C3 und S31 dazu `wifi_up` (das WLAN an), der S31 `rgb` (die RGB-LED), Pico und Pico
+2 dazu `led` und `wl_call` (ihr WLAN); `file_write` schreibt auch dort eine Datei (wie bei den ESP-Boards), nur
+`flash_read` antwortet dort noch mit -1 (ein Programm liest den Flash bei 0x10000000 selbst).

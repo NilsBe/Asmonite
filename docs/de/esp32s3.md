@@ -32,8 +32,8 @@ Rechners.
 
 Erscheint das Board nicht als „USB JTAG/serial debug unit“, sondern als anderes Espressif-Gerät (seine Firmware benutzt
 den USB-Anschluss selbst, zum Beispiel ein Arduino-Sketch mit USB-CDC oder MicroPython), dann einmal **BOOT** halten,
-**RST** drücken und BOOT loslassen: Der Chip wartet dann in seinem Boot-ROM und zeigt seinen USB-JTAG. Asmonite sagt das,
-wenn es so ein Board findet. Sobald das erste Programm von Asmonite im Flash steht, ist das nicht mehr nötig.
+**RST** drücken und BOOT loslassen: Der Chip wartet dann in seinem Boot-ROM und zeigt seinen USB-JTAG. Asmonite sagt
+das, wenn es so ein Board findet. Sobald das erste Programm von Asmonite im Flash steht, ist das nicht mehr nötig.
 
 ## Ein Programm im RAM
 
@@ -115,14 +115,14 @@ Ein Programm, das das Boot-ROM aus dem Flash startet, muss zwei Dinge selbst tun
 
 ## Die serielle Ausgabe und Bytes im RAM
 
-Der USB-Anschluss des Chips hat zwei Teile: den JTAG des Debuggers und einen seriellen Port (CDC; im Geräte-Manager
-„USB Serial Device (COM13)“). Was ein Programm in das Peripheral USB Serial/JTAG schreibt (`0x60038000`: ein Byte in
-`EP1`, dann `WR_DONE` in `EP1_CONF`), kommt an diesem COM-Port heraus, auch während der Debugger den JTAG hat. Der
-Reiter **Serial** neben dem Ausgabefenster verbindet sich von selbst damit, wenn der Debugger das Programm geladen hat:
-Der Reset ins Boot-ROM und das Schreiben des Flash gehen über diesen Port, deshalb gibt der Reiter ihn beim Start der
+Der USB-Anschluss des Chips hat zwei Teile: den JTAG des Debuggers und einen seriellen Port (CDC; im Geräte-Manager „USB
+Serial Device (COM13)“). Was ein Programm in das Peripheral USB Serial/JTAG schreibt (`0x60038000`: ein Byte in `EP1`,
+dann `WR_DONE` in `EP1_CONF`), kommt an diesem COM-Port heraus, auch während der Debugger den JTAG hat. Der Reiter
+**Serial** neben dem Ausgabefenster verbindet sich von selbst damit, wenn der Debugger das Programm geladen hat: Der
+Reset ins Boot-ROM und das Schreiben des Flash gehen über diesen Port, deshalb gibt der Reiter ihn beim Start der
 Sitzung frei und öffnet ihn danach wieder. Bei der ersten Ausgabe des Programms kommt der Reiter nach vorn, wie beim
-ESP32. Connect und Disconnect bleiben benutzbar.
-`examples/esp32s3/hello_usb_ram.asm` schreibt dort einmal pro Sekunde „Hello, world!“.
+ESP32. Connect und Disconnect bleiben benutzbar. `examples/esp32s3/hello_usb_ram.asm` schreibt dort einmal pro Sekunde
+„Hello, world!“.
 
 Das RAM des Programms ist ein Speicher an zwei Bussen. Unter seiner IRAM-Adresse (`0x40378000` ..) holt der Kern
 Befehle und liest und schreibt nur Wörter: `l8ui`, `l16ui`, `s8i` halten dort mit einem LoadStoreError an, wie beim
@@ -148,8 +148,8 @@ WLAN](#das-wlan)); `examples/esp32s3/` hat clockspeed, setclock und telnetd.
 zu seinem Ende (bei 16 MB also gut 14 MB) und dieselben Pakete für Asmonite. Sie spricht über den USB-Anschluss des
 Chips: jedes Terminalprogramm am COM-Port des Chips, die Baudrate spielt keine Rolle.
 
-Der **Board Manager** (Menü Board, siehe [board-manager.md](board-manager.md)) arbeitet mit dem S3 wie mit dem ESP32; sind
-mehrere Boards angesteckt, wird es links in der Liste gewählt:
+Der **Board Manager** (Menü Board, siehe [board-manager.md](board-manager.md)) arbeitet mit dem S3 wie mit dem ESP32;
+sind mehrere Boards angesteckt, wird es links in der Liste gewählt:
 
 - **Prepare Board** schreibt die Konsole über das Boot-ROM in den Flash (beim S3 an die Adresse 0) und legt
   das Dateisystem an, wenn es noch keins gibt. Antwortet noch keine Konsole, weiß Asmonite nicht, ob ein S3 oder ein
@@ -165,8 +165,8 @@ mehrere Boards angesteckt, wird es links in der Liste gewählt:
 - **Install WiFi** schreibt das WLAN-Paket neu (selten nötig, siehe [Das WLAN](#das-wlan)).
 - **Wenn ein Programm endet, ist die Konsole wieder aktiv**, wie beim ESP32: `retw` (Meldung `Program ended (code n)`),
   `exit(code)` mit `callx8` auf `0x403C0800`, eine Ausnahme bzw. ein `break` (`Program stopped: …`) oder **Ctrl+C**
-  (Knopf Stop im Reiter Serial; ein Paket über den USB-Anschluss löst das NMI aus, auch bei gesperrten Interrupts). Das Programm
-  läuft auf seinem eigenen Stack (`0x3FCAFFE0`).
+  (Knopf Stop im Reiter Serial; ein Paket über den USB-Anschluss löst das NMI aus, auch bei gesperrten Interrupts). Das
+  Programm läuft auf seinem eigenen Stack (`0x3FCAFFE0`).
 - **Funktionen der Konsole für Programme** wie beim ESP32, ab `0x403C0800` (`exit`, `version`, `put_char`,
   `get_char`, `poll_char`, `print`, `millis`, `file_size`, `file_read`, `file_write`, `flash_read`, `args`, je 4
   Bytes; die Tabelle steht in der Seite zum ESP32). Auch Programme als Befehle wie dort: `name args` startet

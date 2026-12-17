@@ -1,13 +1,19 @@
 # ARM and Thumb instructions (ARMv7, UAL)
 
-The instruction info of Dismonite (F1) for ARM (A32, 4 bytes per instruction) and Thumb (T32, 2 or 4 bytes). Both are written in the same language (UAL); an instruction like `add` exists in both.
+The instruction info of Dismonite (F1) for ARM (A32, 4 bytes per instruction)
+and Thumb (T32, 2 or 4 bytes). Both are written in the same language (UAL); an
+instruction like `add` exists in both.
 
-Each section starts with `## ` and the names it explains; long lists stand in a line `<!-- names: ... -->`. Dismonite finds `addeq`, `adds.w` or `vmoveq.f64` under `add` or `vmov` and shows the condition (`eq`) with it.
+Each section starts with `## ` and the names it explains; long lists stand in a
+line `<!-- names: ... -->`. Dismonite finds `addeq`, `adds.w` or `vmoveq.f64`
+under `add` or `vmov` and shows the condition (`eq`) with it.
 
 ## cond – conditions
 <!-- names: eq, ne, cs, hs, cc, lo, mi, pl, vs, vc, hi, ls, ge, lt, gt, le, al -->
 
-Almost every ARM instruction can carry a condition: it is executed only if the flags match, else skipped. The condition stands behind the name: `addeq`, `bne`, `ldrlt`. In Thumb it applies to the instructions of an `it` block (and to `b`).
+Almost every ARM instruction can carry a condition: it is executed only if the
+flags match, else skipped. The condition stands behind the name: `addeq`, `bne`,
+`ldrlt`. In Thumb it applies to the instructions of an `it` block (and to `b`).
 
 - `eq` equal (Z = 1), `ne` not equal (Z = 0)
 - unsigned: `hs`/`cs` >=, `lo`/`cc` <, `hi` >, `ls` <=
@@ -28,11 +34,14 @@ Related: `cmp`, `it`, `b`
 
 ## mov, movs – copy a value
 
-Copies a value into a register: from another register (also shifted, see `lsl`) or a number. `movs` also sets the flags N and Z (and C when shifting).
+Copies a value into a register: from another register (also shifted, see `lsl`)
+or a number. `movs` also sets the flags N and Z (and C when shifting).
 
 **Syntax:** `mov rd, rm` or `mov rd, #number`
 
-Not every number fits into the instruction (ARM: 8 bits, rotated by an even number); larger ones are loaded with `movw`/`movt` or `ldr rd, [pc, #...]` from a literal pool.
+Not every number fits into the instruction (ARM: 8 bits, rotated by an even
+number); larger ones are loaded with `movw`/`movt` or `ldr rd, [pc, #...]` from
+a literal pool.
 
 **Flags:** `movs`: N, Z, (C)
 
@@ -76,7 +85,9 @@ Related: `mov`, `ldr`, `adr`
 
 ## adr – address relative to pc
 
-Calculates an address relative to the instruction itself (really `add rd, pc, #number` or `sub`). Dismonite shows in the comment where it points (`=GetStdHandle`, a label).
+Calculates an address relative to the instruction itself (really
+`add rd, pc, #number` or `sub`). Dismonite shows in the comment where it points
+(`=GetStdHandle`, a label).
 
 **Syntax:** `adr rd, target`
 
@@ -88,7 +99,9 @@ Related: `ldr`, `add`
 
 ## add, adds, addw – add
 
-Adds: `rd = rn + operand`. The operand is a register (also shifted: `r2, lsl #2`) or a number. `adds` sets the flags; `addw` (Thumb) takes a 12-bit number 0..4095.
+Adds: `rd = rn + operand`. The operand is a register (also shifted:
+`r2, lsl #2`) or a number. `adds` sets the flags; `addw` (Thumb) takes a 12-bit
+number 0..4095.
 
 **Syntax:** `add rd, rn, operand` (with only two operands: `rd = rd + operand`)
 
@@ -104,7 +117,8 @@ Related: `adc`, `sub`, `adr`
 
 ## adc, adcs – add with carry
 
-Adds with the carry flag: `rd = rn + operand + C`. For numbers beyond 32 bits: first `adds` for the lower words, then `adc`.
+Adds with the carry flag: `rd = rn + operand + C`. For numbers beyond 32 bits:
+first `adds` for the lower words, then `adc`.
 
 **Flags:** `adcs`: N, Z, C, V
 
@@ -163,7 +177,8 @@ Related: `rsb`, `sbc`
 
 ## cmp – compare
 
-Calculates `rn - operand` and sets only the flags. A conditional instruction follows (`bne`, `movge`, ...) or an `it` block.
+Calculates `rn - operand` and sets only the flags. A conditional instruction
+follows (`bne`, `movge`, ...) or an `it` block.
 
 **Syntax:** `cmp rn, operand`
 
@@ -262,7 +277,9 @@ Related: `and`, `orr`
 
 ## lsl, lsls – shift left
 
-Shifts the bits to the left, zeros come in on the right: each place doubles. As an instruction of its own or as an addition to an operand (`add r0, r1, r2, lsl #2`).
+Shifts the bits to the left, zeros come in on the right: each place doubles. As
+an instruction of its own or as an addition to an operand
+(`add r0, r1, r2, lsl #2`).
 
 **Syntax:** `lsl rd, rm, #number` or `lsl rd, rm, rs`
 
@@ -391,7 +408,9 @@ Related: `bfi`, `lsr`, `and`
 
 ## sxtb, sxth, uxtb, uxth, sxtb16, uxtb16 – extend
 
-Extends a byte (`b`) or half word (`h`) to 32 bits: `sxt` with sign, `uxt` with zeros. The source can be rotated by 8, 16 or 24 bits first (`, ror #8`). `sxtb16`/`uxtb16` extend two bytes to two half words.
+Extends a byte (`b`) or half word (`h`) to 32 bits: `sxt` with sign, `uxt` with
+zeros. The source can be rotated by 8, 16 or 24 bits first (`, ror #8`).
+`sxtb16`/`uxtb16` extend two bytes to two half words.
 
 **Syntax:** `uxtb rd, rm`
 
@@ -416,7 +435,8 @@ Related: `sxtb`, `add`
 
 ## pkhbt, pkhtb – pack half words
 
-Builds a word from two half words: `pkhbt` bottom from `rn`, top from `rm` (after `lsl`); `pkhtb` top from `rn`, bottom from `rm` (after `asr`).
+Builds a word from two half words: `pkhbt` bottom from `rn`, top from `rm`
+(after `lsl`); `pkhtb` top from `rn`, bottom from `rm` (after `asr`).
 
 **Flags:** none
 
@@ -424,7 +444,9 @@ Related: `bfi`
 
 ## ssat, usat, ssat16, usat16 – saturate
 
-Limits a value to a range instead of overflowing: `ssat rd, #n, rm` to -2^(n-1) .. 2^(n-1)-1, `usat` to 0 .. 2^n-1. The variants with 16 do this for both half words.
+Limits a value to a range instead of overflowing: `ssat rd, #n, rm` to -2^(n-1)
+.. 2^(n-1)-1, `usat` to 0 .. 2^n-1. The variants with 16 do this for both half
+words.
 
 **Flags:** Q = 1 if limited
 
@@ -436,7 +458,8 @@ Related: `qadd`
 
 ## sel – select bytes by the GE flags
 
-Selects each byte from `rn` or `rm`, depending on the GE flags that a parallel instruction (`uadd8`, `usub8`, ...) has set.
+Selects each byte from `rn` or `rm`, depending on the GE flags that a parallel
+instruction (`uadd8`, `usub8`, ...) has set.
 
 **Flags:** none
 
@@ -444,7 +467,8 @@ Related: `uadd8`
 
 ## usad8, usada8 – sum of differences
 
-Forms the absolute differences of the four bytes of `rn` and `rm` and adds them (`usada8`: also adds `ra`). For image and video comparisons.
+Forms the absolute differences of the four bytes of `rn` and `rm` and adds them
+(`usada8`: also adds `ra`). For image and video comparisons.
 
 **Flags:** none
 
@@ -517,7 +541,9 @@ Related: `umlal`
 
 ## sdiv, udiv – divide
 
-`rd = rn / rm`, rounded toward 0; `udiv` unsigned, `sdiv` signed. Dividing by 0 gives 0 (or an exception if the system is set up that way). Older ARM processors have no division; then the compiler calls a function (Windows: `__rt_udiv`).
+`rd = rn / rm`, rounded toward 0; `udiv` unsigned, `sdiv` signed. Dividing by 0
+gives 0 (or an exception if the system is set up that way). Older ARM processors
+have no division; then the compiler calls a function (Windows: `__rt_udiv`).
 
 **Syntax:** `udiv rd, rn, rm`
 
@@ -543,7 +569,8 @@ Related: `smlabb`, `smulwb`
 
 ## smlawb, smlawt, smulwb, smulwt – 32 x 16
 
-Multiplies `rn` (32 bits) by a half word of `rm` and takes the upper 32 bits of the 48-bit product; `smlaw` adds `ra` to it.
+Multiplies `rn` (32 bits) by a half word of `rm` and takes the upper 32 bits of
+the 48-bit product; `smlaw` adds `ra` to it.
 
 **Flags:** `smlaw`: Q on overflow
 
@@ -559,7 +586,9 @@ Related: `smlal`, `smlabb`
 
 ## smlad, smladx, smlsd, smlsdx, smuad, smuadx, smusd, smusdx – two products
 
-Multiplies both half-word pairs and adds (`smuad`, `smlad`) or subtracts (`smusd`, `smlsd`) the products; `smla...`/`smls...` add `ra` to it. With `x` the half words of `rm` are swapped first.
+Multiplies both half-word pairs and adds (`smuad`, `smlad`) or subtracts
+(`smusd`, `smlsd`) the products; `smla...`/`smls...` add `ra` to it. With `x`
+the half words of `rm` are swapped first.
 
 **Flags:** Q on overflow
 
@@ -575,7 +604,8 @@ Related: `smlad`, `smlal`
 
 ## smmul, smmulr, smmla, smmlar, smmls, smmlsr – upper 32 bits
 
-Multiplies signed and takes the upper 32 bits of the product; `smmla`/`smmls` add or subtract it with `ra`. With `r` it is rounded instead of truncated.
+Multiplies signed and takes the upper 32 bits of the product; `smmla`/`smmls`
+add or subtract it with `ra`. With `r` it is rounded instead of truncated.
 
 **Flags:** none
 
@@ -583,7 +613,8 @@ Related: `smull`
 
 ## qadd, qsub, qdadd, qdsub – calculate with saturation
 
-Add or subtract signed; instead of overflowing the result stays at the largest or smallest value. `qdadd`/`qdsub` double `rn` first (also saturated).
+Add or subtract signed; instead of overflowing the result stays at the largest
+or smallest value. `qdadd`/`qdsub` double `rn` first (also saturated).
 
 **Flags:** Q = 1 if saturated
 
@@ -592,7 +623,8 @@ Related: `ssat`, `qadd8`
 ## sadd16, uadd8 – calculate in parallel (and relatives)
 <!-- names: sadd16, sadd8, sasx, ssax, ssub16, ssub8, uadd16, uadd8, uasx, usax, usub16, usub8, qadd16, qadd8, qasx, qsax, qsub16, qsub8, uqadd16, uqadd8, uqasx, uqsax, uqsub16, uqsub8, shadd16, shadd8, shasx, shsax, shsub16, shsub8, uhadd16, uhadd8, uhasx, uhsax, uhsub16, uhsub8 -->
 
-Calculate with two half words (`16`) or four bytes (`8`) in one register at the same time (SIMD). The name is put together:
+Calculate with two half words (`16`) or four bytes (`8`) in one register at the
+same time (SIMD). The name is put together:
 
 - Start: `s` signed, `u` unsigned; `q`/`uq` with saturation; `sh`/`uh` with halving of the result
 - `add`, `sub`; `asx` = add at the top, subtract at the bottom (after a swap); `sax` the other way
@@ -608,7 +640,8 @@ Related: `sel`, `qadd`, `usad8`
 
 ## ldr – load a word
 
-Loads 4 bytes from memory into a register. ARM calculates only with registers; memory is read and written only with `ldr`/`str` (and their relatives).
+Loads 4 bytes from memory into a register. ARM calculates only with registers;
+memory is read and written only with `ldr`/`str` (and their relatives).
 
 **Syntax:** `ldr rt, [rn, #offset]`
 
@@ -676,7 +709,8 @@ Related: `ldrb`, `ldrh`, `sxtb`
 
 ## ldrt, ldrbt, ldrht, ldrsbt, ldrsht, strt, strbt, strht – access as in user mode
 
-Like `ldr`, `ldrb`, ... `str`, but with the rights of user mode, even if the kernel executes them. Useful only in the operating system.
+Like `ldr`, `ldrb`, ... `str`, but with the rights of user mode, even if the
+kernel executes them. Useful only in the operating system.
 
 **Flags:** none
 
@@ -698,7 +732,8 @@ Related: `ldr`, `ldm`
 
 ## ldm, ldmia, ldmib, ldmda, ldmdb – load several registers
 
-Loads the registers of the list one after another from the address in `rn`. The lowest register comes from the lowest address.
+Loads the registers of the list one after another from the address in `rn`. The
+lowest register comes from the lowest address.
 
 - `ia` (or none): from `rn` upward; `ib`: from `rn + 4`
 - `db`: below `rn`; `da`: up to `rn`
@@ -728,7 +763,9 @@ Related: `ldm`, `push`, `str`
 
 ## push – registers onto the stack
 
-Puts the registers of the list on the stack (`stmdb sp!, {...}`): `sp` becomes 4 smaller per register. At the start of a function it saves the registers it changes and `lr` (the return address).
+Puts the registers of the list on the stack (`stmdb sp!, {...}`): `sp` becomes 4
+smaller per register. At the start of a function it saves the registers it
+changes and `lr` (the return address).
 
 **Syntax:** `push {r4, r5, lr}`
 
@@ -744,7 +781,8 @@ Related: `pop`, `stm`, `bl`
 
 ## pop – registers from the stack
 
-Takes the registers of the list from the stack (`ldmia sp!, {...}`). With `pc` in the list the function returns: the saved value of `lr` becomes the new `pc`.
+Takes the registers of the list from the stack (`ldmia sp!, {...}`). With `pc`
+in the list the function returns: the saved value of `lr` becomes the new `pc`.
 
 **Syntax:** `pop {r4, pc}`
 
@@ -754,7 +792,9 @@ Related: `push`, `ldm`, `bx`
 
 ## ldrex, ldrexb, ldrexh, ldrexd, strex, strexb, strexh, strexd – exclusive access
 
-For atomic operations between threads and processors: `ldrex` loads and remembers the address; `strex` stores only if nobody else has written there since, and writes 0 (worked) or 1 (again) to the status register.
+For atomic operations between threads and processors: `ldrex` loads and
+remembers the address; `strex` stores only if nobody else has written there
+since, and writes 0 (worked) or 1 (again) to the status register.
 
 **Syntax:** `strex rd, rt, [rn]` (rd: status)
 
@@ -781,7 +821,8 @@ Related: `ldrex`
 
 ## swp, swpb – swap (old)
 
-Loads a word (`swpb`: byte) from memory and writes a register there at the same time, atomically. Obsolete, replaced by `ldrex`/`strex`.
+Loads a word (`swpb`: byte) from memory and writes a register there at the same
+time, atomically. Obsolete, replaced by `ldrex`/`strex`.
 
 **Flags:** none
 
@@ -789,7 +830,9 @@ Related: `ldrex`
 
 ## pld, pldw, pli – preload
 
-A hint to the processor to load the data (`pld`, `pldw` for writing) or instructions (`pli`) at the address into the cache already. Changes nothing in the program.
+A hint to the processor to load the data (`pld`, `pldw` for writing) or
+instructions (`pli`) at the address into the cache already. Changes nothing in
+the program.
 
 **Flags:** none
 
@@ -797,7 +840,8 @@ Related: `ldr`
 
 ## b – jump
 
-Jumps to the target. With a condition (`beq`, `bne`, `blt`, ...) only if the flags match; otherwise execution goes on with the next instruction.
+Jumps to the target. With a condition (`beq`, `bne`, `blt`, ...) only if the
+flags match; otherwise execution goes on with the next instruction.
 
 **Syntax:** `b target`, `bne target`
 
@@ -815,7 +859,9 @@ Related: `bl`, `bx`, `cbz`, conditions (`cond`)
 
 ## bl – call a subroutine
 
-Saves the return address (the next instruction) in `lr` and jumps. The function returns with `bx lr` or `pop {..., pc}`. Unlike x86 the address does not go on the stack; a function that calls others saves `lr` with `push`.
+Saves the return address (the next instruction) in `lr` and jumps. The function
+returns with `bx lr` or `pop {..., pc}`. Unlike x86 the address does not go on
+the stack; a function that calls others saves `lr` with `push`.
 
 **Syntax:** `bl target`
 
@@ -879,7 +925,9 @@ Related: `cmp`, `b`
 
 ## tbb, tbh – jump table (Thumb)
 
-Jumps through a table directly behind the instruction: `tbb [rn, rm]` reads the byte at `rn + rm`, `tbh [rn, rm, lsl #1]` the half word; the jump goes forward by twice this value. This is how the compiler translates `switch`.
+Jumps through a table directly behind the instruction: `tbb [rn, rm]` reads the
+byte at `rn + rm`, `tbh [rn, rm, lsl #1]` the half word; the jump goes forward
+by twice this value. This is how the compiler translates `switch`.
 
 ```asm
 cmp r0, #3
@@ -892,7 +940,10 @@ Related: `b`, `ldr`
 ## it – conditional block (Thumb)
 <!-- names: it, itt, ite, ittt, itte, itet, itee, itttt, ittte, ittet, ittee, itett, itete, iteet, iteee -->
 
-Makes the next 1 to 4 instructions conditional. The letters after `it` say for the second to fourth instruction: `t` (then) with the condition, `e` (else) with the opposite one. Dismonite writes the condition on every instruction of the block.
+Makes the next 1 to 4 instructions conditional. The letters after `it` say for
+the second to fourth instruction: `t` (then) with the condition, `e` (else) with
+the opposite one. Dismonite writes the condition on every instruction of the
+block.
 
 **Syntax:** `ite eq` (two instructions: the first for eq, the second for ne)
 
@@ -909,7 +960,8 @@ Related: conditions (`cond`), `cmp`
 
 ## svc – system call
 
-Calls the operating system (supervisor call; formerly `swi`). Linux: number of the function in `r7`, parameters in `r0`...; result in `r0`.
+Calls the operating system (supervisor call; formerly `swi`). Linux: number of
+the function in `r7`, parameters in `r0`...; result in `r0`.
 
 **Syntax:** `svc #number`
 
@@ -930,7 +982,9 @@ Related: `udf`, `svc`
 
 ## udf, trap – undefined instruction
 
-Raises an exception on purpose (undefined). Windows uses this for errors: `udf #0xfe` reports an error like `int3`, `udf #0xf9` is `__brkdiv0` (division by 0).
+Raises an exception on purpose (undefined). Windows uses this for errors:
+`udf #0xfe` reports an error like `int3`, `udf #0xf9` is `__brkdiv0` (division
+by 0).
 
 Related: `bkpt`
 
@@ -962,7 +1016,9 @@ Related: `mrs`, `cps`
 
 ## cps, cpsie, cpsid – interrupts and mode
 
-`cpsie` allows, `cpsid` blocks interrupts: `i` (IRQ), `f` (FIQ), `a` (asynchronous errors). `cps #mode` changes the processor mode. Only in the operating system.
+`cpsie` allows, `cpsid` blocks interrupts: `i` (IRQ), `f` (FIQ), `a`
+(asynchronous errors). `cps #mode` changes the processor mode. Only in the
+operating system.
 
 ```asm
 cpsid i          ; IRQ off
@@ -1004,13 +1060,16 @@ Related: `ldrex`, `strex`
 
 ## rfeia, rfeib, rfeda, rfedb, srsia, srsib, srsda, srsdb – return from exception
 
-`srs` stores `lr` and `spsr` of a mode on its stack, `rfe` loads `pc` and `cpsr` back from there. For exception routines in the operating system.
+`srs` stores `lr` and `spsr` of a mode on its stack, `rfe` loads `pc` and `cpsr`
+back from there. For exception routines in the operating system.
 
 Related: `cps`
 
 ## tt, ttt, tta, ttat – check security (ARMv8-M)
 
-On microcontrollers with TrustZone they ask whether an address is secure and which rights apply. Not used in Windows programs (Dismonite finds them at most in data).
+On microcontrollers with TrustZone they ask whether an address is secure and
+which rights apply. Not used in Windows programs (Dismonite finds them at most
+in data).
 
 Related: `bxns`
 
@@ -1022,7 +1081,8 @@ Related: `bx`, `blx`
 
 ## mcr, mrc, mcr2, mrc2 – coprocessor registers
 
-`mrc` reads a register of a coprocessor into an ARM register, `mcr` writes it. Coprocessor 15 is the system control (cache, MMU, ...).
+`mrc` reads a register of a coprocessor into an ARM register, `mcr` writes it.
+Coprocessor 15 is the system control (cache, MMU, ...).
 
 Windows reads the thread block (TEB) with it, Linux the thread pointer:
 
@@ -1040,7 +1100,9 @@ Related: `mcr`
 
 ## ldc, ldcl, ldc2, ldc2l, stc, stcl, stc2, stc2l – coprocessor and memory
 
-Load or store registers of a coprocessor directly from or to memory. For general coprocessors; they do not occur in Windows programs (Dismonite sees them only in data).
+Load or store registers of a coprocessor directly from or to memory. For general
+coprocessors; they do not occur in Windows programs (Dismonite sees them only in
+data).
 
 Related: `vldr`, `mcr`
 
@@ -1052,7 +1114,8 @@ Related: `mcr`
 
 ## vldr, vstr – load and store floating-point registers
 
-Load or store a register of the floating-point unit (VFP): `s0`..`s31` (32 bit, float) or `d0`..`d31` (64 bit, double; `d0` consists of `s0` and `s1`).
+Load or store a register of the floating-point unit (VFP): `s0`..`s31` (32 bit,
+float) or `d0`..`d31` (64 bit, double; `d0` consists of `s0` and `s1`).
 
 **Syntax:** `vldr d0, [rn, #offset]`
 
@@ -1067,7 +1130,8 @@ Related: `vldmia`, `vmov`, `ldr`
 
 ## vpush, vpop – floating-point registers onto the stack
 
-Like `push`/`pop` for floating-point registers: `vpush {d8, d9}` saves them, `vpop` gets them back. This is how functions save the `d8`..`d15` they change.
+Like `push`/`pop` for floating-point registers: `vpush {d8, d9}` saves them,
+`vpop` gets them back. This is how functions save the `d8`..`d15` they change.
 
 **Flags:** none
 
@@ -1103,7 +1167,9 @@ Related: `vldr`, `vcvt`, `mov`
 
 ## vmrs, vmsr – status of the floating-point unit
 
-`vmrs` reads a system register of the floating-point unit (usually `fpscr`), `vmsr` writes it. `vmrs apsr_nzcv, fpscr` copies the result of `vcmp` into the normal flags so that a conditional jump can follow.
+`vmrs` reads a system register of the floating-point unit (usually `fpscr`),
+`vmsr` writes it. `vmrs apsr_nzcv, fpscr` copies the result of `vcmp` into the
+normal flags so that a conditional jump can follow.
 
 ```asm
 vcmpe.f64 d0, #0
@@ -1156,7 +1222,9 @@ Related: `vmul`
 
 ## vcmp, vcmpe – compare floating-point
 
-Compares two values (or with `#0`) and sets the flags in `fpscr`; only `vmrs apsr_nzcv, fpscr` brings them to the normal flags. `vcmpe` also reports an error for quiet NaN.
+Compares two values (or with `#0`) and sets the flags in `fpscr`; only
+`vmrs apsr_nzcv, fpscr` brings them to the normal flags. `vcmpe` also reports an
+error for quiet NaN.
 
 Related: `vmrs`, `cmp`
 
@@ -1174,9 +1242,13 @@ Related: `vmov`
 
 ## db, dw, dd, dq – data
 
-Bytes in the file: `db` one byte each, `dw` 2 bytes, `dd` 4 bytes (one ARM word), `dq` 8 bytes. With `db` also text in quotes.
+Bytes in the file: `db` one byte each, `dw` 2 bytes, `dd` 4 bytes (one ARM
+word), `dq` 8 bytes. With `db` also text in quotes.
 
-Dismonite still writes ARM code of ELF files in the export as `db` with the instruction as a comment, until Asmonite has an A32 assembler; Thumb code of PE files is written as instructions (`.arch thumb`). In the structures of the file (PE or ELF header) the comment holds the name of the field.
+Dismonite still writes ARM code of ELF files in the export as `db` with the
+instruction as a comment, until Asmonite has an A32 assembler; Thumb code of PE
+files is written as instructions (`.arch thumb`). In the structures of the file
+(PE or ELF header) the comment holds the name of the field.
 
 ```asm
 db 0x10,0xB5     ; push {r4, lr}
@@ -1187,7 +1259,10 @@ Related: `org`, `align`, `rva`
 
 ## resb, resw, resd, resq – reserve space
 
-Reserves memory without file bytes (uninitialised data, `.bss`): `resb` bytes, `resw` words, `resd` dwords, `resq` qwords; the number says how many. The Windows loader fills the space with zeros at start, nothing of it is in the file. In the assembler (`.format pe`) `resb` may stand at the end of a section.
+Reserves memory without file bytes (uninitialised data, `.bss`): `resb` bytes,
+`resw` words, `resd` dwords, `resq` qwords; the number says how many. The
+Windows loader fills the space with zeros at start, nothing of it is in the
+file. In the assembler (`.format pe`) `resb` may stand at the end of a section.
 
 **Syntax:** `resb count`
 
@@ -1202,7 +1277,8 @@ Related: `db`, `align`
 
 ## rva – relative address
 
-The address of a label minus the base address of the program, 4 bytes (in PE files). With Thumb code an entry point has bit 0 set (`start + 1`).
+The address of a label minus the base address of the program, 4 bytes (in PE
+files). With Thumb code an entry point has bit 0 set (`start + 1`).
 
 Related: `dd`
 
@@ -1222,7 +1298,10 @@ Related: `org`
 
 **Label** (jump mark): a name for an address. Jumps, calls and data refer to it.
 
-Dismonite gives automatic names like `C00401020` (a `call` points to it), `J00401020` (a jump) or `L00401020` (data only); with **N** you give a label a name of your own, Ctrl+click on a name (or the key **F** in the row) jumps there.
+Dismonite gives automatic names like `C00401020` (a `call` points to it),
+`J00401020` (a jump) or `L00401020` (data only); with **N** you give a label a
+name of your own, Ctrl+click on a name (or the key **F** in the row) jumps
+there.
 
 ## !comment
 

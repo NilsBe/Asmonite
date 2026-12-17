@@ -1,14 +1,15 @@
 # The Raspberry Pi Pico (RP2040) over its USB boot
 
-Asmonite debugs a program in the RAM of an RP2040 **with one USB cable and without soldering**: over the USB boot of its boot ROM (BOOTSEL, the interface PICOBOOT that `picotool` uses too).
-Breakpoints, steps line by line, step over a call, the registers, the memory. When the program returns, Asmonite
-shows `r0` and `r1`.
+Asmonite debugs a program in the RAM of an RP2040 **with one USB cable and without soldering**: over the USB boot of its
+boot ROM (BOOTSEL, the interface PICOBOOT that `picotool` uses too). Breakpoints, steps line by line, step over a call,
+the registers, the memory. When the program returns, Asmonite shows `r0` and `r1`.
 
 This works for the Raspberry Pi Pico and for other boards with the RP2040. Tested with a LilyGO T-PicoC3 (an RP2040
 and an ESP32-C3 on one board, see [t-picoc3.md](t-picoc3.md)).
 
-The usual way for the Pico is the console of Asmonite over the same cable, with pause ([riscv-pico2.md](riscv-pico2.md)).
-The USB boot is the way for an RP2040 without the console, such as the one of the LilyGO T-PicoC3.
+The usual way for the Pico is the console of Asmonite over the same cable, with pause
+([riscv-pico2.md](riscv-pico2.md)). The USB boot is the way for an RP2040 without the console, such as the one of the
+LilyGO T-PicoC3.
 
 ## Requirements
 
@@ -44,10 +45,10 @@ _start:
 ```
 
 When the board is in its USB boot, run (F9) and a single step (F7) take that way by themselves; the output window says
-"in its USB boot (BOOTSEL), over its USB cable". The program goes into the RAM at `.imagebase`
-(from `0x20000000` up to `0x2003F000`, 252 KB), is read back and starts at `_start`; F7 stops there. Then as on the
-other boards: F7 and F8 step line by line, F8 steps over `bl`, F5 sets a breakpoint, Continue (F9) runs to the next one,
-the registers `r0` to `r15` and `xPSR` show the state, and the memory window reads the RAM and the ROM.
+"in its USB boot (BOOTSEL), over its USB cable". The program goes into the RAM at `.imagebase` (from `0x20000000` up to
+`0x2003F000`, 252 KB), is read back and starts at `_start`; F7 stops there. Then as on the other boards: F7 and F8 step
+line by line, F8 steps over `bl`, F5 sets a breakpoint, Continue (F9) runs to the next one, the registers `r0` to `r15`
+and `xPSR` show the state, and the memory window reads the RAM and the ROM.
 
 The program starts with `sp` at `0x2003F000` (its stack grows down from there) and `lr` at the end mark of the
 debugger: it is called like a function. When it returns (`bx lr`, or `pop {..., pc}` after a `push {..., lr}`), the
@@ -68,11 +69,11 @@ at the instruction: "a HardFault at ...". A `bkpt` in the program stops there to
 
 ## How it works
 
-A small stub of Asmonite (268 bytes at `0x2003F000`, `src/debugger/picobootstub.asm`) is called by the boot ROM
-(the command EXEC of PICOBOOT). It keeps the registers of the boot ROM, turns the interrupts off, puts its own vector
-table in place, loads the registers of the program and jumps to its pc. Without a debugger at its SWD pins the Cortex-M0+
-turns a `bkpt` into a HardFault: the stub takes it, keeps the registers of the program, puts back everything of the boot ROM
-and returns to it. Then the USB boot answers again, and Asmonite reads the registers and the memory over USB.
+A small stub of Asmonite (268 bytes at `0x2003F000`, `src/debugger/picobootstub.asm`) is called by the boot ROM (the
+command EXEC of PICOBOOT). It keeps the registers of the boot ROM, turns the interrupts off, puts its own vector table
+in place, loads the registers of the program and jumps to its pc. Without a debugger at its SWD pins the Cortex-M0+
+turns a `bkpt` into a HardFault: the stub takes it, keeps the registers of the program, puts back everything of the boot
+ROM and returns to it. Then the USB boot answers again, and Asmonite reads the registers and the memory over USB.
 
 A breakpoint is a `bkpt` that Asmonite writes into the RAM only while the program runs; at the stop the instruction is
 back. A step puts a `bkpt` at every address the instruction can go to (the next one, the target of a branch, `bl`,
@@ -110,9 +111,10 @@ USB boot.
 - The memory window reads the RAM and the ROM; not the flash (the USB boot reads it only after a setup of the flash
   that Asmonite does not do yet) and not the peripherals (the program itself can use them).
 - The program runs with the clocks that the boot ROM has set up for USB (48 MHz).
-- **The Pico 2 (RP2350) cannot be debugged this way**; it is debugged over its console ([riscv-pico2.md](riscv-pico2.md)). Its USB boot has PICOBOOT too, and Windows takes it without any setup, but two things are missing
-  (tried on a Pico 2): it has no command EXEC any more (it answers "unknown command"), so the boot ROM cannot call
-  the stub and get control back; and a stop by a restart into the USB boot is no way out either, because the boot
-  ROM of the RP2350 clears the whole RAM before it enters the USB boot: the program, its stack and its data would
-  be gone. Over its USB boot a program could only be loaded and started, without stops: that is what the UF2 file
+- **The Pico 2 (RP2350) cannot be debugged this way**; it is debugged over its console
+  ([riscv-pico2.md](riscv-pico2.md)). Its USB boot has PICOBOOT too, and Windows takes it without any setup, but two
+  things are missing (tried on a Pico 2): it has no command EXEC any more (it answers "unknown command"), so the boot
+  ROM cannot call the stub and get control back; and a stop by a restart into the USB boot is no way out either, because
+  the boot ROM of the RP2350 clears the whole RAM before it enters the USB boot: the program, its stack and its data
+  would be gone. Over its USB boot a program could only be loaded and started, without stops: that is what the UF2 file
   on the drive `RP2350` already does.

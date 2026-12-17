@@ -260,7 +260,8 @@ Related: `err-format-ops`, `err-import`
 
 ## err-format-ops – not allowed with .format pe
 
-**Messages:** `"org"`, `"section"`, `"segment"` or `"codeend"` ... `is not allowed with .format pe (the sections are placed by the assembler)`
+**Messages:** `"org"`, `"section"`, `"segment"` or `"codeend"` ...
+`is not allowed with .format pe (the sections are placed by the assembler)`
 
 With `.format pe` the assembler places the headers and sections itself. `org`, `section`, `segment` and
 `codeend` set addresses or sizes by hand and would fight with that. Remove them, or write the program
@@ -295,7 +296,8 @@ instruction of the `.code` section.
 
 ## err-output – .output
 
-**Message:** `.output needs a file name`, `second .output ...`, `.output must come before the first instruction or data`, `.output: the name must not have a folder ...`
+**Message:** `.output needs a file name`, `second .output ...`,
+`.output must come before the first instruction or data`, `.output: the name must not have a folder ...`
 
 `.output name` gives the output file its name (for example `.output hello.com`). It may stand once, before
 the first instruction or data, with a plain file name: the file is written next to the source, so no
@@ -303,10 +305,13 @@ folder and no drive.
 
 ## err-if – .if, .elif, .else, .endif
 
-**Message:** `.endif without .if`, `.if without .endif (the file ends)`, `.if: NAME is no constant a condition can use ...`, `.else behind the .else of this .if`, `.if needs a condition ...`, `.if: division by zero`, `.if: unexpected: ...`
+**Message:** `.endif without .if`, `.if without .endif (the file ends)`,
+`.if: NAME is no constant a condition can use ...`, `.else behind the .else of this .if`,
+`.if needs a condition ...`, `.if: division by zero`, `.if: unexpected: ...`
 
 A block `.if` ... `.endif` assembles its lines only when the condition holds (see `.if`). The message says what is
 wrong with the block or its condition:
+
 - **without .if / without .endif:** every `.if` needs its `.endif`, in the same file; `.elif` and `.else` stand
   between them, `.else` once and last.
 - **is no constant a condition can use:** a condition knows numbers and `equ` constants only, and only those that
@@ -316,10 +321,12 @@ wrong with the block or its condition:
 
 ## err-target – .target
 
-**Message:** `.target pico2: ...`, `unknown .target`, `second .target ...`, the warning `.arch thumb with .format binary is taken as a program for the Arm cores ...`
+**Message:** `.target pico2: ...`, `unknown .target`, `second .target ...`, the warning
+`.arch thumb with .format binary is taken as a program for the Arm cores ...`
 
 `.target pico2` checks the program for the Raspberry Pi Pico 2 (see `.target`). The message says what does
 not fit:
+
 - **IMAGE_DEF missing:** a program for the flash needs the block in its first 4 KB, else the boot ROM does not
   start it. Templates: `boards\pico2\blink_flash.asm` (RISC-V), `blink_arm_flash.asm` (Arm).
 - **IMAGE_TYPE does not fit:** `0x1101` is RISC-V, `0x1021` Arm; with the wrong value the boot ROM starts the
@@ -329,6 +336,7 @@ not fit:
 - **`.imagebase`:** in the RAM (`0x20000000`) or in the flash (`0x10000000`), and the program must fit.
 
 With `.target pico` (RP2040) also:
+
 - **An instruction the Cortex-M0+ does not have:** it knows Thumb-1 only, and of the 32-bit instructions only
   `bl`, `msr`, `mrs` and the barriers. A constant is loaded there by `ldr r0, value` from a word behind the code
   instead of `movw`/`movt`.

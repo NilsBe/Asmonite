@@ -10,7 +10,6 @@ New to Xtensa? Read `xtensa` (the processor in short), `registers`, `window` and
 
 Xtensa is a 32-bit RISC processor of Cadence that every chip maker configures for its own needs; the ESP32 has an
 LX6, the ESP32-S3 an LX7 (with `salt` and `saltu`, which the LX6 lacks). What is special:
-
 - **24-bit instructions**, and 16-bit short forms with `.n` (`add.n`, `l32i.n`, `mov.n`, `ret.n` …): the code
   density option. The assembler picks no short form by itself: write `.n` where you want it.
 - **Register windows:** 16 registers `a0` to `a15` are a window onto 64 physical ones; a call turns the window, so
@@ -55,8 +54,8 @@ Related: `window`, `rsr`, `sar`
 The 16 registers `a0` .. `a15` are a window onto 64 physical registers (`WINDOWBASE` says where it starts).
 `call8 func` saves the return address in `a8` and remembers the step (8) in `PS.CALLINC`; `entry a1, 32` at the
 start of `func` turns the window by 8 registers and makes the stack frame: the `a8` of the caller is now the `a0`
-of `func`, its `a10` .. `a15` are the `a2` .. `a7` of `func` (the arguments), and the new `a1` is the old one less
-32. `retw` turns the window back and returns: the caller has its registers `a0` .. `a7` as before, the result is
+of `func`, its `a10` .. `a15` are the `a2` .. `a7` of `func` (the arguments), and the new `a1` is the old one
+less 32. `retw` turns the window back and returns: the caller has its registers `a0` .. `a7` as before, the result is
 in its `a10` (the `a2` of `func`).
 
 ```asm

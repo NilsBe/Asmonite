@@ -8,8 +8,8 @@ Werkzeug. **Program. Upload. Run and test.**
 Asmonite übersetzt Programme in **C** oder **Assembler** für das Board am USB-Kabel und startet sie dort (F9). Der
 Debugger arbeitet direkt auf dem Board: Breakpoints, Einzelschritt (Step into), Step over und Run to Cursor, im
 C-Quelltext wie im Assembler. Dasselbe C-Programm läuft auf jedem dieser Boards. Die Konsole von Asmonite auf dem
-Board stellt das WLAN bereit: Ping, DHCP, `name.local`, auch während ein Programm läuft.
-**Ohne ESP-IDF, ohne SDK, ohne OpenOCD, ohne Debug-Probe.**
+Board stellt das WLAN bereit: Ping, DHCP, `name.local`, auch während ein Programm läuft. **Ohne ESP-IDF, ohne SDK,
+ohne OpenOCD, ohne Debug-Probe.**
 
 | Architektur | Boards |
 |---|---|
@@ -20,7 +20,7 @@ Board stellt das WLAN bereit: Ping, DHCP, `name.local`, auch während ein Progra
 Diese Chips stecken in sehr vielen aktuellen Boards: den DevKits von Espressif, Boards von LilyGO, Seeed (XIAO),
 M5Stack, den Picos und ihren Nachbauten. Getestet mit den Boards in [docs/de/boards.md](docs/de/boards.md).
 
-Kostenlos, eine kleine ZIP-Datei, nichts zu installieren. Aktuelle Version: **0.23.0** | Website:
+Kostenlos, eine kleine ZIP-Datei, nichts zu installieren. Aktuelle Version: **0.24.0** | Website:
 [asmonite.com](https://asmonite.com) | Chat: [Discord](https://discord.gg/vVf7yqpyR)
 
 ![Ein C-Programm auf dem ESP32 an einem Breakpoint, während das WLAN läuft](assets/esp32-wifi-debug.png)
@@ -32,10 +32,11 @@ Kostenlos, eine kleine ZIP-Datei, nichts zu installieren. Aktuelle Version: **0.
   Asmonite selbst. Danach: die Dateien und Programme auf dem Board, das WLAN, der Takt, und bei jedem Board nur
   die Knöpfe, die zu ihm passen. Eine Konsole, die aktualisiert werden sollte, steht in Orange da.
   [docs/de/board-manager.md](docs/de/board-manager.md)
-- **C mit cBelle**, dem kleinen C-Compiler von Asmonite (`cbelle.exe` im ZIP): eine Teilmenge von C ohne Gleitkomma,
-  übersetzt in Millisekunden. Ein Programm für jedes Board: ohne Zeile `#pragma target` übersetzt Asmonite für das
-  Board im Reiter Serial. Die Sprache: [asmonite.com/de/c.html](https://asmonite.com/de/c.html) und
-  sein eigenes Repository [NilsBe/cbelle](https://github.com/NilsBe/cbelle).
+- **C mit cBelle**, dem kleinen C-Compiler von Asmonite (`cbelle.exe` im ZIP): eine Teilmenge von C (Gleitkomma und
+  `<math.h>` auf x86, x64, ARM64 und WebAssembly, auf den Boards noch nicht), übersetzt in Millisekunden. Ein Programm
+  für jedes Board: ohne Zeile `#pragma target` übersetzt Asmonite für das Board im Reiter Serial. Die Sprache:
+  [asmonite.com/de/c.html](https://asmonite.com/de/c.html) und sein eigenes Repository
+  [NilsBe/cbelle](https://github.com/NilsBe/cbelle).
 - **Debuggen über das USB-Kabel**: Asmonite lädt das Programm hoch und startet es (F9), dann Breakpoints, F7 / F8, bis
   zum Cursor, Pause, die Variablen in Watch und unter der Maus; Register und Speicher bei Assembler. Ohne JTAG-Probe,
   ohne BOOT-Taste, ohne Reset. Ausgabe und Stop im Reiter Serial.
@@ -91,7 +92,8 @@ Angefangen hat das Werkzeug als Assembler für Windows, und das ist alles noch d
 - **Assembler für Windows und DOS**: echte Programme aus `.asm`-Dateien, Windows PE (x86, x64, ARM64,
   ARM32/Thumb-2) und DOS (`.com`, `.exe`); Syntax wie NASM/MASM in Intel-Schreibweise, dazu `func`, `call Name(args)`,
   `if` / `else` und `do ... while`. Unterschiede zu NASM: [docs/de/nasm-unterschiede.md](docs/de/nasm-unterschiede.md).
-  C auch für Windows (eine x86-exe, Funktionen aus DLLs mit `#pragma import`).
+  C auch für Windows x86, x64, ARM und ARM64: Konsolenprogramme, Programme mit Fenstern über `<windows.h>` (mit Icon
+  und Manifest), eigene DLLs (`#pragma dll`), Funktionen aus DLLs mit `#pragma import`.
 - **Debugger**: Windows-Programme auf diesem Rechner, x64 über einen Hilfsprozess, ARM-Programme auf einem
   Windows-on-ARM-Rechner, DOS-Programme in QEMU mit FreeDOS. F1 erklärt auch die importierten Windows-Funktionen und
   die DOS- und BIOS-Interrupts.

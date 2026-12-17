@@ -207,6 +207,7 @@ that the connected device is the right one (the chip id) before it writes anythi
 Pi Pico; `rp2040` works as well)
 
 What `.target pico2` checks:
+
 - `.arch riscv32` (the RISC-V cores) or `.arch thumb` (the Arm cores)
 - `.imagebase` in the RAM (`0x20000000`, 520 KB) or in the flash (`0x10000000`, 4 MB), and the program fits
 - a program for the flash has an IMAGE_DEF block in its first 4 KB whose IMAGE_TYPE fits `.arch`: `0x1101`
@@ -215,6 +216,7 @@ What `.target pico2` checks:
   address with bit 0 set (`dd _start + 1`)
 
 What `.target pico` checks:
+
 - `.arch thumb`, and only the instructions of the Cortex-M0+ (ARMv6-M): of the 32-bit instructions only `bl`,
   `msr`, `mrs`, `dmb`, `dsb`, `isb`; no `movw`/`movt`, no `.w` forms, no `cbz`, `cbnz`, `it`
 - `.imagebase` in the RAM (`0x20000000`, 264 KB) or the flash (`0x10000000`, 2 MB), and the program fits

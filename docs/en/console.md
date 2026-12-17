@@ -86,10 +86,9 @@ JavaScript are typed in, and the board runs them at once. The console of Asmonit
 | | `reset` | starts the chip again |
 | | `help` | the list of the commands (the file `help.txt` on the board) |
 
-**Ctrl+C** stops the program that runs (in the tab Serial: the button **Stop**); on the ESP32 even an endless loop
-with the interrupts off. After a reset
-the console waits a moment: a key in the terminal (or BOOT) keeps it at the prompt, even with a program set to
-autostart; **Reset** in the Board Manager does that too.
+**Ctrl+C** stops the program that runs (in the tab Serial: the button **Stop**); on the ESP32 even an endless loop with
+the interrupts off. After a reset the console waits a moment: a key in the terminal (or BOOT) keeps it at the prompt,
+even with a program set to autostart; **Reset** in the Board Manager does that too.
 
 ## Programs as commands
 

@@ -4,17 +4,16 @@ The examples of Asmonite. Each one here has been gone through again and tested o
 one by one. They are in C (cBelle, the C compiler of Asmonite); of the examples in assembly the first ones are here
 (see the end), the others come board by board.
 
-`common/` holds programs that run on every board (ESP32, ESP32-S3, ESP32-C3, ESP32-S31, Raspberry Pi Pico and
-Pico 2, also with WiFi); Asmonite translates them for the board you use. What they take in with `#include`
-(`console.c`, `net.c`) is the library of cBelle ([`lib`](https://github.com/NilsBe/cbelle/tree/main/lib) in its
-repository): `lib/` for every board,
-`lib/<board>/` for one; in the ZIP it lies in `cBelle\lib` next to Asmonite.exe. `<board>/` holds programs for one
-board only, because they use its hardware (pins, sensors, its display); `windows_intel/` those for Windows.
+`common/` holds programs that run on every board (ESP32, ESP32-S3, ESP32-C3, ESP32-S31, Raspberry Pi Pico and Pico 2,
+also with WiFi); Asmonite translates them for the board you use. What they take in with `#include` (`console.c`,
+`net.c`) is the library of cBelle ([`lib`](https://github.com/NilsBe/cbelle/tree/main/lib) in its repository): `lib/`
+for every board, `lib/<board>/` for one; in the ZIP it lies in `cBelle\lib` next to Asmonite.exe. `<board>/` holds
+programs for one board only, because they use its hardware (pins, sensors, its display); `windows_intel/` those for
+Windows.
 
 How to start one: Run (F9) translates it for the board in the tab Serial and runs it; arguments go into Run >
-Parameters.
-Or upload it in the Board Manager (or Project > Compile and Upload) and type its name in the console of the board,
-the arguments after the name: `ping 192.168.1.20`, not `run ping 192.168.1.20`.
+Parameters. Or upload it in the Board Manager (or Project > Compile and Upload) and type its name in the console of
+the board, the arguments after the name: `ping 192.168.1.20`, not `run ping 192.168.1.20`.
 
 <!-- EXAMPLES_BEGIN: made from catalog.txt by tools/examples_build.py, change it there -->
 
@@ -152,6 +151,10 @@ from line to line.
   "Show" copies the text to the label. Windows calls the window procedure (`__stdcall`), `#pragma subsystem windows`
   starts it without a console. For every Windows target (*Project > Target*), on x64 and ARM64 with the fields of 8
   bytes in `WNDCLASS`.
+- `windows_intel/draw.c`: **Drawing with the mouse.** A window program in the usual style of C with `<windows.h>`:
+  `WinMain`, `LRESULT CALLBACK WndProc`, a menu with a check mark. The left mouse button draws, the right one (or
+  *Color*) changes the color, Esc clears; `WM_PAINT` draws the picture again from the list of points. For every
+  Windows target (*Project > Target*).
 - `windows_intel/wol.c`: **Wake-on-LAN from the PC.** Wakes another PC with the "magic packet" (a UDP broadcast to
   port 9) over each network of the PC; the MAC from *Run > Parameters* or in `pc_mac()` at its top, with an address
   behind it it pings the PC until it answers.

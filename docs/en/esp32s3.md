@@ -110,14 +110,13 @@ shows how, a few lines at `_start`):
 
 ## The serial output and bytes in the RAM
 
-The USB port of the chip has two parts: the JTAG of the debugger and a serial port (CDC; in the Device Manager
-"USB Serial Device (COM13)"). What a program writes to the peripheral USB Serial/JTAG (`0x60038000`: a byte into
-`EP1`, then `WR_DONE` in `EP1_CONF`) comes out on that COM port, also while the debugger has the JTAG. The tab
-**Serial** next to the output window connects to it by itself when the debugger has loaded the program: the reset
-into the boot ROM and the writing of the flash go over that port, so the tab lets it go at the start of the session
-and opens it again afterwards. At the first output of the program the tab comes to the front, as on the ESP32.
-Connect and Disconnect stay usable. `examples/esp32s3/hello_usb_ram.asm` writes
-"Hello, world!" once a second there.
+The USB port of the chip has two parts: the JTAG of the debugger and a serial port (CDC; in the Device Manager "USB
+Serial Device (COM13)"). What a program writes to the peripheral USB Serial/JTAG (`0x60038000`: a byte into `EP1`, then
+`WR_DONE` in `EP1_CONF`) comes out on that COM port, also while the debugger has the JTAG. The tab **Serial** next to
+the output window connects to it by itself when the debugger has loaded the program: the reset into the boot ROM and the
+writing of the flash go over that port, so the tab lets it go at the start of the session and opens it again afterwards.
+At the first output of the program the tab comes to the front, as on the ESP32. Connect and Disconnect stay usable.
+`examples/esp32s3/hello_usb_ram.asm` writes "Hello, world!" once a second there.
 
 The RAM of the program is one memory on two buses. At its IRAM address (`0x40378000` ..) the core fetches
 instructions and reads and writes words only: `l8ui`, `l16ui`, `s8i` there stop with a LoadStoreError, as on the
@@ -143,8 +142,8 @@ WiFi](#the-wifi)); `examples/esp32s3/` has clockspeed, setclock and telnetd.
 to its end (a little over 14 MB on 16 MB) and the same packets for Asmonite. It speaks over the USB port of the chip:
 any terminal program on the COM port of the chip, the baud rate does not matter.
 
-The **Board Manager** (menu Board, see [board-manager.md](board-manager.md)) works with the S3 as with the ESP32; with several boards
-plugged in, it is chosen in the list on the left:
+The **Board Manager** (menu Board, see [board-manager.md](board-manager.md)) works with the S3 as with the ESP32; with
+several boards plugged in, it is chosen in the list on the left:
 
 - **Prepare Board** writes the console into the flash over the boot ROM (on the S3 at the address 0) and makes
   the file system when there is none. While no console answers, Asmonite does not know whether an S3 or a C3 is
@@ -159,8 +158,8 @@ plugged in, it is chosen in the list on the left:
   belongs to the WiFi.
 - **Install WiFi** writes the WiFi package anew (seldom needed, see [The WiFi](#the-wifi)).
 - **When a program ends, the console is active again**, as on the ESP32: `retw` (it says `Program ended (code n)`),
-  `exit(code)` by `callx8` to `0x403C0800`, an exception or a `break` (`Program stopped: …`), or **Ctrl+C** (the
-  button Stop in the tab Serial; a packet over the USB port raises the NMI, also with the interrupts off). The program runs on
+  `exit(code)` by `callx8` to `0x403C0800`, an exception or a `break` (`Program stopped: …`), or **Ctrl+C** (the button
+  Stop in the tab Serial; a packet over the USB port raises the NMI, also with the interrupts off). The program runs on
   its own stack (`0x3FCAFFE0`).
 - **Functions of the console for programs** as on the ESP32, from `0x403C0800` on (`exit`, `version`, `put_char`,
   `get_char`, `poll_char`, `print`, `millis`, `file_size`, `file_read`, `file_write`, `flash_read`, `args`, 4 bytes
